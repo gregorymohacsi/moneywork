@@ -7,7 +7,7 @@ Use a 64-bit Windows PC with .NET Framework 4.8. Download the Windows x64 ZIP fr
 The app is unsigned. To check a downloaded file, open PowerShell in its folder and run this command, replacing the filename if you downloaded a different version.
 
 ```powershell
-Get-FileHash -Algorithm SHA256 .\Moneywork-v0.3.0-windows-x64.zip
+Get-FileHash -Algorithm SHA256 .\Moneywork-v0.4.0-windows-x64.zip
 ```
 
 Compare the result with the release's `.sha256` file. If they differ, discard that download. The checksum checks the downloaded bytes. It does not verify the publisher's identity.
@@ -28,6 +28,32 @@ Choose **Extract All** and open **Moneywork.exe** in the extracted folder. Leave
 | Choose **File → Open sample demo** | A fresh copy opens. Your experiments stay separate from other money files. |
 
 The demo uses a temporary file that Moneywork tries to delete on normal exit. Keep real information out of the demo.
+
+## Choose colours
+
+Open **View → Appearance**. Try **Slate** for soft greys and blues, **Graphite** for neutral greys or **Midnight** for a dark background. **System** follows Windows. Light, Dark and Classic are also available.
+
+Select a **Custom colour** such as dividers, selected rows or chart labels. Use **Choose…** or type a six-digit hex value. Check the preview, then **Save**. Each preset keeps its changes on this PC. **Reset** restores one colour. **Reset preset** restores the whole palette. **Cancel** discards unsaved changes.
+
+![Slate preset with sample account rows, chart colours and a colour picker](images/appearance.png)
+
+## Compare credit card payments
+
+From Welcome, choose **Credit card payoff calculator**. You can use it without creating a file or signing in. Inside Moneywork, choose **Banking → Credit card payoff** or find it in **Reports** or the **Property & Debt** actions menu.
+
+1. **Card details** · Select a credit card from the open file, choose **Enter my own details**, or **Try a worked example**. Check the amount owing as a positive number. Set the first payment date, initially one month away. The date applies to both plans. A manual example can use any of the six currencies. No card numbers are needed.
+2. **Repayments** · Enter the annual purchase rate as a percentage. Use your usual monthly payment or choose **Percentage with a minimum** and enter your issuer’s percentage and floor. Then try an extra amount every month, a one-off payment today, or both.
+3. **Compare plans** · Move the slider, type an exact amount or click a row. The graph switches between remaining debt and cumulative interest. Move over it to see monthly values. **Monthly schedule** shows how payments divide between principal and interest. Choose **Usual plan** to compare. Use **Back** to change the payment, rate or dates. Press **F1** at any step for offline help.
+
+![Fictional card showing the two payoff curves, total cost and alternative monthly amounts](images/card-paydown.png)
+
+The usual plan has no upfront payment or top-up. The trial and every option in the table include the amount you entered for today. The first and last payments can differ. A plan that cannot pay off within 600 payments has no estimated payoff or lifetime interest total. Savings are shown only when both plans finish.
+
+**Recorded charges** · With an existing card, the first step and the history tab show identified interest debits in the current calendar year through the balance date. They use categories ending in `Interest` or `Credit card interest`, or an exact `Interest charged` payee, ignoring case. Other descriptions may be missed. Check the entries against your statements. The projection starts from the amount owing and does not add past charges again.
+
+**Estimate assumptions** · Interest uses the full opening balance at one constant annual rate multiplied by elapsed calendar days divided by 365. It rounds to cents once per payment, before subtracting the payment. Monthly dates stay anchored to the chosen day, using the end of shorter months. The percentage option uses the greater of the chosen floor and the chosen share of the opening balance, capped at the amount owing. This is a simplified model. Check the payment due on every statement. New spending, fees, grace periods, promotional or cash rates, late payments and trailing interest can change the result.
+
+Nothing is posted or scheduled. For an existing card, **Remember settings on this PC** saves assumptions on this PC when you compare. **Save settings** keeps a trial top-up. The one-off amount, first payment date and balance are excluded. Untick the option and compare again to forget saved settings for that card.
 
 ## Practise with the included CSV
 

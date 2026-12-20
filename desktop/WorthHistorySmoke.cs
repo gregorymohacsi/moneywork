@@ -125,7 +125,8 @@ namespace Moneywork {
         OpenReportCentre();capture("favourites",1366,768);
         foreach(var link in StandardReports()){
             link.Open();
-            if(link.Title=="Year review"){Check(smokeYear!=null,"Year review missing");smokeYear.Close();}
+            if(link.Title==PaydownTitle){Check(activeCardWizard!=null,"Card tool missing");activeCardWizard.Window.Close();}
+            else if(link.Title=="Year review"){Check(smokeYear!=null,"Year review missing");smokeYear.Close();}
             else Check(tabs.SelectedIndex!=3||reportSections.SelectedIndex!=CentreIndex,"Could not open "+link.Title);
             OpenReportCentre();
         }

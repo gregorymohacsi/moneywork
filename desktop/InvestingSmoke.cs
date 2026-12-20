@@ -16,7 +16,7 @@ namespace Moneywork {
         }finally{if(w!=null)w.Close();Core.Db=prior;File.Delete(path);}
     }
     void InvestingJourney(string folder){
-        Appearance.Apply("Classic",true);
+        Appearance.Apply("Slate",false);
         FixtureAccount("Example Checking","Everyday","3000");
         tabs.SelectedIndex=5;
         Click(this,"Add investment…");

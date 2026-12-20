@@ -56,6 +56,7 @@ namespace Moneywork {
         AddMenu(bank,"Match imported transfer...",()=>TransferReviewWindow().ShowDialog());AddMenu(bank,"Allocate loan payment...",OpenLoanAllocation);
         AddMenu(bank,"Transaction evidence...",ViewEvidence);AddMenu(bank,"Payee category suggestions...",()=>PayeeWindow().ShowDialog());
         bank.Items.Add(new Separator());
+        AddMenu(bank,PaydownTitle,OpenCardPaydown);
         AddMenu(bank,"Credit limit...",EditCreditLimit);AddMenu(bank,"Account _details...",AccountDetails);AddMenu(bank,"Add account...",NewAccount);AddMenu(bank,"Account setup _wizard...",()=>SetupWindow().ShowDialog());
         var budget=Group(menu,"B_udget");
         AddMenu(budget,"Manage _categories...",ManageCategories);

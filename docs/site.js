@@ -77,3 +77,15 @@ function forecast() {
 }
 repair.addEventListener('change', forecast);
 forecast();
+
+// Values from the desktop calculator's worked example.
+const extras = document.querySelector('#extras');
+extras.hidden = false;
+for (const choice of extras.querySelectorAll('button')) {
+  choice.addEventListener('click', () => {
+    extras.querySelector('[aria-pressed="true"]').setAttribute('aria-pressed', 'false');
+    choice.setAttribute('aria-pressed', 'true');
+    document.querySelector('#saved').textContent = dollars(Number(choice.dataset.saved));
+    document.querySelector('#end').textContent = choice.dataset.end;
+  });
+}

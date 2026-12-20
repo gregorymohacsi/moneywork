@@ -13,8 +13,8 @@
   <meta property="og:image" content="https://gregorymohacsi.github.io/moneywork/images/home.png">
   <meta property="og:url" content="https://gregorymohacsi.github.io/moneywork/">
   <meta property="og:type" content="website">
-  <link rel="stylesheet" href="style.css?v=0.3.0">
-  <script src="site.js" defer></script>
+  <link rel="stylesheet" href="style.css?v=0.4.0">
+  <script src="site.js?v=0.4.0" defer></script>
 </head>
 <body id="top">
 <a class="skip" href="#content">Skip to content</a>
@@ -23,7 +23,7 @@
     <a href="#top" class="brand"><img src="images/moneywork.svg" width="40" height="40" alt="">Moneywork</a>
     <nav id="menu" aria-label="Main">
       <a href="#features">Features</a>
-      <a href="#demo">Try a scenario</a>
+      <a href="#payoff">Card payoff</a>
       <a href="#start">Get started</a>
       <a href="#faq">FAQ</a>
     </nav>
@@ -39,10 +39,10 @@
         <h1>Know what’s left<br><span>before payday.</span></h1>
         <p>Track spending, plan for bills and see how far your pay will stretch. Choose from six currencies and keep your household finances on your PC.</p>
         <div class="actions">
-          <a class="primary" href="https://github.com/gregorymohacsi/moneywork/releases/download/v0.3.0/Moneywork-v0.3.0-windows-x64.zip"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Download for Windows</a>
+          <a class="primary" href="https://github.com/gregorymohacsi/moneywork/releases/download/v0.4.0/Moneywork-v0.4.0-windows-x64.zip"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Download for Windows</a>
           <a class="link" href="#demo">Try a scenario <svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
         </div>
-        <div class="release"><a href="https://github.com/gregorymohacsi/moneywork/releases/tag/v0.3.0">v0.3.0</a> &nbsp;·&nbsp; Windows x64 &nbsp;·&nbsp; 5.6 MB ZIP &nbsp;·&nbsp; Portable</div>
+        <div class="release"><a href="https://github.com/gregorymohacsi/moneywork/releases/tag/v0.4.0">v0.4.0</a> &nbsp;·&nbsp; Windows x64 &nbsp;·&nbsp; 5.6 MB ZIP &nbsp;·&nbsp; Portable</div>
       </div>
       <div class="gallery" id="tour">
         <div class="window">
@@ -84,9 +84,31 @@
       </article>
     </div>
   </section>
+  <section class="wrap block duo" id="payoff">
+    <div>
+      <div class="eyebrow">New in v0.4 &nbsp;·&nbsp; Credit card payoff</div>
+      <h2>What would an extra payment save?</h2>
+      <p>Try this fictional card with $3,200 owing at 15.9% and a usual payment of $150 a month.</p>
+      <div id="extras" role="group" aria-label="Extra payment per month" hidden>
+        <span>Extra per month</span>
+        <button type="button" data-saved="0" data-end="5 Mar 2029" aria-pressed="false">$0</button>
+        <button type="button" data-saved="16625" data-end="5 Aug 2028" aria-pressed="true">$50</button>
+        <button type="button" data-saved="25660" data-end="5 Apr 2028" aria-pressed="false">$100</button>
+        <button type="button" data-saved="35280" data-end="5 Nov 2027" aria-pressed="false">$200</button>
+        <button type="button" data-saved="43460" data-end="5 Aug 2027" aria-pressed="false">$400</button>
+      </div>
+      <div class="estimate" aria-live="polite" aria-atomic="true">
+        <span>Interest saved<b id="saved">$166.25</b></span>
+        <span>Paid off by<b id="end">5 Aug 2028</b></span>
+      </div>
+      <p class="small">Estimate from 5 Jan 2027. First payment on 5 Feb. Fixed rate, no fees or new spending.</p>
+      <a class="link" href="https://github.com/gregorymohacsi/moneywork/blob/main/docs/getting-started.md#compare-credit-card-payments">Try your own amounts in Moneywork &rarr;</a>
+    </div>
+    <a class="mapper" href="images/card-paydown.png" aria-label="Open the full calculator screenshot with $50 extra per month"><img src="images/card-paydown.png" width="984" height="810" loading="lazy" alt="Moneywork comparing two payment schedules and showing five monthly payment choices"></a>
+  </section>
   <section class="wrap block duo" id="csv">
     <div>
-      <div class="eyebrow">New in v0.3 &nbsp;·&nbsp; CSV imports</div>
+      <div class="eyebrow">CSV imports</div>
       <h2>Use the columns your bank gives you</h2>
       <p>Choose the date, description and amounts in your bank’s CSV. Match a single amount, separate money in and out, or a debit and credit indicator.</p>
       <p>Preview the totals, check for duplicates and decide what to import. Save the layout on your PC for next time.</p>
@@ -120,7 +142,7 @@
       <div class="eyebrow">Get started</div>
       <h2>Start with a demo or your own accounts</h2>
       <ol>
-        <li><strong><a href="https://github.com/gregorymohacsi/moneywork/releases/download/v0.3.0/Moneywork-v0.3.0-windows-x64.zip">Download the Windows ZIP</a></strong> and choose <b>Extract All</b>. Keep both programs together.</li>
+        <li><strong><a href="https://github.com/gregorymohacsi/moneywork/releases/download/v0.4.0/Moneywork-v0.4.0-windows-x64.zip">Download the Windows ZIP</a></strong> and choose <b>Extract All</b>. Keep both programs together.</li>
         <li>Open <b>Moneywork.exe</b> and choose <b>Explore a fictional household</b>. Each visit starts fresh.</li>
         <li>Choose <b>Create a new money file</b> for your own accounts. Pick NZD, AUD, CAD, EUR, GBP or USD and preview your dates, numbers and first day of the week.</li>
         <li>Add your first account and import a statement. To go straight to this file next time, choose <b>File → Open this file at startup</b>.</li>
@@ -148,6 +170,10 @@
       <details>
         <summary>Can I connect my bank?</summary>
         <p>Import OFX, QFX, QIF or <a href="#csv">CSV statements</a> without a bank connection. In New Zealand, you can also <a href="https://github.com/gregorymohacsi/moneywork/blob/main/docs/getting-started.md#optional-asb-preview">set up Akahu</a> to preview settled entries from one ASB account per NZD file. You request each preview and choose what to import.</p>
+      </details>
+      <details>
+        <summary>Can I change the colours?</summary>
+        <p>Open <b>View → Appearance</b> to choose a preset or adjust colours individually. <a href="images/appearance.png">Preview the Slate theme</a>.</p>
       </details>
       <details>
         <summary>Which currencies and regional settings can I use?</summary>

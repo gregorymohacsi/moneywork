@@ -20,6 +20,7 @@ mod budget_targets;
 mod budget_year;
 mod calendar_range;
 mod categories;
+mod card_paydown;
 mod fixed_loan;
 mod forecast_history;
 mod cashflow;
@@ -1157,6 +1158,9 @@ fn main() {
         let path = std::env::args().nth(1).ok_or("database path required")?;
         let mut s = String::new();
         io::stdin().read_to_string(&mut s)?;
+        if path == "--card-paydown" {
+            return Ok(serde_json::to_value(card_paydown::calculate(serde_json::from_str(&s)?)?)?);
+        }
         if path == "--loan-projection" {
             return Ok(serde_json::to_value(fixed_loan::calculate(
                 serde_json::from_str(&s)?,

@@ -41,6 +41,7 @@ namespace Moneywork {
         yield return new ReportLink(position,"What changed?","See how each balance affected your net worth.","\uE8FD",()=>OpenMovements());
         yield return new ReportLink(position,"Account balances","See each balance and its source on a date.","\uE8C7",OpenBalanceReport);
         yield return new ReportLink(position,"Assets and liabilities","Review property values, loans and equity.","\uE80F",()=>tabs.SelectedIndex=6);
+        yield return new ReportLink(position,PaydownTitle,"Compare card payments, payoff dates and interest saved.","\uE8C7",OpenCardPaydown);
         yield return new ReportLink(position,"Mortgage and equity","Explore repayments, interest and payoff dates.","\uE825",()=>OpenMortgage());
         yield return new ReportLink(money,"Financial statement","Compare monthly income, expenses and budget.","\uE9F9",()=>OpenStatement());
         yield return new ReportLink(money,"Spending by category","Compare spending with your budget.","\uEB05",OpenSpendingReport);
@@ -115,6 +116,7 @@ namespace Moneywork {
         menu.Items.Add(favouritesMenu);
         AddMenu(menu,"Financial statement",()=>OpenStatement());
         AddMenu(menu,"Monthly review",()=>OpenMonthReview());
+        AddMenu(menu,PaydownTitle,OpenCardPaydown);
         AddMenu(menu,"Mortgage and equity",()=>OpenMortgage());
         AddMenu(menu,"What changed?",()=>OpenMovements());
         menu.SubmenuOpened+=(s,e)=>{if(e.OriginalSource==menu)RefreshFavouritesMenu();};

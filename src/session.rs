@@ -11,6 +11,12 @@ fn run(path: &str, desktop: bool, line: &str) -> Result<Value> {
     if desktop {
         if let Some(text) = line.strip_prefix("D ") {
             let request: Value = serde_json::from_str(text)?;
+            // A projection is independent of the open file and needs no SQLite connection.
+            if request["command"] == "card_paydown" {
+                return Ok(serde_json::to_value(crate::card_paydown::calculate(
+                    serde_json::from_value(request["terms"].clone())?,
+                )?)?);
+            }
             if request["command"] == "create_file" {
                 let code = crate::get_str(&request, "currency")?;
                 let formats = serde_json::from_value(request["formats"].clone())?;

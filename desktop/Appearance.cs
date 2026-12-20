@@ -15,12 +15,17 @@ using System.Windows.Threading;
 using Microsoft.Win32;
 
 namespace Moneywork {
- static class Appearance {
-    public static readonly string[] Modes={"System","Light","Dark","Classic"};
+ static partial class Appearance {
+    public static readonly string[] Modes={"System","Slate","Graphite","Midnight","Light","Dark","Classic"};
     public static string Mode{get;private set;}
     public static bool Teal{get;private set;}
     public static int Revision{get;private set;}
-    public class Choice{public string Mode{get;set;} public bool Teal{get;set;}}
+    public class Choice{
+        public string Mode{get;set;}
+        public bool Teal{get;set;}
+        public Dictionary<string,Dictionary<string,string>> Colours{get;set;}
+    }
+    internal static Dictionary<string,Dictionary<string,string>> Colours=new Dictionary<string,Dictionary<string,string>>();
     // Existing controls keep their brush when the palette changes. The binding also prevents
     // WPF from freezing that brush when sealing a style. Chart caches take a frozen snapshot.
     sealed class Tone {
@@ -45,6 +50,9 @@ namespace Moneywork {
         {"Ink",new Tone("182630","F0F2F4","172737",()=>SystemColors.WindowTextColor)},
         {"Muted",new Tone("46555F","C1CAD2","435669",()=>SystemColors.WindowTextColor)},
         {"Line",new Tone("CAD4DD","606B75","9DACBC",()=>SystemColors.ControlDarkColor)},
+        {"SoftEdge",new Tone("DAE3EA","3B444D","D6E1EB",()=>SystemColors.WindowTextColor)},
+        {"Highlight",new Tone("DAEAF8","263D54","DAEAF8",()=>SystemColors.HighlightColor)},
+        {"HighlightInk",new Tone("184774","DAEAF8","184774",()=>SystemColors.HighlightTextColor)},
         {"Stripe",new Tone("F3F9FE","292E33","EFF4FA",()=>SystemColors.WindowColor)},
         {"Accent",new Tone("084F91","9DD7FF","205889",()=>SystemColors.HotTrackColor)},
         {"Selection",new Tone("245C88","215A82","295D91",()=>SystemColors.HighlightColor)},
@@ -65,6 +73,36 @@ namespace Moneywork {
         {"Danger",new Tone("92272B","FFADB1","91262C",()=>SystemColors.WindowTextColor)},
         {"DangerPaper",new Tone("FAE8E9","46282C","F9E5E6",()=>SystemColors.WindowColor)}
     };
+    // Each row is Slate, Graphite and Midnight. Status colours retain their meaning.
+    static readonly Dictionary<string,string> presets=new Dictionary<string,string>{
+        {"Editor","DFE9F5 E5E7EB 2A394D"},{"Navigation","E7EDF4 E8EAED 242E3C"},{"NavInk","243F60 292F38 E1EBFB"},
+        {"LedgerBand","D7E1EE DADDE1 303D50"},{"LedgerBandInk","1F3653 282D34 F0F5FE"},
+        {"Paper","FFFFFF FFFFFF 20252C"},{"Chrome","F3F5F8 F4F4F5 181C22"},{"Header","E9EEF4 ECEDEF 2A313C"},
+        {"Ink","202B39 24272C E8EDF4"},{"Muted","515F71 585C63 BCC5D1"},{"Line","BEC9D6 C3C6CB 596371"},
+        {"SoftEdge","DCE2EA E0E1E4 38414E"},{"Highlight","DBE7F7 E1E4E8 304565"},{"HighlightInk","193E70 21262B E4EEFC"},
+        {"Stripe","F6F8FB F7F7F8 252B33"},{"Accent","305681 3D4A59 9CBDEA"},
+        {"Selection","D2E1F4 DADDE3 3A5073"},{"SelectedInk","15385E 21262E F0F5FF"},{"ResultGain","2D537B 36414E B0CCF4"},
+        {"SliceBlue","365D89 394756 9EBEE7"},{"SliceOrange","646D7A 676D74 B9C2D0"},{"SliceGreen","3A657E 4D6272 94C2DA"},
+        {"SliceViolet","525484 4E5570 B8B6E1"},{"SlicePink","6B5266 645D67 D9B9CC"},{"SliceTeal","3B5269 4B525C C1D3E5"},
+        {"SliceGold","776242 6F6451 DFCBA1"},{"SliceIndigo","384776 3D465B BAC9F0"},{"SliceInk","FFFFFF FFFFFF 181C22"},
+        {"ChartPlan","656F7F 616B79 C3CBD6"}
+    };
+    public static bool Neutral(string mode){return mode=="System"||mode=="Slate"||mode=="Graphite"||mode=="Midnight";}
+    public static IEnumerable<string> Roles{get{return tones.Keys;}}
+    internal static bool ValidColour(string value){
+        return value!=null&&value.Length==6&&value.All(Uri.IsHexDigit);
+    }
+    internal static Color Resolve(string mode,bool teal,string role,Dictionary<string,string> custom,bool dark){
+        var t=tones[role];if(SystemParameters.HighContrast)return t.Contrast();
+        string value;
+        if(custom!=null&&custom.TryGetValue(role,out value)&&ValidColour(value))return Parse(value);
+        if(Neutral(mode)&&presets.TryGetValue(role,out value))
+            return Parse(value.Split(' ')[dark?2:mode=="Graphite"?1:0]);
+        if(!Neutral(mode)&&teal&&role=="Accent")return Parse(dark?"90E2D1":"00655C");
+        if(!Neutral(mode)&&teal&&role=="Selection")return Parse("16655E");
+        return dark?t.Dark:mode=="Classic"?t.Classic:t.Light;
+    }
+    internal static bool DarkMode(string mode){return mode=="Midnight"||mode=="Dark"||(mode=="System"&&WindowsDark());}
     public static string ResultTone(object cents){
         return cents==null||Core.Num(cents)==0?"Ink":Core.Num(cents)<0?"Danger":"ResultGain";
     }
@@ -106,16 +144,13 @@ namespace Moneywork {
     }
     public static void Apply(string mode,bool teal){
         if(!Modes.Contains(mode))throw new ArgumentException("Unknown appearance.");
-        Mode=mode;Teal=teal;bool hc=SystemParameters.HighContrast,dark=mode=="Dark"||(mode=="System"&&WindowsDark());
-        foreach(var pair in tones){
-            var t=pair.Value;var color=hc?t.Contrast():dark?t.Dark:mode=="Classic"?t.Classic:t.Light;
-            if(!hc&&teal&&pair.Key=="Accent")color=Parse(dark?"90E2D1":"00655C");
-            if(!hc&&teal&&pair.Key=="Selection")color=Parse("16655E");
-            t.Source.Color=color;
-        }
+        Mode=mode;Teal=teal&&!Neutral(mode);
+        bool hc=SystemParameters.HighContrast,dark=DarkMode(mode);
+        Dictionary<string,string> custom;Colours.TryGetValue(mode,out custom);
+        foreach(var pair in tones)pair.Value.Source.Color=Resolve(mode,Teal,pair.Key,custom,dark);
         var app=Application.Current;
         app.Resources["MWLedgerScrollMode"]=hc?"System":"Slim";
-        app.Resources["MWChromeFill"]=mode=="Classic"&&!hc?
+        app.Resources["MWChromeFill"]=mode=="Classic"&&!hc&&(custom==null||custom.Count==0)?
             (Brush)new LinearGradientBrush(Parse("F4F8FC"),Parse("CEDDEA"),90):Get("Chrome");
         darkFrame=dark&&!hc;
         foreach(Window window in app.Windows)UpdateFrame(window);
@@ -144,27 +179,19 @@ namespace Moneywork {
         app.Exit+=(s,e)=>SystemEvents.UserPreferenceChanged-=PreferencesChanged;
     }
     public static void Restore(){
+        Colours=new Dictionary<string,Dictionary<string,string>>();
         var path=MainWindow.PreferenceFile("appearance-v1");
         if(File.Exists(path)){
             try{var p=new JavaScriptSerializer().Deserialize<Choice>(File.ReadAllText(path));
-                if(p!=null&&Modes.Contains(p.Mode)){Apply(p.Mode,p.Teal);return;}}
+                if(p!=null&&Modes.Contains(p.Mode)){if(p.Colours!=null)Colours=p.Colours;Apply(p.Mode,p.Teal);return;}}
             catch(IOException){}catch(ArgumentException){}catch(InvalidOperationException){}
         }
         Apply("System",false);
     }
-    public static void Save(string mode,bool teal){
-        MainWindow.WritePreference(MainWindow.PreferenceFile("appearance-v1"),new Choice{Mode=mode,Teal=teal});
+    public static void Save(string mode,bool teal,Dictionary<string,Dictionary<string,string>> colours){
+        MainWindow.WritePreference(MainWindow.PreferenceFile("appearance-v1"),new Choice{Mode=mode,Teal=teal,Colours=colours});
+        Colours=colours;
         Apply(mode,teal);
-    }
- }
- partial class MainWindow {
-    void AppearanceForm(){
-        var f=new EntryForm("Appearance","Choose how Moneywork looks on this computer. System follows the Windows app setting.");
-        var modes=Choice("AppearanceMode",Appearance.Modes,Appearance.Mode);
-        var accent=new CheckBox{Name="TealAccent",Content="Use a restrained teal accent",IsChecked=Appearance.Teal};
-        f.Field("_Appearance",modes);f.Field("A_ccent",accent);
-        f.Finish("_Save",()=>{var mode=(string)modes.SelectedItem;bool teal=accent.IsChecked==true;
-            Appearance.Save(mode,teal);return ()=>graph.InvalidateVisual();});Present(f);
     }
  }
 }

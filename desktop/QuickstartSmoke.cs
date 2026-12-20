@@ -8,13 +8,13 @@ namespace Moneywork {
  partial class MainWindow {
     // Run against the actual portable folder, including its example statement.
     internal static void ExerciseQuickstart(string folder){
-        Appearance.Apply("Classic",true);
+        Appearance.Apply("Slate",false);
         var path=Path.Combine(Path.GetTempPath(),"Moneywork-Quickstart-"+Guid.NewGuid().ToString("N")+".sqlite");
         string samplePath=null;
         MainWindow demoWindow=null,blank=null,reopened=null;
         try{
             var welcome=App.Welcome(w=>demoWindow=w);
-            RenderElement((FrameworkElement)welcome.Content,Path.Combine(folder,"welcome.png"),430,268);
+            RenderElement((FrameworkElement)welcome.Content,Path.Combine(folder,"welcome.png"),430,310);
             InvokeSample(welcome);
             samplePath=Core.Db;
             Check(demoWindow.demo && demoWindow.Selected.Name=="Sample everyday" &&

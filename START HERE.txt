@@ -1,10 +1,25 @@
-MONEYWORK  |  Windows x64  |  v0.3.0
+MONEYWORK  |  Windows x64  |  v0.4.0
 ==============================================
 
 Extract the whole ZIP to a new folder. Open Moneywork.exe and keep
 moneywork-core.exe beside it. The second program runs in the background.
 The app is portable and unsigned. If Windows displays a warning, check
 the release source and SHA-256 digest before deciding whether to run it.
+
+Try a credit card payoff estimate
+---------------------------------
+Choose Credit card payoff calculator on Welcome, or Banking > Credit
+card payoff in a money file. Choose a card, enter your own amounts or
+try the worked example. Set the rate and payment, then compare plans.
+Move the slider or select a row to see how the cost changes. Check the
+assumptions against your statement. Press F1 for help. No payments
+are created.
+
+Choose your colours
+-------------------
+In View > Appearance, pick a preset or change individual colours.
+Preview your changes and choose Save. Reset restores one colour.
+Reset preset restores all colours in that preset.
 
 1. Explore the demo
 -------------------

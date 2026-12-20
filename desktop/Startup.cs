@@ -58,11 +58,14 @@ namespace Moneywork {
             panel.Children.Add(b);
         };
         choice("Explore a _fictional household",false,true);
-        panel.Children.Add(new TextBlock{Text="Try the NZD demo. It starts fresh each time. Create a new file to choose your currency, date format and week start.",TextWrapping=TextWrapping.Wrap,Foreground=Appearance.Get("Ink"),Margin=new Thickness(8,2,8,12)});
+        panel.Children.Add(new TextBlock{Text="The NZD demo resets each time.",TextWrapping=TextWrapping.Wrap,Foreground=Appearance.Get("Ink"),Margin=new Thickness(8,2,8,12)});
         choice("_Create a new money file...",true,false);choice("_Open an existing money file...",false,false);
         var restore=new Button{Content="_Restore backup as copy...",HorizontalContentAlignment=HorizontalAlignment.Left,
             Margin=new Thickness(0,2,0,2),Padding=new Thickness(8,5,8,5)};
-        restore.Click+=(s,e)=>SnapshotWindow.Open(w,true);panel.Children.Add(restore);return w;
+        restore.Click+=(s,e)=>SnapshotWindow.Open(w,true);panel.Children.Add(restore);
+        var tool=new Button{Content="Credit card _payoff calculator…",ToolTip="Compare payment amounts without opening a money file.",
+            Margin=new Thickness(0,9,0,0),HorizontalContentAlignment=HorizontalAlignment.Left,Padding=new Thickness(8,5,8,5)};
+        tool.Click+=(s,e)=>MainWindow.OpenStandaloneCard(w);panel.Children.Add(tool);return w;
     }
     public static MainWindow OpenFixtureThroughWelcome(string file,bool create,string unit="NZD",FileFormats formats=null){
         if(!Smoke)throw new InvalidOperationException();

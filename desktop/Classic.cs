@@ -244,6 +244,7 @@ namespace Moneywork {
                 if(Selected!=null&&CashKind(Selected.Type))CommandLink("Before payday",()=>PaydayWindow().ShowDialog());CommandLink("Projected balances",OpenCashPlanner);
                 CommandLink("Data status",()=>WithMonthly(()=>ShowInspector("Data status")));break;
             case 6:
+                CommandLink(PaydownTitle,OpenCardPaydown);
                 CommandLink("Mortgage dashboard",()=>OpenMortgage(assetDay??asOf.Text));
                 CommandLink("Net worth history",()=>OpenWorthHistory(assetDay??asOf.Text));
                 CommandLink("Loan payment",OpenLoanAllocation);

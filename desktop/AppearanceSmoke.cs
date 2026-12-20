@@ -32,18 +32,48 @@ namespace Moneywork {
         InvokeMenu(this,"_Appearance...");Combo(openEntry,"AppearanceMode").SelectedItem="Dark";
         Controls<CheckBox>(openEntry).Single().IsChecked=true;Click(openEntry,"_Save");
     }
+    internal void ExerciseColourEditor(string folder){
+        string file=PreferenceFile("appearance-v1");
+        var bytes=Digest();
+        try{
+            Check(Appearance.Roles.OrderBy(x=>x).SequenceEqual(colourLabels.Keys.OrderBy(x=>x)),"A colour is missing from Appearance.");
+            Appearance.Apply("Slate",false);
+            InvokeMenu(this,"_Appearance...");
+            Combo(openEntry,"AppearanceMode").SelectedItem="Slate";
+            var roles=Combo(openEntry,"ColourRole");var hex=Field(openEntry,"ColourHex");
+            foreach(var key in Appearance.Roles){
+                roles.SelectedValue=key;
+                Check(hex.Text=="#"+Appearance.Snapshot(key).Color.ToString().Substring(3),"Missing or stale "+key+" "+hex.Text);
+            }
+            roles.SelectedValue="Accent";
+            RenderElement((FrameworkElement)openEntry.Content,Path.Combine(folder,"appearance.png"),524,442);
+            hex.Text="123";Click(openEntry,"_Save");Check(openEntry!=null,"Bad RGB accepted.");
+            hex.Text="#3D5988";roles.SelectedValue="Header";hex.Text="E2E6ED";
+            Click(openEntry,"_Save");Check(openEntry==null,"Appearance save failed.");
+            Appearance.Restore();
+            Check(Appearance.Mode=="Slate"&&Appearance.Get("Accent").Color==Color.FromRgb(61,89,136)&&
+                Appearance.Get("Header").Color==Color.FromRgb(226,230,237),"Custom colours did not persist.");
+            InvokeMenu(this,"_Appearance...");
+            Click(openEntry,"Reset preset");Click(openEntry,"Cancel");Appearance.Restore();
+            Check(Appearance.Get("Accent").Color==Color.FromRgb(61,89,136),"Cancel changed preference.");
+            InvokeMenu(this,"_Appearance...");
+            Combo(openEntry,"AppearanceMode").SelectedItem="Midnight";
+            Check(Field(openEntry,"ColourHex").Text=="#9CBDEA","Another preset was affected.");
+            Combo(openEntry,"AppearanceMode").SelectedItem="Slate";
+            Click(openEntry,"Reset");Check(Field(openEntry,"ColourHex").Text=="#305681","Reset one colour failed.");
+            Click(openEntry,"Reset preset");Click(openEntry,"_Save");Appearance.Restore();
+            Check(Appearance.Get("Header").Color==Color.FromRgb(233,238,244),"Reset preset failed.");
+            Check(bytes.SequenceEqual(Digest()),"Appearance changed the ledger.");
+        }finally{File.Delete(file);Appearance.Restore();}
+    }
     static void ExerciseAppearance(string folder){
         string previous=Core.Db;MainWindow w=null;
         string file=Path.Combine(Path.GetTempPath(),"Moneywork-Appearance-"+Guid.NewGuid().ToString("N")+".sqlite");
         try{Core.Db=file;Core.Call(Core.Req("sample_household"));w=new MainWindow(true);w.CheckAppearance(folder);}
         finally{if(w!=null)w.Close();Core.Db=previous;File.Delete(file);}
     }
-    static double Luminance(Color c){
-        Func<byte,double> channel=b=>{double n=b/255.0;return n<=0.04045?n/12.92:Math.Pow((n+0.055)/1.055,2.4);};
-        return 0.2126*channel(c.R)+0.7152*channel(c.G)+0.0722*channel(c.B);
-    }
     static void CheckContrast(string ink,string paper){
-        double a=Luminance(Appearance.Get(ink).Color),b=Luminance(Appearance.Get(paper).Color);
+        double a=RelativeLight(Appearance.Get(ink).Color),b=RelativeLight(Appearance.Get(paper).Color);
         Check((Math.Max(a,b)+0.05)/(Math.Min(a,b)+0.05)>=4.5,"Low text contrast: "+ink+" on "+paper);
     }
     // Render the real offscreen content. These are raster DPI checks, not
@@ -180,7 +210,7 @@ namespace Moneywork {
         try{
             tabs.SelectedIndex=1;var prior=register.Items.Cast<Row>().First();register.SelectedItem=prior;
             RenderMatrix(folder,"register",(FrameworkElement)Content,1100,690);
-            foreach(string mode in new[]{"Dark","Classic","Light","System"}){
+            foreach(string mode in new[]{"Dark","Classic","Light","Slate","Graphite","Midnight","System"}){
                 InvokeMenu(this,"_Appearance...");var picker=Combo(openEntry,"AppearanceMode");
                 Check(FocusManager.GetFocusedElement(openEntry)==picker&&picker.Focusable,"Appearance initial focus missed its selector.");
                 picker.SelectedItem=mode;Controls<CheckBox>(openEntry).Single().IsChecked=mode=="Classic";

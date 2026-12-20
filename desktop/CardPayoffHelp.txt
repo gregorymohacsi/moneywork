@@ -1,0 +1,29 @@
+# Card details
+Choose a credit card from your file, enter your own figures or try the example. You can also open the calculator from Welcome without opening a file. Only use a balance and rate. You never need your card number.
+
+Enter what you owe as a positive amount. Check your register against your bank. Changing the balance here only changes the estimate. A manual currency choice changes how the amounts are displayed. It never converts them.
+
+The first payment defaults to a month from the balance date. Choose a date 1 to 62 days ahead. Shorter months use the last day when necessary. For a payment today, use the one-off field.
+
+# Recorded interest
+The chart shows interest debits identified in the current calendar year. Hover over a month for its amount. Open the history tab on the comparison page for the individual entries.
+
+Moneywork looks for a category ending in Interest or Credit card interest, or a payee named Interest charged, ignoring case. Other labels may be missed. Credits and refunds are excluded. A blank month can mean missing records.
+
+# Repayments
+Enter your annual purchase rate as a percentage. Check the latest statement for your actual rate and required minimum. A fixed payment includes interest. The percentage option uses the greater of the opening balance times your percentage and the minimum amount. The final payment is capped at the debt.
+
+Extra per month increases each payment. A one-off payment reduces the starting balance immediately. Set either field to zero to leave it out.
+
+# Compare plans
+Use the slider, enter an exact amount or select a row. All rows include the one-off payment, even the zero-extra row. Savings are measured against the usual plan without either extra.
+
+Switch between balance and cumulative interest. Hover over a month to compare amounts. Use Monthly schedule to see interest, principal and the remaining balance for either plan. Negative principal means interest exceeds that payment.
+
+# How estimates work
+One constant annual rate applies to the entire balance. Interest for each period equals the opening balance times the annual rate times calendar days divided by 365. Moneywork rounds to cents at payment time and then subtracts the payment. Payoff dates and lifetime costs are shown only for plans that clear within 600 payments.
+
+No new spending, fees, grace periods, promotional rates, cash advances or trailing interest are included. Issuer rules and statement timing can change the result.
+
+# Privacy and settings
+No transactions, transfers or schedules are created. For an existing card, tick Remember settings before comparing, or choose Save settings after adjusting the trial. Untick and compare to forget. The rate and recurring amounts stay on this PC. Moneywork does not save the trial balance, date or one-off amount.

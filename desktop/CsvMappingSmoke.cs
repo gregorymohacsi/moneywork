@@ -8,7 +8,7 @@ using System.Windows.Controls;
 namespace Moneywork {
  partial class MainWindow {
     internal static void ExerciseCsvMapping(string folder){
-        Appearance.Apply("Classic",true);
+        Appearance.Apply("Slate",false);
         string file=Path.Combine(folder,"Fictional ledger.sqlite");
         string statement=Path.Combine(folder,"Example account.csv");
         string data="Sample export\r\nBooked on;Narrative;Column A;Column B;Note;Record;Currency\r\n"+

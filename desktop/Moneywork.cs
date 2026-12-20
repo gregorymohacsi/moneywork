@@ -16,10 +16,10 @@ using System.Windows.Media;
 using System.Windows.Shapes;
 using Microsoft.Win32;
 
-[assembly: System.Reflection.AssemblyInformationalVersion("0.3.0")]
+[assembly: System.Reflection.AssemblyInformationalVersion("0.4.0")]
 [assembly: System.Reflection.AssemblyTitle("Moneywork")]
-[assembly: System.Reflection.AssemblyVersion("0.3.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("0.3.0.0")]
+[assembly: System.Reflection.AssemblyVersion("0.4.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("0.4.0.0")]
 namespace Moneywork {
  static partial class Core {
    internal static object PreviewProgramme(string path,long account,object plan){
@@ -34,6 +34,7 @@ namespace Moneywork {
    public static object Call(Dictionary<string,object> req,bool assistant=false) {
       return Exchange(req,assistant);
    }
+   internal static Dictionary<string,object> CardPaydown(Dictionary<string,object> terms){return Db==null ? Dict(Execute(terms,"--card-paydown")) : Dict(Call(Req("card_paydown","terms",terms)));}
    public static object LoanProjection(Dictionary<string,object> terms){return Execute(terms,"--loan-projection");}
    internal static Dictionary<string,object> Snapshot(string source,string target,string verb,object review){
       var action=new Dictionary<string,object>{{"type",verb}};
@@ -646,6 +647,15 @@ public void ExerciseNative(string folder){
            if(args.Length==5 && args[4]=="mix"){
                MainWindow.ExerciseMix(args[3]);
                File.WriteAllText(args[1],"PASS Overview rings and money flow, cycle, scope, drill, themes, persistence and hash");return;
+           }
+           if(args.Length==5 && args[4]=="colours"){
+               NewSample("sample_household");var preview=new MainWindow(true);
+               try{preview.ExerciseColourEditor(args[3]);}finally{preview.Close();}
+               File.WriteAllText(args[1],"PASS colour editor, presets, overrides, validation, persistence, cancellation and reset");return;
+           }
+           if(args.Length==5 && args[4]=="card"){
+               MainWindow.ExerciseCardPaydown(args[3]);
+               File.WriteAllText(args[1],"PASS card payoff wizard, rate, charts, schedule, trial amounts, local settings and unchanged register");return;
            }
            if(args.Length==5 && args[4]=="startup"){
                MainWindow.ExerciseStartup(args[3]);

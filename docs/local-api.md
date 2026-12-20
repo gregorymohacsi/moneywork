@@ -49,3 +49,15 @@ A mapping for a file with Date, Merchant, Out, In and Reference in that order mi
 Use `amount` for a signed column, optionally with `direction`. Use `debit` and `credit` for a split layout. Other optional columns are `id`, `currency` and `bank_type`. Date orders are `ymd`, `mdy` and `dmy`. Decimal choices are `dot` and `comma`.
 
 The local assistant accepts requests up to 4 MiB including JSON encoding. Money files and backups are unencrypted. Keep requests, statement contents, financial reports and real screenshots out of public issues and source control.
+
+## Credit card payoff
+
+Run the engine from the extracted folder. It reads one JSON object on standard input and returns a comparison without opening a money file.
+
+```powershell
+'{"balance_cents":320000,"as_of":"2027-01-05","first_due":"2027-02-05","annual_rate_bps":1590,"payment":{"mode":"fixed","monthly_cents":15000},"extra_cents":5000,"upfront_cents":0}' | .\moneywork-core.exe --card-paydown
+```
+
+Amounts are integer cents and rates are basis points. This fictional $3,200 balance at 15.90% compares $150 a month with $200 a month. The extra $50 saves an estimated $166.25 in interest. For a 3% payment with a $10 floor, replace the payment object with `{"mode":"minimum","percent_bps":300,"floor_cents":1000}`.
+
+See [the calculation assumptions and limits](getting-started.md#compare-credit-card-payments) before interpreting the monthly schedules.

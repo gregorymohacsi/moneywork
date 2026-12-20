@@ -7,7 +7,7 @@ using System.Windows.Controls;
 namespace Moneywork {
  partial class MainWindow {
     internal static void ExerciseCurrency(string folder){
-        Appearance.Apply("Classic",true);
+        Appearance.Apply("Slate",false);
         string[] codes={"NZD","AUD","CAD","EUR","GBP","USD"};
         foreach(string expected in codes){
             string path=Path.Combine(Path.GetTempPath(),"Moneywork-Unit-"+Guid.NewGuid().ToString("N")+".sqlite");

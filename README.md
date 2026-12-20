@@ -4,7 +4,9 @@
 
 Choose [currency and regional settings](docs/getting-started.md#choose-a-currency) when you create a file. Moneywork supports NZD, AUD, CAD, EUR, GBP and USD. Each file uses one currency. The app works offline and leaves exchange rates out of the calculation.
 
-**New in v0.3.0** · [Map a bank CSV](docs/getting-started.md#map-a-bank-csv) by date, description and amount, or use separate money-out and money-in columns. Try the [split-column example](examples/Example%20split%20columns.csv). You can also [open your usual file automatically](docs/getting-started.md#open-your-usual-file-automatically).
+**New in v0.4.0** · [Compare credit card payments](docs/getting-started.md#compare-credit-card-payments). Try the calculator from Welcome without opening a file, or choose a card in Moneywork. See how much interest you could save and when the balance could reach zero. [Choose a preset or customise colours](docs/getting-started.md#choose-colours) in **View → Appearance**.
+
+[Map a bank CSV](docs/getting-started.md#map-a-bank-csv) by date, description and amount, or use separate money-out and money-in columns. Try the [split-column example](examples/Example%20split%20columns.csv). You can also [open your usual file automatically](docs/getting-started.md#open-your-usual-file-automatically).
 
 [**Download for Windows x64**](https://github.com/gregorymohacsi/moneywork/releases/latest) · [Website and interactive tour](https://gregorymohacsi.github.io/moneywork/) · [Getting started](docs/getting-started.md) · [All releases](https://github.com/gregorymohacsi/moneywork/releases) · [Build from source](CONTRIBUTING.md)
 
@@ -37,6 +39,8 @@ Choose **Create a new money file**. Check the preview, save the file and add you
 
 ![CSV column mapper with a fictional split-column statement and a preview of money in and out](docs/images/csv-mapping.png)
 
+![Fictional card payoff with a monthly top-up and a comparison of interest costs](docs/images/card-paydown.png)
+
 ## Where the data goes
 
 Your money file is a local SQLite database. Moneywork works offline without sign-in, telemetry or hosted sync. The optional [ASB preview](docs/getting-started.md#optional-asb-preview) connects to Akahu only when you request a preview in an NZD file. You choose where to save files. A synced folder can still upload them through your own sync software.
@@ -47,4 +51,4 @@ See [Using Moneywork locally](docs/local-api.md) for local API examples covering
 
 ## Project
 
-The latest stable checkpoint is [v0.3.0](https://github.com/gregorymohacsi/moneywork/releases/tag/v0.3.0). This is an early release for Windows x64. The desktop app uses WPF and the Rust engine runs alongside it. See [building and contributing](CONTRIBUTING.md), [release notes](CHANGELOG.md) and the [MIT licence](LICENSE). Third-party notices are included with the Windows download.
+The latest stable checkpoint is [v0.4.0](https://github.com/gregorymohacsi/moneywork/releases/tag/v0.4.0). This is an early release for Windows x64. The desktop app uses WPF and the Rust engine runs alongside it. See [building and contributing](CONTRIBUTING.md), [release notes](CHANGELOG.md) and the [MIT licence](LICENSE). Third-party notices are included with the Windows download.

@@ -12,6 +12,7 @@ namespace Moneywork {
     ProgrammeGuide lastGuide;
     void InstallProgrammeHelp(Menu menu,Window owner,Func<GuideTopic> current){
         var help=Group(menu,"_Help");
+        if(owner==this)AddMenu(help,"Credit card _payoff help",()=>CardHelp(owner));
         AddMenu(help,"Cash Flow _Programme help",()=>ShowGuide(owner,current()),"F1");
         if(owner!=this)AddMenu(help,"_Plan your first project",()=>ShowGuide(owner,GuideTopic.Start));
         AddMenu(help,"_Staged payments",()=>ShowGuide(owner,GuideTopic.Payments));

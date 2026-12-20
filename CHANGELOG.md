@@ -1,5 +1,13 @@
 # Release notes
 
+## [v0.4.0](https://github.com/gregorymohacsi/moneywork/releases/tag/v0.4.0) · 20 December 2026
+
+- Choose [a colour preset](docs/getting-started.md#choose-colours) in View → Appearance or adjust individual colours for text, backgrounds, borders, charts and selections. Preview and reset changes before saving.
+- Open the [credit card payoff calculator](docs/getting-started.md#compare-credit-card-payments) from Welcome, Banking, Reports or Property & Debt. Use a card from the file, your own figures or a fictional example.
+- See identified interest charges this year. Compare fixed payments or a declining minimum with a monthly top-up and an upfront payment.
+- Try amounts with a slider or table. Inspect the balance and interest curves, estimated payoff dates and monthly payment breakdown. No transfers, schedules or budget changes are made.
+- Optionally remember settings for each card locally. The standalone calculation is also available through the [local engine](docs/local-api.md#credit-card-payoff).
+
 ## [v0.3.0](https://github.com/gregorymohacsi/moneywork/releases/tag/v0.3.0) · 20 December 2026
 
 - Match bank columns during account setup or in the register. Review sample rows and totals, then use the existing statement review for duplicate checks and posting.
