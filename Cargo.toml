@@ -1,0 +1,19 @@
+[package]
+name = "moneywork-core"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+repository = "https://github.com/gregorymohacsi/moneywork"
+[dependencies]
+chrono = { version = "0.4", features = ["serde"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rusqlite = { version = "0.44", features = ["bundled", "backup", "serialize"] }
+csv = "1"
+regex = "1"
+sha2 = "0.10"
+
+# Keep integer overflow checks enabled in the optimised Windows engine.
+[profile.release]
+overflow-checks = true

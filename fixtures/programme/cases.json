@@ -1,0 +1,671 @@
+{
+  "currency": "NZD",
+  "unit": "Whole NZ dollars. Positive is a receipt. Negative is a payment.",
+  "date_policy": "Pacific/Auckland local dates. These fixtures use literal calendar dates. No weekend or holiday shifts. Each closing balance includes all dated cash flows on that day.",
+  "cases": [
+    {
+      "case": "deck-0-floor-1000",
+      "opening_NZD": 5900,
+      "floor_NZD": 1000,
+      "from_date": "2027-01-01",
+      "to_date_inclusive": "2027-03-31",
+      "allowed_start_weekdays": [
+        "Monday"
+      ],
+      "planned_start": "2027-03-01",
+      "project_payments": [
+        {
+          "offset_in_calendar_days": 0,
+          "amount_NZD": -600
+        },
+        {
+          "offset_in_calendar_days": 14,
+          "amount_NZD": -1800
+        }
+      ],
+      "other_cash_events": [
+        {
+          "date": "2027-01-06",
+          "name": "Household",
+          "amount_NZD": -400
+        },
+        {
+          "date": "2027-01-08",
+          "name": "Mortgage",
+          "amount_NZD": -1600
+        },
+        {
+          "date": "2027-01-12",
+          "name": "School fees",
+          "amount_NZD": -900
+        },
+        {
+          "date": "2027-01-13",
+          "name": "Household",
+          "amount_NZD": -400
+        },
+        {
+          "date": "2027-01-18",
+          "name": "Salary",
+          "amount_NZD": 6000
+        },
+        {
+          "date": "2027-01-20",
+          "name": "Household",
+          "amount_NZD": -400
+        },
+        {
+          "date": "2027-01-22",
+          "name": "Mortgage",
+          "amount_NZD": -1600
+        },
+        {
+          "date": "2027-01-27",
+          "name": "Household",
+          "amount_NZD": -400
+        },
+        {
+          "date": "2027-02-03",
+          "name": "Household",
+          "amount_NZD": -400
+        },
+        {
+          "date": "2027-02-05",
+          "name": "Mortgage",
+          "amount_NZD": -1600
+        },
+        {
+          "date": "2027-02-10",
+          "name": "Household",
+          "amount_NZD": -400
+        },
+        {
+          "date": "2027-02-12",
+          "name": "School fees",
+          "amount_NZD": -900
+        },
+        {
+          "date": "2027-02-17",
+          "name": "Household",
+          "amount_NZD": -400
+        },
+        {
+          "date": "2027-02-18",
+          "name": "Salary",
+          "amount_NZD": 6000
+        },
+        {
+          "date": "2027-02-19",
+          "name": "Mortgage",
+          "amount_NZD": -1600
+        },
+        {
+          "date": "2027-02-24",
+          "name": "Household",
+          "amount_NZD": -400
+        },
+        {
+          "date": "2027-03-03",
+          "name": "Household",
+          "amount_NZD": -400
+        },
+        {
+          "date": "2027-03-05",
+          "name": "Mortgage",
+          "amount_NZD": -1600
+        },
+        {
+          "date": "2027-03-10",
+          "name": "Household",
+          "amount_NZD": -400
+        },
+        {
+          "date": "2027-03-12",
+          "name": "School fees",
+          "amount_NZD": -900
+        },
+        {
+          "date": "2027-03-17",
+          "name": "Household",
+          "amount_NZD": -400
+        },
+        {
+          "date": "2027-03-18",
+          "name": "Salary",
+          "amount_NZD": 6000
+        },
+        {
+          "date": "2027-03-19",
+          "name": "Mortgage",
+          "amount_NZD": -1600
+        },
+        {
+          "date": "2027-03-24",
+          "name": "Household",
+          "amount_NZD": -400
+        },
+        {
+          "date": "2027-03-31",
+          "name": "Household",
+          "amount_NZD": -400
+        }
+      ],
+      "earliest_feasible_start": "2027-03-08",
+      "smallest_shortfall_NZD": 0
+    },
+    {
+      "case": "deck-600-floor-1000",
+      "opening_NZD": 5900,
+      "floor_NZD": 1000,
+      "from_date": "2027-01-01",
+      "to_date_inclusive": "2027-03-31",
+      "allowed_start_weekdays": [
+        "Monday"
+      ],
+      "planned_start": "2027-03-01",
+      "project_payments": [
+        {
+          "offset_in_calendar_days": 0,
+          "amount_NZD": -600
+        },
+        {
+          "offset_in_calendar_days": 14,
+          "amount_NZD": -1800
+        }
+      ],
+      "other_cash_events": [
+        {
+          "date": "2027-01-06",
+          "name": "Household",
+          "amount_NZD": -400
+        },
+        {
+          "date": "2027-01-08",
+          "name": "Mortgage",
+          "amount_NZD": -1600
+        },
+        {
+          "date": "2027-01-12",
+          "name": "School fees",
+          "amount_NZD": -900
+        },
+        {
+          "date": "2027-01-13",
+          "name": "Household",
+          "amount_NZD": -400
+        },
+        {
+          "date": "2027-01-18",
+          "name": "Salary",
+          "amount_NZD": 6000
+        },
+        {
+          "date": "2027-01-20",
+          "name": "Household",
+          "amount_NZD": -400
+        },
+        {
+          "date": "2027-01-22",
+          "name": "Mortgage",
+          "amount_NZD": -1600
+        },
+        {
+          "date": "2027-01-27",
+          "name": "Household",
+          "amount_NZD": -400
+        },
+        {
+          "date": "2027-02-03",
+          "name": "Household",
+          "amount_NZD": -400
+        },
+        {
+          "date": "2027-02-05",
+          "name": "Mortgage",
+          "amount_NZD": -1600
+        },
+        {
+          "date": "2027-02-10",
+          "name": "Household",
+          "amount_NZD": -400
+        },
+        {
+          "date": "2027-02-12",
+          "name": "School fees",
+          "amount_NZD": -900
+        },
+        {
+          "date": "2027-02-17",
+          "name": "Household",
+          "amount_NZD": -400
+        },
+        {
+          "date": "2027-02-18",
+          "name": "Salary",
+          "amount_NZD": 6000
+        },
+        {
+          "date": "2027-02-18",
+          "name": "Pay rise",
+          "amount_NZD": 600
+        },
+        {
+          "date": "2027-02-19",
+          "name": "Mortgage",
+          "amount_NZD": -1600
+        },
+        {
+          "date": "2027-02-24",
+          "name": "Household",
+          "amount_NZD": -400
+        },
+        {
+          "date": "2027-03-03",
+          "name": "Household",
+          "amount_NZD": -400
+        },
+        {
+          "date": "2027-03-05",
+          "name": "Mortgage",
+          "amount_NZD": -1600
+        },
+        {
+          "date": "2027-03-10",
+          "name": "Household",
+          "amount_NZD": -400
+        },
+        {
+          "date": "2027-03-12",
+          "name": "School fees",
+          "amount_NZD": -900
+        },
+        {
+          "date": "2027-03-17",
+          "name": "Household",
+          "amount_NZD": -400
+        },
+        {
+          "date": "2027-03-18",
+          "name": "Salary",
+          "amount_NZD": 6000
+        },
+        {
+          "date": "2027-03-18",
+          "name": "Pay rise",
+          "amount_NZD": 600
+        },
+        {
+          "date": "2027-03-19",
+          "name": "Mortgage",
+          "amount_NZD": -1600
+        },
+        {
+          "date": "2027-03-24",
+          "name": "Household",
+          "amount_NZD": -400
+        },
+        {
+          "date": "2027-03-31",
+          "name": "Household",
+          "amount_NZD": -400
+        }
+      ],
+      "earliest_feasible_start": "2027-02-08",
+      "smallest_shortfall_NZD": 0
+    },
+    {
+      "case": "deck-1200-floor-1000",
+      "opening_NZD": 5900,
+      "floor_NZD": 1000,
+      "from_date": "2027-01-01",
+      "to_date_inclusive": "2027-03-31",
+      "allowed_start_weekdays": [
+        "Monday"
+      ],
+      "planned_start": "2027-03-01",
+      "project_payments": [
+        {
+          "offset_in_calendar_days": 0,
+          "amount_NZD": -600
+        },
+        {
+          "offset_in_calendar_days": 14,
+          "amount_NZD": -1800
+        }
+      ],
+      "other_cash_events": [
+        {
+          "date": "2027-01-06",
+          "name": "Household",
+          "amount_NZD": -400
+        },
+        {
+          "date": "2027-01-08",
+          "name": "Mortgage",
+          "amount_NZD": -1600
+        },
+        {
+          "date": "2027-01-12",
+          "name": "School fees",
+          "amount_NZD": -900
+        },
+        {
+          "date": "2027-01-13",
+          "name": "Household",
+          "amount_NZD": -400
+        },
+        {
+          "date": "2027-01-18",
+          "name": "Salary",
+          "amount_NZD": 6000
+        },
+        {
+          "date": "2027-01-20",
+          "name": "Household",
+          "amount_NZD": -400
+        },
+        {
+          "date": "2027-01-22",
+          "name": "Mortgage",
+          "amount_NZD": -1600
+        },
+        {
+          "date": "2027-01-27",
+          "name": "Household",
+          "amount_NZD": -400
+        },
+        {
+          "date": "2027-02-03",
+          "name": "Household",
+          "amount_NZD": -400
+        },
+        {
+          "date": "2027-02-05",
+          "name": "Mortgage",
+          "amount_NZD": -1600
+        },
+        {
+          "date": "2027-02-10",
+          "name": "Household",
+          "amount_NZD": -400
+        },
+        {
+          "date": "2027-02-12",
+          "name": "School fees",
+          "amount_NZD": -900
+        },
+        {
+          "date": "2027-02-17",
+          "name": "Household",
+          "amount_NZD": -400
+        },
+        {
+          "date": "2027-02-18",
+          "name": "Salary",
+          "amount_NZD": 6000
+        },
+        {
+          "date": "2027-02-18",
+          "name": "Pay rise",
+          "amount_NZD": 1200
+        },
+        {
+          "date": "2027-02-19",
+          "name": "Mortgage",
+          "amount_NZD": -1600
+        },
+        {
+          "date": "2027-02-24",
+          "name": "Household",
+          "amount_NZD": -400
+        },
+        {
+          "date": "2027-03-03",
+          "name": "Household",
+          "amount_NZD": -400
+        },
+        {
+          "date": "2027-03-05",
+          "name": "Mortgage",
+          "amount_NZD": -1600
+        },
+        {
+          "date": "2027-03-10",
+          "name": "Household",
+          "amount_NZD": -400
+        },
+        {
+          "date": "2027-03-12",
+          "name": "School fees",
+          "amount_NZD": -900
+        },
+        {
+          "date": "2027-03-17",
+          "name": "Household",
+          "amount_NZD": -400
+        },
+        {
+          "date": "2027-03-18",
+          "name": "Salary",
+          "amount_NZD": 6000
+        },
+        {
+          "date": "2027-03-18",
+          "name": "Pay rise",
+          "amount_NZD": 1200
+        },
+        {
+          "date": "2027-03-19",
+          "name": "Mortgage",
+          "amount_NZD": -1600
+        },
+        {
+          "date": "2027-03-24",
+          "name": "Household",
+          "amount_NZD": -400
+        },
+        {
+          "date": "2027-03-31",
+          "name": "Household",
+          "amount_NZD": -400
+        }
+      ],
+      "earliest_feasible_start": "2027-02-08",
+      "smallest_shortfall_NZD": 0
+    },
+    {
+      "case": "deck-0-floor-2300",
+      "opening_NZD": 5900,
+      "floor_NZD": 2300,
+      "from_date": "2027-01-01",
+      "to_date_inclusive": "2027-03-31",
+      "allowed_start_weekdays": [
+        "Monday"
+      ],
+      "planned_start": "2027-03-01",
+      "project_payments": [
+        {
+          "offset_in_calendar_days": 0,
+          "amount_NZD": -600
+        },
+        {
+          "offset_in_calendar_days": 14,
+          "amount_NZD": -1800
+        }
+      ],
+      "other_cash_events": [
+        {
+          "date": "2027-01-06",
+          "name": "Household",
+          "amount_NZD": -400
+        },
+        {
+          "date": "2027-01-08",
+          "name": "Mortgage",
+          "amount_NZD": -1600
+        },
+        {
+          "date": "2027-01-12",
+          "name": "School fees",
+          "amount_NZD": -900
+        },
+        {
+          "date": "2027-01-13",
+          "name": "Household",
+          "amount_NZD": -400
+        },
+        {
+          "date": "2027-01-18",
+          "name": "Salary",
+          "amount_NZD": 6000
+        },
+        {
+          "date": "2027-01-20",
+          "name": "Household",
+          "amount_NZD": -400
+        },
+        {
+          "date": "2027-01-22",
+          "name": "Mortgage",
+          "amount_NZD": -1600
+        },
+        {
+          "date": "2027-01-27",
+          "name": "Household",
+          "amount_NZD": -400
+        },
+        {
+          "date": "2027-02-03",
+          "name": "Household",
+          "amount_NZD": -400
+        },
+        {
+          "date": "2027-02-05",
+          "name": "Mortgage",
+          "amount_NZD": -1600
+        },
+        {
+          "date": "2027-02-10",
+          "name": "Household",
+          "amount_NZD": -400
+        },
+        {
+          "date": "2027-02-12",
+          "name": "School fees",
+          "amount_NZD": -900
+        },
+        {
+          "date": "2027-02-17",
+          "name": "Household",
+          "amount_NZD": -400
+        },
+        {
+          "date": "2027-02-18",
+          "name": "Salary",
+          "amount_NZD": 6000
+        },
+        {
+          "date": "2027-02-19",
+          "name": "Mortgage",
+          "amount_NZD": -1600
+        },
+        {
+          "date": "2027-02-24",
+          "name": "Household",
+          "amount_NZD": -400
+        },
+        {
+          "date": "2027-03-03",
+          "name": "Household",
+          "amount_NZD": -400
+        },
+        {
+          "date": "2027-03-05",
+          "name": "Mortgage",
+          "amount_NZD": -1600
+        },
+        {
+          "date": "2027-03-10",
+          "name": "Household",
+          "amount_NZD": -400
+        },
+        {
+          "date": "2027-03-12",
+          "name": "School fees",
+          "amount_NZD": -900
+        },
+        {
+          "date": "2027-03-17",
+          "name": "Household",
+          "amount_NZD": -400
+        },
+        {
+          "date": "2027-03-18",
+          "name": "Salary",
+          "amount_NZD": 6000
+        },
+        {
+          "date": "2027-03-19",
+          "name": "Mortgage",
+          "amount_NZD": -1600
+        },
+        {
+          "date": "2027-03-24",
+          "name": "Household",
+          "amount_NZD": -400
+        },
+        {
+          "date": "2027-03-31",
+          "name": "Household",
+          "amount_NZD": -400
+        }
+      ],
+      "earliest_feasible_start": null,
+      "smallest_shortfall_NZD": 100
+    },
+    {
+      "case": "bathroom",
+      "opening_NZD": 11000,
+      "floor_NZD": 5000,
+      "from_date": "2027-05-01",
+      "to_date_inclusive": "2027-07-31",
+      "allowed_start_weekdays": [
+        "Monday"
+      ],
+      "planned_start": "2027-05-17",
+      "project_payments": [
+        {
+          "offset_in_calendar_days": 0,
+          "amount_NZD": -1200
+        },
+        {
+          "offset_in_calendar_days": 14,
+          "amount_NZD": -4800
+        },
+        {
+          "offset_in_calendar_days": 28,
+          "amount_NZD": -6000
+        }
+      ],
+      "other_cash_events": [
+        {
+          "date": "2027-06-04",
+          "name": "Extra income",
+          "amount_NZD": 6000
+        },
+        {
+          "date": "2027-06-15",
+          "name": "Bill",
+          "amount_NZD": -100
+        },
+        {
+          "date": "2027-06-18",
+          "name": "Refund",
+          "amount_NZD": 100
+        }
+      ],
+      "earliest_feasible_start": "2027-05-24",
+      "smallest_shortfall_NZD": 0
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+# Moneywork
+
+**A local household budget and account register for Windows, built around New Zealand dollars and paydays.**
+
+[**Download for Windows x64**](https://github.com/gregorymohacsi/moneywork/releases/latest) · [Getting started](docs/getting-started.md) · [All releases](https://github.com/gregorymohacsi/moneywork/releases) · [Build from source](CONTRIBUTING.md)
+
+Moneywork helps you answer a practical question. After groceries, power and the other bills come out, how much cash will be left on payday?
+
+![Fictional household on 8 February with $2,884.48 posted, $187 in bills and $2,697.48 left after bills](docs/images/home.png)
+
+## Try it in two minutes
+
+1. On the [latest release](https://github.com/gregorymohacsi/moneywork/releases/latest), download the **Windows x64 ZIP** under Assets. Choose the file whose name starts with `Moneywork-v`.
+2. Right-click the ZIP, choose **Extract All**, then open **Moneywork.exe**. Keep both programs together. The portable app is unsigned.
+3. Choose **Explore a fictional household**. Click **Sample everyday** for the register, or try **Budget → Cash-flow scenario comparison** to see what a $480 car repair does before payday.
+
+The demo starts fresh each time. There's also a [five-entry practice statement](examples/Example%20statement.csv) in the ZIP. The [walkthrough](docs/getting-started.md) takes you from an empty file to a checked closing balance.
+
+## What you can do
+
+- **Banking** · Enter transactions, import statements, review possible duplicates, split purchases and reconcile accounts.
+- **Planning** · Set monthly or pay-cycle budgets, check actual spending, and compare a forecast with a what-if scenario.
+- **Bills and income** · Track recurring payments and paydays. Portable reminders are visible in the app.
+- **Investing and net worth** · Record dated valuations, check contributions and follow assets and debts over time.
+
+## Where the data goes
+
+Your money file is a local SQLite database. Moneywork needs no sign-in and includes no telemetry, live bank connection or cloud sync. You choose where to save files. A synced folder can still upload them through your own sync software.
+
+**Money files and backups are unencrypted.** Use a private folder. Back up before importing or updating, and check balances against your records. Please use fictional examples in [issues](https://github.com/gregorymohacsi/moneywork/issues).
+
+## Project
+
+The first public checkpoint is [v0.1.0](https://github.com/gregorymohacsi/moneywork/releases/tag/v0.1.0). This is an early release for Windows x64. The desktop app uses WPF and the Rust engine runs alongside it. See [building and contributing](CONTRIBUTING.md), [release notes](CHANGELOG.md) and the [MIT licence](LICENSE). Third-party notices are included with the Windows download.
