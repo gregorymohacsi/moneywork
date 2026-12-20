@@ -78,8 +78,9 @@ pub fn create(c: &mut Connection, v: &Value) -> Result<Value> {
     if let Some(raw) = v["source_text"].as_str() {
         let format = get_str(v, "source_format")?;
         let source = crate::inbox::Source::new(get_str(v, "source_name")?, format, raw)?;
-        let originals =
-            crate::file_statement(&tx, format, raw, v["date_order"].as_str().unwrap_or("auto"))?;
+        let mapping: Option<crate::csv_mapping::Mapping> = serde_json::from_value(v["csv_mapping"].clone())?;
+        let originals = crate::mapped_statement(&tx, format, raw,
+            v["date_order"].as_str().unwrap_or("auto"), mapping.as_ref())?;
         // A new setup account has no pre-existing postings. Compare all file rows against an empty account.
         let rows = preview(&tx, 0, &originals)?;
         let indices: Vec<usize> = serde_json::from_value(v["selected_indices"].clone())?;

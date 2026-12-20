@@ -25,7 +25,7 @@ try {
 if($LASTEXITCODE -ne 0){throw "Rust build failed"}
 New-Item -ItemType Directory -Path bin -Force | Out-Null
 Copy-Item -LiteralPath "target\$outputName\moneywork-core.exe" -Destination bin\moneywork-core.exe -Force
-Copy-Item -LiteralPath "examples\Example statement.csv" -Destination bin -Force
+Copy-Item -LiteralPath "examples\Example statement.csv","examples\Example split columns.csv" -Destination bin -Force
 $net = 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319'
 $sdk = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10\UnionMetadata'
 $metadata = Get-ChildItem -Path (Join-Path $sdk '10.*\Windows.winmd') | Sort-Object { [version]$_.Directory.Name } -Descending | Select-Object -First 1 -ExpandProperty FullName

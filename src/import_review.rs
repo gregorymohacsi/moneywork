@@ -32,6 +32,7 @@ pub struct FileInput {
     pub source_name: String,
     #[serde(default)]
     pub date_order: Option<String>,
+    pub csv_mapping: Option<crate::csv_mapping::Mapping>,
 }
 
 pub fn inspect(c: &Connection, id: i64, input: FileInput) -> Result<Value> {
@@ -42,7 +43,7 @@ pub fn inspect(c: &Connection, id: i64, input: FileInput) -> Result<Value> {
         c.query_row("SELECT name FROM accounts WHERE id=?1", [id], |r| r.get(0))?;
     let order = input.date_order.as_deref().unwrap_or("auto");
     let mut source = inbox::Source::new(&input.source_name, &input.format, &input.text)?;
-    let entries = match crate::file_statement(c, &input.format, &input.text, order) {
+    let entries = match crate::mapped_statement(c, &input.format, &input.text, order, input.csv_mapping.as_ref()) {
         Ok(entries) => entries,
         Err(e)
             if e.to_string() == "no bank statement transactions found"

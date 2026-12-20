@@ -33,9 +33,34 @@ The demo uses a temporary file that Moneywork tries to delete on normal exit. Ke
 
 1. Choose **File → New money file** or **Create a new money file** at startup. Select a currency. For this exercise, choose **YYYY-MM-DD** and **Decimal point**. Choose **Continue**. Save the file as `Practice.sqlite` outside the extracted app folder.
 2. Name the account **Practice** and choose **Everyday**. Enter **2027-01-01** as the opening date and **500.00** as the opening balance. Leave the institution empty.
-3. Choose **Next → Browse**, select `Example statement.csv` beside the two programs, then choose **Next**.
+3. Choose **Next → Browse**, select `Example statement.csv` beside the two programs, then choose **Next**. In the v0.3 preview, check the suggested columns and choose **Review statement**.
 4. Check all five entries. The example has 1,250 of income and 150 of payments in your file currency. Enter **1600.00** under **Statement closing** and check for a zero difference.
 5. Choose **Finish**. Close and reopen `Practice.sqlite` with **Open an existing money file**. The five entries and 1,600.00 balance should still be there in your chosen currency.
+
+## Map a bank CSV
+
+This feature is in the v0.3 preview. You can use the mapper when opening an account or from **Banking → Import statement** in the selected account.
+
+![A fictional CSV mapped to date, description, two amount fields, a memo, a bank ID and a currency](images/csv-mapping.png)
+
+1. Check the separator and whether the first row has headings. Moneywork reads comma, semicolon, tab and pipe separators. Use **View source** to see numbered lines, then skip introductory or trailing lines if needed. Skipping lines removes them from the review.
+2. Select **Date** and **Payee / description**. Each list includes a column number, any heading and an example. These numbers also distinguish repeated headings. Select the statement’s date order and number format independently of your file preferences.
+3. Match the amount layout using the table below. Check a known purchase and deposit. **Reverse money in and out** flips every sign for statements that list purchases as positive.
+4. Optionally select a memo, transaction ID, currency code and transaction type. Leave the ID blank unless it is stable and unique. A reference or cheque number can repeat. Check the currency even when no column declares it.
+5. Read the first six rows and the totals for the entire file. A line error needs attention before continuing. If you tick **Remember these columns on this PC**, the app saves the column choices and formats when you continue. It matches the exact headings, delimiter and file currency. This preference contains no example values or filenames. Untick it and continue to forget the layout. Headerless files are mapped each time.
+6. Choose **Review statement**. Check the full list, resolve possible duplicates, then choose **Import selected**. Use **Change columns** to return to mapping before importing. In account setup, use **Back** to return to the file step. You can still cancel without posting any entries.
+
+| Statement layout | How to map the amounts |
+| --- | --- |
+| One signed amount | Use the transaction amount. A running balance is a different column. |
+| Money out and money in | Map both columns. A blank or zero on the opposite side is fine. Two nonzero amounts on the same row stop the import. |
+| Amount and debit / credit indicator | Choose the amount and the column containing debit/credit, D/C, DR/CR, out/in, withdrawal/deposit, payment/receipt or minus/plus. |
+
+### Practice with two amount columns
+
+Create a fresh practice account with an opening balance of 500 on 1 January 2027. Choose [Example split columns.csv](../examples/Example%20split%20columns.csv) from the preview ZIP. Check **Semicolon**, one skipped top line, headings on, day first and decimal comma. Map **Money Out** and **Money In**. Five entries should show 150 out, 1,250 in and a closing balance of 1,600. Use a separate practice account from the first example.
+
+The mapper handles one table per file, up to 256 columns and 3 MiB. Use UTF-8 where possible. Windows-1252 is a fallback for older exports. A quoted field may contain separators or line breaks. For multiple accounts or currencies, export each separately. Convert spreadsheets to CSV first. The app does not read a PDF as a transaction table.
 
 ## Choose a currency
 
@@ -65,7 +90,7 @@ The interface is in English. Exports and some detailed reports use ISO dates or 
 
 ### Statement dates and numbers
 
-Prefer ISO dates in CSV. Slash dates use month first with **MM/DD/YYYY** and day first otherwise. Check ambiguous dates such as `03/04/2027` in the preview. QIF has its own date-order choice. With **Decimal comma**, a semicolon separates fields without splitting an amount in two. For example, the following statement works in a EUR file with day-first dates and a decimal comma.
+Prefer ISO dates in CSV. In v0.2, slash dates use month first with **MM/DD/YYYY** and day first otherwise. In the preview, check the mapper’s statement date order. Check ambiguous dates such as `03/04/2027` in the preview. QIF has its own date-order choice. With **Decimal comma**, a semicolon separates fields without splitting an amount in two. For example, the following statement works in a EUR file with day-first dates and a decimal comma.
 
 ```csv
 Date;Unique Id;Payee;Amount;Currency

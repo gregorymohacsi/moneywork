@@ -244,8 +244,11 @@ enum Action {
     ResolveFlags {entry_ids:Vec<i64>,revision:i64,approve:bool},
     SaveClearance {end:String,entry_ids:Vec<i64>,stamp:String,approve:bool},
     Clearance {end:String,entry_ids:Vec<i64>,closing:String},
+    InspectCsv { text:String, layout:Option<crate::csv_mapping::Layout> },
+    PreviewCsv { text:String, csv_mapping:crate::csv_mapping::Mapping },
     PreviewImport(import_review::FileInput),
     DraftImport {
+        csv_mapping: Option<crate::csv_mapping::Mapping>,
         fingerprint: Option<String>,
         #[serde(default)]
         source_name: String,
@@ -283,6 +286,8 @@ enum Response {
     RegisterUpdateVerified { verification: serde_json::Value },
     Categories { catalog: serde_json::Value },
     AsbStatus { status: serde_json::Value },
+    CsvColumns { columns: serde_json::Value },
+    CsvPreview { preview: serde_json::Value },
     ImportPreview { review: serde_json::Value },
     BankPreview { review: Box<crate::bank::Review> },
     BankCommitted { result: serde_json::Value },
@@ -906,7 +911,8 @@ fn execute(c: &mut Connection, req: Request) -> Result<Response> {
     }
     let household_only = matches!(
         req.action,
-        Action::LedgerCheck {} | Action::VerifyRegisterUpdate(_) | Action::Categories {}
+        Action::InspectCsv { .. } | Action::PreviewCsv { .. }
+        | Action::LedgerCheck {} | Action::VerifyRegisterUpdate(_) | Action::Categories {}
             | Action::AssetBook { .. } | Action::PreviewAssetChange { .. } | Action::SaveAssetChange { .. }
             | Action::BudgetBasis { .. } | Action::SetBudgetBasis { .. }
             | Action::EditBudgetPlan { anchor_day: Some(2..), .. }
@@ -944,6 +950,8 @@ fn execute(c: &mut Connection, req: Request) -> Result<Response> {
         tx.query_row("SELECT id FROM accounts WHERE id=?1", [id], |_| Ok(()))?;
     }
     let result = match req.action {
+        Action::InspectCsv { text, layout } => Response::CsvColumns { columns:crate::csv_mapping::inspect(&tx,&text,layout)? },
+        Action::PreviewCsv { text, csv_mapping } => Response::CsvPreview { preview:csv_mapping.preview(&tx,&text)? },
         Action::LedgerCheck {} => Response::LedgerCheck { check: audit::check(&tx)? },
         Action::VerifyRegisterUpdate(input) => Response::RegisterUpdateVerified {
             verification: audit::verify(&tx, *input)?,
@@ -1067,7 +1075,7 @@ fn execute(c: &mut Connection, req: Request) -> Result<Response> {
             version: 1,
             currency: crate::currency::code(&tx)?,
             actions: serde_json::json!({
-                "file_reads":["capabilities","accounts","categories","ledger_check","verify_register_update","asset_book","preview_asset_change","household_report","income_spending","income_schedules","spending_report","budget_basis","budget_plans","budget_check","year_review","compare_budgets","preview_year_backfill","preview_salary_versions","preview_salary_edit","budget_year","budget_history","preview_budget_move","preview_budget_rate","preview_budget_setup","category_year"],
+                "file_reads":["capabilities","inspect_csv","preview_csv","accounts","categories","ledger_check","verify_register_update","asset_book","preview_asset_change","household_report","income_spending","income_schedules","spending_report","budget_basis","budget_plans","budget_check","year_review","compare_budgets","preview_year_backfill","preview_salary_versions","preview_salary_edit","budget_year","budget_history","preview_budget_move","preview_budget_rate","preview_budget_setup","category_year"],
                 "snapshot_cli":cfg!(windows).then_some(serde_json::json!({
                     "switch":"--snapshot","assistant_switch":"--assistant --snapshot","version":1,
                     "reads":["inspect_backup","preview_backup","preview_restore"],
@@ -1357,6 +1365,7 @@ fn execute(c: &mut Connection, req: Request) -> Result<Response> {
         Action::Clearance{end,entry_ids,closing}=>Response::ReviewResult{result:crate::reconcile::totals(&tx,id,&end,&entry_ids,&closing)?},
         Action::PreviewImport(input) => Response::ImportPreview { review: import_review::inspect(&tx, id, input)? },
         Action::DraftImport {
+            csv_mapping,
             fingerprint,
             format,
             text,
@@ -1375,7 +1384,7 @@ fn execute(c: &mut Connection, req: Request) -> Result<Response> {
             let response = draft(
                 &tx,
                 id,
-                super::file_statement(&tx, &format, &text, date_order.as_deref().unwrap_or("auto"))?,
+                super::mapped_statement(&tx, &format, &text, date_order.as_deref().unwrap_or("auto"), csv_mapping.as_ref())?,
             )?;
             if let Response::Draft { ref token,ref rows } = response {
                 if let Some(expected)=fingerprint && expected!=crate::matching::digest(rows)? {
@@ -1425,6 +1434,7 @@ impl Action {
             | Self::AsbStatus
             | Self::TransactionRules | Self::PreviewRule{..} | Self::Clearance{..}
             | Self::PreviewBankScreen { .. } | Self::BankHolds { .. } | Self::SpendingOutlook(_)
+            | Self::InspectCsv { .. } | Self::PreviewCsv { .. }
             | Self::PreviewImport(_)
             | Self::PreviewBankImport { .. }
             | Self::CalendarRange(_)

@@ -1,0 +1,7 @@
+Example account statement
+Booking Date;Merchant;Money Out;Money In;Reference;Transaction ID
+04/01/2027;Harbour Studio;;1.250,00;Payroll;sample-split-01
+05/01/2027;Market Lane Grocer;64,25;;Produce;sample-split-02
+06/01/2027;Ferry Pass;28,60;;Commute;sample-split-03
+07/01/2027;Sample Power;52,15;;Utilities;sample-split-04
+18/01/2027;Station Cafe;5,00;;Coffee;sample-split-05

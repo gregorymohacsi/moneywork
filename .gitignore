@@ -23,6 +23,7 @@
 !/fixtures/programme/candidate-starts.csv
 !/fixtures/programme/daily-balances.csv
 !/examples/Example statement.csv
+!/examples/Example split columns.csv
 *.xlsx
 *.pdf
 *.jpeg
@@ -31,6 +32,7 @@
 !/docs/images/home.png
 !/docs/images/welcome.png
 !/docs/images/setup.png
+!/docs/images/csv-mapping.png
 !/docs/images/register.png
 !/docs/images/budget.png
 !/docs/images/investing.png

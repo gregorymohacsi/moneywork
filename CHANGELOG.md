@@ -1,5 +1,12 @@
 # Release notes
 
+## v0.3.0 preview 1 · CSV column mapping
+
+- Match bank columns during account setup or in the register. Review sample rows and totals, then use the existing statement review for duplicate checks and posting.
+- Choose a signed amount, separate debit and credit columns, or an amount and a direction indicator. Change statement date order and number format without changing the money file.
+- Read comma, semicolon, tab and pipe exports with optional headers, introductory lines and footers. Remember layouts locally for matching headings.
+- Try the fictional two-column example in the preview ZIP. See the [walkthrough](docs/getting-started.md#map-a-bank-csv) and [local API guide](docs/local-api.md).
+
 ## [v0.2.0](https://github.com/gregorymohacsi/moneywork/releases/tag/v0.2.0) · 20 December 2026
 
 - Choose NZD, AUD, CAD, EUR, GBP or USD for a new money file. Existing NZD files keep their original units.

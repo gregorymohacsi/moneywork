@@ -4,6 +4,8 @@
 
 Choose [currency and regional settings](docs/getting-started.md#choose-a-currency) when you create a file. Moneywork v0.2.0 supports NZD, AUD, CAD, EUR, GBP and USD. Each file uses one currency. The app works offline and leaves exchange rates out of the calculation.
 
+**v0.3.0 preview** · [Map a bank CSV](docs/getting-started.md#map-a-bank-csv) by date, description and amount, or use separate money-out and money-in columns. Try the [split-column example](examples/Example%20split%20columns.csv). The latest stable download is v0.2.0.
+
 [**Download for Windows x64**](https://github.com/gregorymohacsi/moneywork/releases/latest) · [Website and interactive tour](https://gregorymohacsi.github.io/moneywork/) · [Getting started](docs/getting-started.md) · [All releases](https://github.com/gregorymohacsi/moneywork/releases) · [Build from source](CONTRIBUTING.md)
 
 Moneywork helps you answer a practical question. After groceries, power and the other bills come out, how much cash will be left on payday?
@@ -33,12 +35,16 @@ Choose **Create a new money file**. Check the preview, save the file and add you
 - **Bills and income** · Track recurring payments and paydays. Portable reminders are visible in the app.
 - **Investing and net worth** · Record dated valuations, check contributions and follow assets and debts over time.
 
+![CSV column mapper with a fictional split-column statement and a preview of money in and out](docs/images/csv-mapping.png)
+
 ## Where the data goes
 
 Your money file is a local SQLite database. Moneywork needs no sign-in and includes no telemetry, live bank connection or cloud sync. You choose where to save files. A synced folder can still upload them through your own sync software.
 
 **Money files and backups are unencrypted.** Use a private folder. Back up before importing or updating, and check balances against your records. Please use fictional examples in [issues](https://github.com/gregorymohacsi/moneywork/issues).
 
+See [Using Moneywork locally](docs/local-api.md) for local API examples covering budget setup and CSV review.
+
 ## Project
 
-The latest checkpoint is [v0.2.0](https://github.com/gregorymohacsi/moneywork/releases/tag/v0.2.0). This is an early release for Windows x64. The desktop app uses WPF and the Rust engine runs alongside it. See [building and contributing](CONTRIBUTING.md), [release notes](CHANGELOG.md) and the [MIT licence](LICENSE). Third-party notices are included with the Windows download.
+The latest stable checkpoint is [v0.2.0](https://github.com/gregorymohacsi/moneywork/releases/tag/v0.2.0). This is an early release for Windows x64. The desktop app uses WPF and the Rust engine runs alongside it. See [building and contributing](CONTRIBUTING.md), [release notes](CHANGELOG.md) and the [MIT licence](LICENSE). Third-party notices are included with the Windows download.

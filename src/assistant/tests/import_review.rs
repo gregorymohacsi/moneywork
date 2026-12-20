@@ -28,7 +28,7 @@ fn seed(c: &mut Connection, text: &str) -> i64 {
 }
 fn state(c: &Connection) -> (i64, i64, i64) {
     c.query_row(
-        "SELECT count(*),sum(cents),(SELECT count(*) FROM import_batches) FROM entries",
+        "SELECT count(*),coalesce(sum(cents),0),(SELECT count(*) FROM import_batches) FROM entries",
         [],
         |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
     )
@@ -185,4 +185,34 @@ fn exact_ids_reserved_and_ambiguous_file_groups_held() {
     )
     .unwrap();
     assert_eq!(old["review"]["rows"][0]["status"], "conflicting ID");
+}
+#[test]
+fn custom_csv_preview_draft_commit_and_reimport_stay_bound_to_original() {
+    let mut c=ledger();
+    let raw="When;Shop;Change;Record\n22.04.2027;Bookshop;-12,25;book-1";
+    let before=state(&mut c);
+    let cols=call(&mut c,0,json!({"type":"inspect_csv","text":raw})).unwrap();
+    let mut map=cols["columns"]["suggestion"].clone();
+    for (key,n) in [("date",0),("payee",1),("amount",2),("id",3)] {map[key]=json!(n);}
+    map["numbers"]=json!("comma");
+    map["dates"]=json!("dmy");
+    map["layout"]=json!({"delimiter":";","skip":0,"header":true});
+    let sample=call(&mut c,0,json!({"type":"preview_csv","text":raw,"csv_mapping":map})).unwrap();
+    assert_eq!(sample["preview"]["net"],-1225);
+    let req=json!({"type":"preview_import","format":"csv","source_name":"Example.csv","text":raw,"csv_mapping":map});
+    let review=call(&mut c,1,req.clone()).unwrap()["review"].clone();
+    assert_eq!(state(&mut c),before);
+    let mut draft=req.clone();
+    draft["type"]=json!("draft_import");
+    draft["fingerprint"]=review["fingerprint"].clone();
+    draft["expected_revision"]=review["revision"].clone();
+    draft["csv_mapping"]["reverse"]=json!(true);
+    assert!(call(&mut c,1,draft.clone()).is_err());
+    assert_eq!(state(&mut c),before);
+    draft["csv_mapping"]["reverse"]=json!(false);
+    let token=call(&mut c,1,draft).unwrap()["token"].clone();
+    assert_eq!(c.query_row("SELECT body FROM statement_files WHERE token=?1",[token.as_str().unwrap()],|r|r.get::<_,String>(0)).unwrap(),raw);
+    call(&mut c,1,post(&token,json!([0]),json!([]))).unwrap();
+    assert_eq!(crate::register(&c,1).unwrap()["balance"],18775);
+    assert_eq!(call(&mut c,1,req).unwrap()["review"]["rows"][0]["status"],"duplicate");
 }

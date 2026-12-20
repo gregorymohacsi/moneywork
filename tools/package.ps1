@@ -14,7 +14,7 @@ $name = "Moneywork-v$version-windows-x64"
 $out = Join-Path $root 'dist'
 $stage = Join-Path $out ([guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $stage -Force | Out-Null
-foreach ($item in @('bin\Moneywork.exe','bin\moneywork-core.exe','examples\Example statement.csv','LICENSE','START HERE.txt')) {
+foreach ($item in @('bin\Moneywork.exe','bin\moneywork-core.exe','examples\Example statement.csv','examples\Example split columns.csv','LICENSE','START HERE.txt')) {
     Copy-Item -LiteralPath (Join-Path $root $item) -Destination $stage
 }
 # Collect licence text from the crates resolved for the Windows target.

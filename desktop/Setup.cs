@@ -31,7 +31,7 @@ namespace Moneywork {
         field(details,"Institution (optional)",bank);field(details,"Opening date ("+Core.Formats.Hint+")",date);field(details,"Opening balance ("+Core.Unit+")",openingBox);
         var source=new StackPanel();source.Children.Add(Label("Choose a statement, or leave the filename empty to start with the opening balance."));
         source.Children.Add(Label("Check that the amounts are in "+Core.Unit+". Statements without a currency code use "+Core.Unit+"."));
-        source.Children.Add(Label("CSV accepts YYYY-MM-DD or "+(Core.Formats.dates=="mdy"?"MM/DD/YYYY":"DD/MM/YYYY")+". Enter amounts like "+1234.56m.ToString("0.00",Core.MoneyCulture)+"."));
+        source.Children.Add(Label("For CSV, choose Next to match your columns, date order and number format before review."));
         var filename=new TextBox{Name="StatementPath",Width=420};field(source,"OFX, QFX, QIF or CSV file",filename);
         source.Children.Add(Btn("_Browse...",()=>{var choose=new OpenFileDialog{Filter="Statements|*.ofx;*.qfx;*.qif;*.csv",CheckFileExists=true};if(choose.ShowDialog(w)==true)filename.Text=choose.FileName;}));
         var order=new ComboBox{ItemsSource=new[]{"Detect","Day / month / year","Month / day / year"},SelectedIndex=0,Width=180};field(source,"QIF date order",order);
@@ -47,7 +47,7 @@ namespace Moneywork {
         ((DataGridTextColumn)grid.Columns[2]).ElementStyle=payeeStyle;
         foreach(var col in grid.Columns.Skip(1))col.IsReadOnly=true;
 
-        var rows=new List<ImportRow>();int page=0;string loadedFile=null,loadedOrder=null,reviewedText=null;
+        var rows=new List<ImportRow>();int page=0;string loadedFile=null,loadedOrder=null,reviewedText=null;object reviewedMapping=null;
         var refreshCategories=CategoryControls(w,review,grid,()=>rows,true,192,162);
         grid.SizeChanged+=(s,e)=>{
             double across=e.NewSize.Width-22-grid.Columns.Where((column,i)=>i!=2).Sum(column=>column.Width.Value);
@@ -94,17 +94,23 @@ namespace Moneywork {
                 ParseCents(openingBox.Text);date.Text=InputDate(date);
             }else if(page==1){
                 string file=filename.Text.Trim();string qifOrder=new[]{"auto","dmy","mdy"}[order.SelectedIndex];
-                if(file!=loadedFile||qifOrder!=loadedOrder){
-                    var imported=new List<ImportRow>();string reported="";
+                string format=System.IO.Path.GetExtension(file).TrimStart('.').ToLowerInvariant();
+                if(file!=loadedFile||qifOrder!=loadedOrder||format=="csv"){
+                    var imported=new List<ImportRow>();string reported="",raw=null;object mapping=null;
                     if(file.Length>0){
                         if(new FileInfo(file).Length>3*1024*1024)throw new Exception("Import limit is 3 MiB.");
-                        reviewedText=ReadStatement(file);var data=Core.Dict(Core.Call(Core.Req("statement_preview","id",0,"format",System.IO.Path.GetExtension(file).TrimStart('.').ToLowerInvariant(),"text",reviewedText,"date_order",qifOrder)));
+                        raw=ReadStatement(file);
+                        if(format=="csv"){
+                            mapping=ChooseCsv(w,file,raw,file==loadedFile&&raw==reviewedText?reviewedMapping:null);
+                            if(mapping==null)return;
+                        }
+                        var data=Core.Dict(Core.Call(Core.Req("statement_preview","id",0,"format",format,"text",raw,"date_order",qifOrder,"csv_mapping",mapping)));
                         imported=ReviewRows(data);
                         if(data["closing"]!=null)reported=Core.LocalAmount(AmountText(Core.Num(data["closing"])));
                     }
                     rows=imported;foreach(var row in rows)row.InclusionChanged+=()=>{clearError();compare();};refreshCategories();grid.ItemsSource=rows;
                     closing.Text=reported;closing.IsReadOnly=reported.Length!=0;
-                    loadedFile=file;loadedOrder=qifOrder;
+                    loadedFile=file;loadedOrder=qifOrder;reviewedText=raw;reviewedMapping=mapping;
                 }
                 info.Text=accountLabel()+"    Opening "+Core.Money(ParseCents(openingBox.Text))+"    "+rows.Count+" entries. Review categories and tick the entries to import.";
             }else{
@@ -114,7 +120,7 @@ namespace Moneywork {
                 if(selected.Any(x=>x.Status!="new"&&x.Status!="possible_duplicate"))throw new Exception("Uncheck repeated provider IDs.");
                 bool ambiguous=selected.Any(x=>x.Status=="possible_duplicate");
                 if(ambiguous&&MessageBox.Show(w,"Import the selected possible duplicates as separate postings?","Confirm duplicates",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
-                var made=Core.Dict(Core.Call(Core.Req("setup_account","institution",bank.Text,"source_text",String.IsNullOrEmpty(loadedFile)?null:reviewedText,"source_name",System.IO.Path.GetFileName(loadedFile),"source_format",String.IsNullOrEmpty(loadedFile)?null:System.IO.Path.GetExtension(loadedFile).TrimStart('.').ToLowerInvariant(),"date_order",loadedOrder,"selected_indices",selected.Select(r=>rows.IndexOf(r)).ToArray(),"name",name.Text,"kind",kind.Text,"date",InputDate(date),"amount",Core.ExactAmount(openingBox.Text),"closing",String.IsNullOrWhiteSpace(closing.Text)?"":Core.ExactAmount(closing.Text),"entries",selected.Select(x=>x.SetupPosting()).ToArray(),"remember_payees",RememberedRows(rows),"confirm_ambiguous",ambiguous)));
+                var made=Core.Dict(Core.Call(Core.Req("setup_account","institution",bank.Text,"source_text",String.IsNullOrEmpty(loadedFile)?null:reviewedText,"source_name",System.IO.Path.GetFileName(loadedFile),"source_format",String.IsNullOrEmpty(loadedFile)?null:System.IO.Path.GetExtension(loadedFile).TrimStart('.').ToLowerInvariant(),"date_order",loadedOrder,"csv_mapping",reviewedMapping,"selected_indices",selected.Select(r=>rows.IndexOf(r)).ToArray(),"name",name.Text,"kind",kind.Text,"date",InputDate(date),"amount",Core.ExactAmount(openingBox.Text),"closing",String.IsNullOrWhiteSpace(closing.Text)?"":Core.ExactAmount(closing.Text),"entries",selected.Select(x=>x.SetupPosting()).ToArray(),"remember_payees",RememberedRows(rows),"confirm_ambiguous",ambiguous)));
                 SelectNewAccount(Core.Num(made["id"]));OfferBudgetSetup();w.Close();return;
             }
             page++;draw();compare();

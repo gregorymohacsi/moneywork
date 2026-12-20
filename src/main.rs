@@ -139,6 +139,7 @@ fn cents(raw: &str) -> Result<i64> {
     Ok(if neg { -n } else { n })
 }
 mod currency;
+mod csv_mapping;
 mod regional;
 fn db(path: &str) -> Result<Connection> {
     open_file(path, None)
@@ -707,6 +708,14 @@ fn parse_qif(text: &str, requested: &str) -> Result<Vec<Entry>> {
     }
     Ok(out)
 }
+fn mapped_statement(c: &Connection, format: &str, text: &str, order: &str, mapping: Option<&csv_mapping::Mapping>) -> Result<Vec<Entry>> {
+    match (format, mapping) {
+        ("csv", Some(map)) => map.parse(currency::code(c)?, text),
+        (_, None) => file_statement(c, format, text, order),
+        _ => Err("Column mapping applies only to CSV.".into()),
+    }
+}
+
 fn file_statement(c: &Connection, format: &str, text: &str, order: &str) -> Result<Vec<Entry>> {
     let unit = currency::code(c)?;
     if format == "csv" {
@@ -1000,11 +1009,13 @@ fn dispatch(c: &mut Connection, v: Value) -> Result<Value> {
             let snapshot = c.unchecked_transaction()?;
             let c = &snapshot;
             let text = get_str(&v, "text")?;
-            let es = file_statement(
+            let mapping: Option<csv_mapping::Mapping> = serde_json::from_value(v["csv_mapping"].clone())?;
+            let es = mapped_statement(
                 c,
                 get_str(&v, "format")?,
                 text,
                 v["date_order"].as_str().unwrap_or("auto"),
+                mapping.as_ref(),
             )?;
             let rows = import_review::rows(c, get_i(&v, "id")?, &es)?;
             if command == "preview" {

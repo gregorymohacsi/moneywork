@@ -33,7 +33,7 @@ namespace Moneywork {
                 BorderThickness=new Thickness(1),Height=123};
         }
         public void Display(Dictionary<string,object> entry,string origin){
-            date.Text=entry==null?"":entry["date"]+"     "+Core.SignedMoney(entry["cents"]);
+            date.Text=entry==null?"":Core.DateText((string)entry["date"])+"     "+Core.SignedMoney(entry["cents"]);
             description.Text=entry==null?"":(string)entry["payee"];
             string memo=entry==null?null:entry["memo"] as string;
             source.Text=(String.IsNullOrWhiteSpace(memo)?"":"Memo   "+memo+"\n")+origin;
@@ -43,8 +43,8 @@ namespace Moneywork {
         }
     }
 
-    Window CompareStatement(long account,string label,string format,string raw,string order){
-        var data=Core.Dict(AccountAction(account,"preview_import","format",format,"source_name",label,"text",raw,"date_order",order)["review"]);
+    Window CompareStatement(long account,string label,string format,string raw,string order,object mapping){
+        var data=Core.Dict(AccountAction(account,"preview_import","format",format,"source_name",label,"text",raw,"date_order",order,"csv_mapping",mapping)["review"]);
         var rows=ReviewRows(data);var evidence=Core.Arr(data["rows"]).Select(Core.Dict).ToArray();
         var source=Core.Dict(data["source"]);
         string origin=format.ToUpperInvariant()+"   "+source["name"];
@@ -79,6 +79,11 @@ namespace Moneywork {
         var cancel=Btn("Cancel",w.Close);cancel.IsCancel=true;DockPanel.SetDock(cancel,Dock.Right);footer.Children.Add(cancel);
         var save=new Button{Content="Import selected",Name="ApplyImport",Margin=new Thickness(2),Padding=new Thickness(10,3,10,3)};
         DockPanel.SetDock(save,Dock.Right);footer.Children.Add(save);
+        if(mapping!=null){
+            var remap=Btn("Change columns...",()=>{w.Tag="remap";w.Close();});
+            remap.ToolTip="Return to the CSV layout. Unsaved row choices will reset.";
+            DockAt(footer,remap,Dock.Right);
+        }
         var totals=Label("");totals.Name="ImportOutcome";totals.TextWrapping=TextWrapping.Wrap;footer.Children.Add(totals);
         var bottom=new StackPanel{Margin=new Thickness(0,4,0,0)};
         DockPanel.SetDock(bottom,Dock.Bottom);body.Children.Add(bottom);
@@ -345,7 +350,7 @@ namespace Moneywork {
                 if(!datesOnly)return;
                 save.IsEnabled=false;
                 try{
-                    AccountAction(account,"save_statement_coverage","input",new{format=format,text=raw,source_name=label,date_order=order},
+                    AccountAction(account,"save_statement_coverage","input",new{format=format,text=raw,source_name=label,date_order=order,csv_mapping=mapping},
                         "span",coverage["incoming"],"revision",data["revision"],"approve",true);
                     w.Close();
                 }catch(Exception){
@@ -371,7 +376,7 @@ namespace Moneywork {
             save.IsEnabled=false;
             try{
                 var draft=AccountAction(account,"draft_import","format",format,"text",raw,"source_name",label,
-                    "date_order",order,"expected_revision",data["revision"],"fingerprint",data["fingerprint"]);
+                    "date_order",order,"csv_mapping",mapping,"expected_revision",data["revision"],"fingerprint",data["fingerprint"]);
                 CheckProposals(rows,draft);
                 AccountAction(account,"commit","token",draft["token"],"rows",selected,"approve",true,
                     "decisions",decisions.ToArray(),"categories",categories,"remember_payees",RememberedRows(rows));

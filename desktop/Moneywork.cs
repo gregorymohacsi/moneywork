@@ -16,9 +16,10 @@ using System.Windows.Media;
 using System.Windows.Shapes;
 using Microsoft.Win32;
 
+[assembly: System.Reflection.AssemblyInformationalVersion("0.3.0-preview.1")]
 [assembly: System.Reflection.AssemblyTitle("Moneywork")]
-[assembly: System.Reflection.AssemblyVersion("0.2.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("0.2.0.0")]
+[assembly: System.Reflection.AssemblyVersion("0.3.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("0.3.0.0")]
 namespace Moneywork {
  static partial class Core {
    internal static object PreviewProgramme(string path,long account,object plan){
@@ -325,16 +326,27 @@ namespace Moneywork {
    }
    void Transfer(){RegisterEntry(true); }
    void CheckBalance(){StatementWindow().ShowDialog();}
-   static string ReadStatement(string file){var bytes=File.ReadAllBytes(file);var marker=Encoding.ASCII.GetString(bytes,0,Math.Min(bytes.Length,256));if(marker.IndexOf("CHARSET:1252",StringComparison.OrdinalIgnoreCase)>=0)return Encoding.GetEncoding(1252).GetString(bytes);using(var sr=new StreamReader(new MemoryStream(bytes),Encoding.UTF8,true))return sr.ReadToEnd();}
+   static string ReadStatement(string file){
+      var bytes=File.ReadAllBytes(file);
+      bool csv=String.Equals(System.IO.Path.GetExtension(file),".csv",StringComparison.OrdinalIgnoreCase);
+      var marker=Encoding.ASCII.GetString(bytes,0,Math.Min(bytes.Length,256));
+      if(!csv&&marker.IndexOf("CHARSET:1252",StringComparison.OrdinalIgnoreCase)>=0)return Encoding.GetEncoding(1252).GetString(bytes);
+      try{
+          using(var sr=new StreamReader(new MemoryStream(bytes),new UTF8Encoding(false,csv),true))return sr.ReadToEnd();
+      }catch(DecoderFallbackException){
+          if(!csv)throw;
+          return Encoding.GetEncoding(1252).GetString(bytes);
+      }
+   }
    string ChooseDateOrder(){
       var f=new Form("QIF date convention"){Owner=this};f.Add("Date order","Detect only if unambiguous",new[]{"Detect only if unambiguous","Day / Month / Year","Month / Day / Year"});f.Finish("Preview");
       if(f.ShowDialog()!=true)return null;string v=f.Val("Date order");return v=="Day / Month / Year"?"dmy":v=="Month / Day / Year"?"mdy":"auto";
    }
-   Window PreviewWindow(string label,string format,string raw,string order){
+   Window PreviewWindow(string label,string format,string raw,string order,object mapping=null){
       RequireAccount();
       if((format=="ofx"||format=="qfx")&&Core.Dict(Assistant("asb_status")["status"])["mapping"]!=null)
           return BankImportWindow(Selected.Id,new Dictionary<string,object>{{"source","ofx"},{"format",format},{"text",raw},{"source_name",label}});
-      return CompareStatement(Selected.Id,label,format,raw,order);
+      return CompareStatement(Selected.Id,label,format,raw,order,mapping);
    }
    void Import(){
       RequireAccount();
@@ -357,11 +369,19 @@ namespace Moneywork {
       ImportStatement(file);
    }
    void ImportStatement(string file){
-      if(new FileInfo(file).Length>3*1024*1024)throw new Exception("Prototype import limit is 3 MiB per file.");
+      if(new FileInfo(file).Length>3*1024*1024)throw new Exception("Import limit is 3 MiB per file.");
       string format=System.IO.Path.GetExtension(file).TrimStart('.').ToLowerInvariant();
       string order=format=="qif"&&!App.Smoke?ChooseDateOrder():"auto";if(order==null)return;
-      var preview=PreviewWindow(System.IO.Path.GetFileName(file),format,ReadStatement(file),order);
-      if(App.Smoke)smokeImport=preview;else preview.ShowDialog();
+      var raw=ReadStatement(file);var name=System.IO.Path.GetFileName(file);object previous=null;
+      while(true){
+          var map=format=="csv"?ChooseCsv(this,name,raw,previous):null;
+          if(format=="csv"&&map==null)return;
+          var preview=PreviewWindow(name,format,raw,order,map);
+          if(App.Smoke){smokeImport=preview;return;}
+          preview.ShowDialog();
+          if(!Equals(preview.Tag,"remap"))return;
+          previous=map;
+      }
    }
       class ScheduleRow {
      public long Id{get;set;} public string Category{get;set;} public string Source{get;set;} public string Name{get;set;} public string Start{get;set;} public string End{get;set;} public string Frequency{get;set;} public decimal Amount{get;set;}
@@ -474,6 +494,10 @@ public void ExerciseNative(string folder){
      Smoke=args.Contains("--smoke");var app=new Application();if(Smoke){app.ShutdownMode=ShutdownMode.OnExplicitShutdown;try{
        Appearance.Initialize(app);
        if(args.Length>3 && !(args.Length==5 && args[4]=="native")){
+           if(args.Length==5 && args[4]=="csv-mapping"){
+               MainWindow.ExerciseCsvMapping(args[3]);
+               File.WriteAllText(args[1],"PASS CSV setup, cancel, custom split columns, memo, encoding, layout reuse and duplicate review");return;
+           }
            if(args.Length==5 && args[4]=="currency"){
                MainWindow.ExerciseCurrency(args[3]);
                File.WriteAllText(args[1],"PASS six file currencies, regional settings, date order, example import, holiday options and reopen");return;
