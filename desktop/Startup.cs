@@ -45,12 +45,13 @@ namespace Moneywork {
         var op=new OpenFileDialog{Filter="Moneywork database (*.sqlite)|*.sqlite",CheckFileExists=true};
         if(op.ShowDialog()!=true)return false;SelectDb(op.FileName,"accounts");return true;
     }
-    internal static Window Welcome(Action<MainWindow> open,Func<bool,bool,bool> choose=null){
+    internal static Window Welcome(Action<MainWindow> open,Func<bool,bool,bool> choose=null,bool unavailable=false){
         if(choose==null)choose=ChooseFile;
         var w=new Window{Title="Moneywork",Width=445,SizeToContent=SizeToContent.Height,WindowStartupLocation=WindowStartupLocation.CenterScreen,ResizeMode=ResizeMode.NoResize,Background=Appearance.Get("Chrome")};
         var panel=new StackPanel();w.Content=new Border{Background=w.Background,Padding=new Thickness(14),Child=panel};
         panel.Children.Add(new TextBlock{Text="Moneywork",Style=DesktopType.Role("MWTitle"),Margin=new Thickness(0,0,0,3)});
         panel.Children.Add(new TextBlock{Text="Personal finance   ·   Local files",Foreground=Appearance.Get("Ink"),Margin=new Thickness(0,0,0,12)});
+        StartupNotice(w,panel,unavailable);
         Action<string,bool,bool> choice=(label,create,sample)=>{
             var b=new Button{Content=label,IsDefault=sample,HorizontalContentAlignment=HorizontalAlignment.Left,Margin=new Thickness(0,2,0,2),Padding=new Thickness(8,5,8,5)};
             b.Click+=(s,e)=>{try{if(choose(create,sample)){open(new MainWindow(sample));w.Close();}}catch(Exception ex){if(Smoke)throw;MessageBox.Show(w,ex.Message,"Moneywork",MessageBoxButton.OK,MessageBoxImage.Warning);}};

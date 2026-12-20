@@ -13,7 +13,7 @@
   <meta property="og:image" content="https://gregorymohacsi.github.io/moneywork/images/home.png">
   <meta property="og:url" content="https://gregorymohacsi.github.io/moneywork/">
   <meta property="og:type" content="website">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=0.3.0">
   <script src="site.js" defer></script>
 </head>
 <body id="top">
@@ -39,10 +39,10 @@
         <h1>Know what’s left<br><span>before payday.</span></h1>
         <p>Track spending, plan for bills and see how far your pay will stretch. Choose from six currencies and keep your household finances on your PC.</p>
         <div class="actions">
-          <a class="primary" href="https://github.com/gregorymohacsi/moneywork/releases/download/v0.2.0/Moneywork-v0.2.0-windows-x64.zip"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Download for Windows</a>
+          <a class="primary" href="https://github.com/gregorymohacsi/moneywork/releases/download/v0.3.0/Moneywork-v0.3.0-windows-x64.zip"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Download for Windows</a>
           <a class="link" href="#demo">Try a scenario <svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
         </div>
-        <div class="release"><a href="https://github.com/gregorymohacsi/moneywork/releases/tag/v0.2.0">v0.2.0</a> &nbsp;·&nbsp; Windows x64 &nbsp;·&nbsp; 5.5 MB ZIP &nbsp;·&nbsp; Portable</div>
+        <div class="release"><a href="https://github.com/gregorymohacsi/moneywork/releases/tag/v0.3.0">v0.3.0</a> &nbsp;·&nbsp; Windows x64 &nbsp;·&nbsp; 5.6 MB ZIP &nbsp;·&nbsp; Portable</div>
       </div>
       <div class="gallery" id="tour">
         <div class="window">
@@ -84,6 +84,16 @@
       </article>
     </div>
   </section>
+  <section class="wrap block duo" id="csv">
+    <div>
+      <div class="eyebrow">New in v0.3 &nbsp;·&nbsp; CSV imports</div>
+      <h2>Use the columns your bank gives you</h2>
+      <p>Choose the date, description and amounts in your bank’s CSV. Match a single amount, separate money in and out, or a debit and credit indicator.</p>
+      <p>Preview the totals, check for duplicates and decide what to import. Save the layout on your PC for next time.</p>
+      <a class="link" href="https://github.com/gregorymohacsi/moneywork/blob/main/docs/getting-started.md#map-a-bank-csv">Try the two practice statements &rarr;</a>
+    </div>
+    <a class="mapper" href="images/csv-mapping.png" aria-label="Open the full-size fictional CSV preview"><img src="images/csv-mapping.png" width="978" height="626" loading="lazy" alt="A fictional statement mapped to separate money out and money in columns, with sample rows and totals"></a>
+  </section>
   <section class="scenario" id="demo">
     <div class="wrap duo block">
       <div>
@@ -107,13 +117,13 @@
   </section>
   <section id="start" class="wrap block duo">
     <div>
-      <div class="eyebrow">Get started &nbsp;·&nbsp; New in v0.2</div>
+      <div class="eyebrow">Get started</div>
       <h2>Start with a demo or your own accounts</h2>
       <ol>
-        <li><strong><a href="https://github.com/gregorymohacsi/moneywork/releases/download/v0.2.0/Moneywork-v0.2.0-windows-x64.zip">Download the Windows ZIP</a></strong> and choose <b>Extract All</b>. Keep both programs together.</li>
+        <li><strong><a href="https://github.com/gregorymohacsi/moneywork/releases/download/v0.3.0/Moneywork-v0.3.0-windows-x64.zip">Download the Windows ZIP</a></strong> and choose <b>Extract All</b>. Keep both programs together.</li>
         <li>Open <b>Moneywork.exe</b> and choose <b>Explore a fictional household</b>. Each visit starts fresh.</li>
         <li>Choose <b>Create a new money file</b> for your own accounts. Pick NZD, AUD, CAD, EUR, GBP or USD and preview your dates, numbers and first day of the week.</li>
-        <li>Add your first account. Import a statement or start with a balance and add bills and income later.</li>
+        <li>Add your first account and import a statement. To go straight to this file next time, choose <b>File → Open this file at startup</b>.</li>
       </ol>
       <a class="link" href="https://github.com/gregorymohacsi/moneywork/blob/main/docs/getting-started.md">Read the full setup guide <svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
     </div>
@@ -128,7 +138,7 @@
     <div class="answers">
       <details open>
         <summary>Where does my data go?</summary>
-        <p>Moneywork works offline, with no sign-in, telemetry or hosted sync. You choose where to save the SQLite file. A synced folder can still upload files through your own sync software.</p>
+        <p>Moneywork works offline by default, with no sign-in, telemetry or hosted sync. Only the optional ASB preview connects to Akahu. You choose where to save the SQLite file. A synced folder can still upload files through your own sync software.</p>
         <p>Money files and backups are unencrypted. Keep them in a private location and out of public issues. Use <b>File → Back up money file</b> before updates.</p>
       </details>
       <details>
@@ -137,7 +147,7 @@
       </details>
       <details>
         <summary>Can I connect my bank?</summary>
-        <p>Enter transactions manually or import OFX, QFX, QIF or CSV statements. There’s no live bank feed. Check the selected entries and closing balance against your records.</p>
+        <p>Import OFX, QFX, QIF or <a href="#csv">CSV statements</a> without a bank connection. In New Zealand, you can also <a href="https://github.com/gregorymohacsi/moneywork/blob/main/docs/getting-started.md#optional-asb-preview">set up Akahu</a> to preview settled entries from one ASB account per NZD file. You request each preview and choose what to import.</p>
       </details>
       <details>
         <summary>Which currencies and regional settings can I use?</summary>

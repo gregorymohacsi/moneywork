@@ -36,7 +36,7 @@ The desktop checks use temporary fictional files. The quick-start check opens th
 | `tools/` | Desktop verification and packaging |
 | `docs/` | GitHub Pages site, getting-started guide and fictional screenshots |
 
-Keep financial calculations in the engine and test them independently of the interface. Keep the desktop offline. The simulated provider reader is only exercised by synthetic tests. For a pull request, use a focused branch, describe what changes for a user and list the checks you ran.
+Keep financial calculations in the engine and test them independently of the interface. Keep the desktop offline by default. Only an explicit ASB preview may use the fixed Akahu account endpoint. All automated checks must use fictional data and an injected offline reader. Never read real credentials in tests. For a pull request, use a focused branch, describe what changes for a user and list the checks you ran.
 
 ## Make a release checkpoint
 

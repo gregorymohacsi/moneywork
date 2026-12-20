@@ -31,7 +31,12 @@ foreach ($p in ($packages | Where-Object { $_.source } | Sort-Object name,versio
 foreach ($file in (Get-ChildItem -LiteralPath $stage -File)) {
     $bytes = [IO.File]::ReadAllBytes($file.FullName)
     foreach ($encoding in @([Text.Encoding]::UTF8, [Text.Encoding]::Unicode)) {
-        if ($encoding.GetString($bytes) -match '(?i)[a-z]:[\\/]Users[\\/]|pinned-household|Credential Manager|api\.akahu\.io') {
+        $text = $encoding.GetString($bytes)
+        # Only the desktop can contain the optional, fixed Akahu account endpoint.
+        if ($file.Name -eq 'Moneywork.exe') {
+            $text = $text.Replace('https://api.akahu.io/v1/accounts/', '')
+        }
+        if ($text -match '(?i)[a-z]:[\\/]Users[\\/]|pinned-household|api\.akahu\.io|(?:app|user)_token_[a-z0-9_-]{8,}|Bearer [a-z0-9_-]{12,}') {
             throw "Review possible machine-specific information in $($file.Name)"
         }
     }

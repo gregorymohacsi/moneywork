@@ -16,7 +16,7 @@ using System.Windows.Media;
 using System.Windows.Shapes;
 using Microsoft.Win32;
 
-[assembly: System.Reflection.AssemblyInformationalVersion("0.3.0-preview.1")]
+[assembly: System.Reflection.AssemblyInformationalVersion("0.3.0")]
 [assembly: System.Reflection.AssemblyTitle("Moneywork")]
 [assembly: System.Reflection.AssemblyVersion("0.3.0.0")]
 [assembly: System.Reflection.AssemblyFileVersion("0.3.0.0")]
@@ -153,6 +153,7 @@ namespace Moneywork {
       demo=isDemo;if(!demo){opening.Text=buffer.Text=cashBuffer.Text="0.00";start.Text=new DateTime(AkahuReader.Today.Year,AkahuReader.Today.Month,1).AddMonths(1).ToString("yyyy-MM-dd");}Title="Moneywork - "+(demo?"Synthetic demo":System.IO.Path.GetFileName(Core.Db));Width=Math.Min(1350,SystemParameters.WorkArea.Width);Height=Math.Min(870,SystemParameters.WorkArea.Height);WindowStartupLocation=WindowStartupLocation.CenterScreen;MinWidth=790;MinHeight=455;SnapsToDevicePixels=true;DesktopType.WindowText(this);Background=Appearance.Get("Chrome");Foreground=Appearance.Get("Ink");
       DockPanel root=new DockPanel{Background=Background};Content=root;Menu menu=new Menu();DockPanel.SetDock(menu,Dock.Top);root.Children.Add(menu);
       var file=new MenuItem{Header="_File"};menu.Items.Add(file);AddMenu(file,"New money file",()=>OpenFile(true,false));AddMenu(file,"Open money file",()=>OpenFile(false,false));AddMenu(file,"Open sample demo",()=>OpenFile(false,true));
+      AddStartupOptions(file);
       file.Items.Add(new Separator());AddMenu(file,"_Back up money file...",()=>SnapshotWindow.Open(this,false));
       AddMenu(file,"_Restore backup as copy...",()=>SnapshotWindow.Open(this,true));file.Items.Add(new Separator());AddMenu(file,"Exit",()=>Close());
       InstallShortcuts();InstallWorkspaceMenus(menu);
@@ -481,7 +482,7 @@ public void ExerciseNative(string folder){
    public static bool Smoke;
    [STAThread] public static void Main(string[] args){
      // A notification click can only open Welcome. Never take commands or file names from a URI.
-     if(args.Any(arg=>arg.StartsWith("moneywork-bills:",StringComparison.OrdinalIgnoreCase)))args=new string[0];
+     if(args.Any(arg=>arg.StartsWith("moneywork-bills:",StringComparison.OrdinalIgnoreCase)))args=new[]{"--welcome"};
      if(args.Length>0&&args[0]=="--smoke-appearance"){ProbeAppearance(args);return;}
      if(args.Length==1 && args[0]=="--local-ocr"){DocumentReader.Worker();return;}
      // Let WPF use Direct3D on capable local displays. Keep software rendering
@@ -646,6 +647,10 @@ public void ExerciseNative(string folder){
                MainWindow.ExerciseMix(args[3]);
                File.WriteAllText(args[1],"PASS Overview rings and money flow, cycle, scope, drill, themes, persistence and hash");return;
            }
+           if(args.Length==5 && args[4]=="startup"){
+               MainWindow.ExerciseStartup(args[3]);
+               File.WriteAllText(args[1],"PASS preferred file, regional settings, welcome, missing and invalid files, demo isolation");return;
+           }
            if(args.Length==5 && args[4]=="asb"){
                MainWindow.ExerciseAsb(args[3]);
                File.WriteAllText(args[1],"PASS fictional ASB pages, NZ midnight, overlap, retry, exact reconciliation and unchanged reads");return;
@@ -712,7 +717,7 @@ public void ExerciseNative(string folder){
            CheckWelcomeSample(args[3]);
        }
        NewSample("demo");var win=new MainWindow(true);var s=win.SmokeSummary();if(!s.Contains("Baseline low $300.00")||!s.Contains("Closing $2,350.00"))throw new Exception(s);File.WriteAllText(args[1],s);if(args.Length>2)win.RenderTo(args[2]);if(args.Length>3)win.ExerciseNative(args[3]);win.Close();}catch(Exception e){File.WriteAllText(args[1],e.ToString());Environment.ExitCode=1;}finally{MainWindow.CleanTestBudgetSelections();Core.StopEngine();if(Core.Db!=null)File.Delete(Core.Db);}return;}
-     Appearance.Initialize(app);var w=Welcome(main=>{app.MainWindow=main;main.Show();});try{app.Run(w);}finally{Core.StopEngine();CleanDemos();}
+     Appearance.Initialize(app);var w=FirstWindow(args.Length!=0||(System.Windows.Input.Keyboard.Modifiers&System.Windows.Input.ModifierKeys.Shift)!=0,main=>{app.MainWindow=main;main.Show();});try{app.Run(w);}finally{Core.StopEngine();CleanDemos();}
    }
  }
 }

@@ -7,7 +7,7 @@ Use a 64-bit Windows PC with .NET Framework 4.8. Download the Windows x64 ZIP fr
 The app is unsigned. To check a downloaded file, open PowerShell in its folder and run this command, replacing the filename if you downloaded a different version.
 
 ```powershell
-Get-FileHash -Algorithm SHA256 .\Moneywork-v0.2.0-windows-x64.zip
+Get-FileHash -Algorithm SHA256 .\Moneywork-v0.3.0-windows-x64.zip
 ```
 
 Compare the result with the release's `.sha256` file. If they differ, discard that download. The checksum checks the downloaded bytes. It does not verify the publisher's identity.
@@ -33,13 +33,36 @@ The demo uses a temporary file that Moneywork tries to delete on normal exit. Ke
 
 1. Choose **File → New money file** or **Create a new money file** at startup. Select a currency. For this exercise, choose **YYYY-MM-DD** and **Decimal point**. Choose **Continue**. Save the file as `Practice.sqlite` outside the extracted app folder.
 2. Name the account **Practice** and choose **Everyday**. Enter **2027-01-01** as the opening date and **500.00** as the opening balance. Leave the institution empty.
-3. Choose **Next → Browse**, select `Example statement.csv` beside the two programs, then choose **Next**. In the v0.3 preview, check the suggested columns and choose **Review statement**.
+3. Choose **Next → Browse**, select `Example statement.csv` beside the two programs, then choose **Next**. Check the suggested columns and choose **Review statement**.
 4. Check all five entries. The example has 1,250 of income and 150 of payments in your file currency. Enter **1600.00** under **Statement closing** and check for a zero difference.
 5. Choose **Finish**. Close and reopen `Practice.sqlite` with **Open an existing money file**. The five entries and 1,600.00 balance should still be there in your chosen currency.
 
+## Open your usual file automatically
+
+Open the file once, then choose **File → Open this file at startup**. This saves the path on this PC. Opening another file or trying the demo leaves your choice in place. To remove it, choose **File → Show welcome at startup**.
+
+Hold **Shift** while launching, or run `Moneywork.exe --welcome`, to skip the shortcut once. If the file is missing or unreadable, Moneywork returns to Welcome. Use **Open an existing money file** to find a moved file, check it and set it as the startup file again. The temporary demo cannot be pinned.
+
+## Optional ASB preview
+
+**Banking → Refresh ASB** is available in local NZD files. It can link one ASB everyday or savings account per file. Skip this section to keep using Moneywork offline. You can use CSV, OFX, QFX or QIF without an Akahu account.
+
+1. Use your own [Akahu personal app](https://developers.akahu.nz/docs/personal-apps) with access to the intended account, balances and transactions. Check the access you grant. Keep the App ID Token and User Access Token private. You’ll also need the linked account’s Akahu ID (`acc_…`), available from the [account list](https://developers.akahu.nz/reference/get_accounts).
+2. Open **Credential Manager → Windows Credentials → Add a generic credential** in Windows. Add the two entries below, using `Moneywork` as the username and the corresponding token as the password. Moneywork uses these credentials for your Windows user across files. Keep tokens out of money files, screenshots and bug reports.
+
+   | Internet or network address | Password |
+   | --- | --- |
+   | `Moneywork.Akahu.App` | App ID Token |
+   | `Moneywork.Akahu.User` | User Access Token |
+
+3. Back up the money file. Check the file and destination account, choose **Banking → Refresh ASB**, enter the Akahu account ID and confirm the pairing. Pick up to 31 New Zealand calendar days. **Preview settled entries** connects to Akahu. It reads the account and [settled transactions](https://developers.akahu.nz/reference/get_accounts-id-transactions) held by Akahu. Moneywork never initiates payments or runs a background sync.
+4. Check the balance timestamp, entries and possible duplicates. Choose **Import selected** to save reviewed entries and the link. Cancel to leave the money file alone. A failed or incomplete preview posts nothing. For large exports, try a shorter range or import a statement.
+
+Only preview into a file you trust. The account ID, import history and balance information can be present in that file and its backups. The tokens stay in Windows Credential Manager between uses. Remove both credentials to disable local access. Manage or revoke the connection separately in Akahu.
+
 ## Map a bank CSV
 
-This feature is in the v0.3 preview. You can use the mapper when opening an account or from **Banking → Import statement** in the selected account.
+You can use the mapper when opening an account or from **Banking → Import statement** in the selected account.
 
 ![A fictional CSV mapped to date, description, two amount fields, a memo, a bank ID and a currency](images/csv-mapping.png)
 
@@ -58,7 +81,7 @@ This feature is in the v0.3 preview. You can use the mapper when opening an acco
 
 ### Practice with two amount columns
 
-Create a fresh practice account with an opening balance of 500 on 1 January 2027. Choose [Example split columns.csv](../examples/Example%20split%20columns.csv) from the preview ZIP. Check **Semicolon**, one skipped top line, headings on, day first and decimal comma. Map **Money Out** and **Money In**. Five entries should show 150 out, 1,250 in and a closing balance of 1,600. Use a separate practice account from the first example.
+Create a fresh practice account with an opening balance of 500 on 1 January 2027. Choose [Example split columns.csv](../examples/Example%20split%20columns.csv) from the Windows ZIP. Check **Semicolon**, one skipped top line, headings on, day first and decimal comma. Map **Money Out** and **Money In**. Five entries should show 150 out, 1,250 in and a closing balance of 1,600. Use a separate practice account from the first example.
 
 The mapper handles one table per file, up to 256 columns and 3 MiB. Use UTF-8 where possible. Windows-1252 is a fallback for older exports. A quoted field may contain separators or line breaks. For multiple accounts or currencies, export each separately. Convert spreadsheets to CSV first. The app does not read a PDF as a transaction table.
 
@@ -90,7 +113,7 @@ The interface is in English. Exports and some detailed reports use ISO dates or 
 
 ### Statement dates and numbers
 
-Prefer ISO dates in CSV. In v0.2, slash dates use month first with **MM/DD/YYYY** and day first otherwise. In the preview, check the mapper’s statement date order. Check ambiguous dates such as `03/04/2027` in the preview. QIF has its own date-order choice. With **Decimal comma**, a semicolon separates fields without splitting an amount in two. For example, the following statement works in a EUR file with day-first dates and a decimal comma.
+Prefer ISO dates in CSV. Check the mapper’s statement date order. Check ambiguous dates such as `03/04/2027` in the preview. QIF has its own date-order choice. With **Decimal comma**, a semicolon separates fields without splitting an amount in two. For example, the following statement works in a EUR file with day-first dates and a decimal comma.
 
 ```csv
 Date;Unique Id;Payee;Amount;Currency
@@ -113,7 +136,7 @@ Create a separate file. You can put several accounts in the same file. Start wit
 
 Moneywork saves entries locally as you work. Money files, backups, exports and any attached evidence can contain sensitive details. They are unencrypted. Desktop preferences are stored under `%LOCALAPPDATA%\Moneywork Community`. Your Windows account and any backup or sync services you choose control access to those files.
 
-To upgrade, make a backup, close Moneywork and extract the next release to a fresh folder. Open a copy of your money file first. If you go back to an earlier version, use a backup created by that version. To remove the portable app, close it and remove its program folder after checking where your money files are stored.
+To upgrade, make a backup, close Moneywork and extract the next release to a fresh folder. Hold Shift at launch and open a copy of your money file first. If you go back to an earlier version, use a backup created by that version. To remove the portable app, close it and remove its program folder after checking where your money files are stored.
 
 ## If something goes wrong
 

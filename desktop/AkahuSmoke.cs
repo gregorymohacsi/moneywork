@@ -56,7 +56,7 @@ namespace Moneywork {
         InvokeMenu(this,"Refresh _ASB…");
         var input=Field(asbWindow,"AkahuAccount");
         Check(input.IsReadOnly==linked&&input.Text==(linked?FictionalRemote:""),"Mapping changed.");
-        Field(asbWindow,"AsbStart").Text="2026-01-01";Field(asbWindow,"AsbEnd").Text="2026-01-31";
+        Field(asbWindow,"AsbStart").Text="01/01/2026";Field(asbWindow,"AsbEnd").Text="31/01/2026";
         if(!linked){
             input.Text=FictionalRemote;Click(asbWindow,"_Preview settled entries");
             Check(fixture.Accounts==0,"Mapping guessed without confirmation.");
@@ -138,11 +138,15 @@ namespace Moneywork {
     }
     public static void ExerciseAsb(string folder){
         AsbDates();
+        bool blocked=false;
+        try{AkahuReader.LocalConnection(System.Threading.CancellationToken.None);}
+        catch(InvalidOperationException){blocked=true;}
+        Check(blocked,"Smoke must never read local keys or use live transport.");
         string previous=Core.Db,path=Path.Combine(Path.GetTempPath(),"Moneywork-ASB-"+Guid.NewGuid().ToString("N")+".sqlite");
         string copy=Directory.CreateDirectory(Path.Combine(folder,"walkthrough")).FullName;
         MainWindow w=null;
         try{
-            w=App.OpenFixtureThroughWelcome(path,true);w.ImportAsb(folder);w.Close();w=null;
+            w=App.OpenFixtureThroughWelcome(path,true,"NZD",new FileFormats{dates="dmy",numbers="dot",week="mon"});w.ImportAsb(folder);w.Close();w=null;
             var bytes=Digest();w=App.OpenFixtureThroughWelcome(path,false);w.ReopenAsb(folder);w.Close();w=null;
             Check(bytes.SequenceEqual(Digest()),"Reopening changed the ledger.");
             File.Copy(path,Path.Combine(copy,"Fictional-asb.sqlite"),true);

@@ -47,7 +47,7 @@ namespace Moneywork {
         AddMenu(bank,"_Weekly review…",OpenWeeklyReview);
         AddMenu(bank,"Statement review _inbox...",OpenInbox);
         AddMenu(bank,"Transaction ru_les…",OpenTransactionRules);
-        if(App.Smoke)AddMenu(bank,"Refresh _ASB…",RefreshAsb);
+        if(Core.IsNZ&&!demo)AddMenu(bank,"Refresh _ASB…",RefreshAsb);
         AddMenu(bank,"_Import statement...",()=>{Import();RefreshBudget();});
         AddMenu(bank,"Capture receipt or invoice...",()=>ReceiptWindow().ShowDialog());AddMenu(bank,"Review register",()=>OpenBudgetRegister("",false));
         AddMenu(bank,"_Reconcile statement...",CheckBalance);AddMenu(bank,"Statement history...",()=>HistoryWindow().ShowDialog());

@@ -12,6 +12,7 @@ namespace Moneywork {
     Window asbWindow,bankPreview;
     Func<string,string> fictionalAsb;
     static string RefreshProblem(Exception error){
+        if(error is AkahuReader.MissingLocalKey)return "Check both Akahu tokens in Windows Credential Manager. See Set up Akahu above.";
         var remote=error as AkahuReader.RemoteFailure;
         if(error is AkahuReader.AccountUnavailable)return "Check the ASB account ID, connection status and NZD currency.";
         if(remote!=null){
@@ -28,7 +29,7 @@ namespace Moneywork {
             "\nRequested  "+data["from"]+" – "+data["through"]+" NZ     ·     Retrieved  "+AkahuReader.Local((string)data["checked_at"]);
     }
     void RefreshAsb(){
-        if(!App.Smoke)throw new InvalidOperationException("Only synthetic test data is supported.");
+        if(demo||!Core.IsNZ)throw new InvalidOperationException("Select a local NZD file for ASB.");
         RequireAccount();
         long account=Selected.Id;
         var status=Core.Dict(AccountAction(account,"asb_status")["status"]);
@@ -38,12 +39,16 @@ namespace Moneywork {
             Background=Appearance.Get("Chrome"),Foreground=Appearance.Get("Ink")};
         DesktopType.WindowText(w);if(IsLoaded)w.Owner=this;
         if(App.Smoke){asbWindow=w;bankPreview=null;}
-        var body=new StackPanel();w.Content=new Border{Background=w.Background,Padding=new Thickness(17),Child=body};
+        var body=new StackPanel();w.MaxHeight=SystemParameters.WorkArea.Height;
+        w.Content=new ScrollViewer{VerticalScrollBarVisibility=ScrollBarVisibility.Auto,Content=new Border{Background=w.Background,Padding=new Thickness(17),Child=body}};
         body.Children.Add(DesktopType.Text("MWTitle","Refresh ASB"));
         var destination=Label("Moneywork account    "+Selected.Name+"    ·    NZD",DesktopType.Pane);
         destination.TextWrapping=TextWrapping.Wrap;body.Children.Add(destination);
-        var help=Label("Read settled transactions cached by Akahu. No bank refresh or payments are requested. Choose up to 31 NZ dates.");
+        var help=Label("Preview connects to Akahu to read settled transactions for up to 31 NZ days. Review entries before importing. No payments or background sync.");
         help.TextWrapping=TextWrapping.Wrap;body.Children.Add(help);
+        var setup=Label("Link your ASB account to an Akahu personal app. In Windows Credential Manager → Windows Credentials, add two generic credentials. Use Moneywork as the username and each token as the password.\n\nMoneywork.Akahu.App    —    App ID Token\nMoneywork.Akahu.User    —    User Access Token\n\nEnter only the linked account ID below. Check the destination file and account before previewing.");
+        setup.TextWrapping=TextWrapping.Wrap;setup.Margin=new Thickness(8,4,8,8);
+        body.Children.Add(new Expander{Header="Set up Akahu on this PC",Content=setup,Margin=new Thickness(4,5,4,0)});
         var remote=new TextBox{Name="AkahuAccount",Text=previous==null?"":(string)previous["account"],
             IsReadOnly=previous!=null,Padding=new Thickness(4),Margin=new Thickness(4)};
         body.Children.Add(new Label{Content="Akahu _account ID (acc_…)",Target=remote});body.Children.Add(remote);
@@ -71,7 +76,7 @@ namespace Moneywork {
         confirm.Checked+=(s,e)=>clear();
         foreach(var box in new[]{remote,start,end})box.TextChanged+=(s,e)=>clear();
         var cancel=Btn("Cancel",w.Close);cancel.IsCancel=true;
-        var fetch=new Button{Content="_Preview settled entries",IsDefault=true,Margin=new Thickness(2),Padding=new Thickness(7,3,7,3)};
+        var fetch=new Button{Content="_Preview settled entries",IsDefault=false,Margin=new Thickness(2),Padding=new Thickness(7,3,7,3)};
         buttons.Children.Add(fetch);buttons.Children.Add(cancel);
         Action<string> message=text=>{problem.Foreground=Appearance.Get("Danger");problem.Text=text;};
         Action<bool> enable=on=>{fetch.IsEnabled=remote.IsEnabled=start.IsEnabled=end.IsEnabled=confirm.IsEnabled=on;};
@@ -80,14 +85,14 @@ namespace Moneywork {
             if(!AkahuReader.ValidAccount(code)||(previous==null&&confirm.IsChecked!=true)){
                 message("Enter the Akahu account ID and confirm the destination. Never enter a token here.");return;
             }
-            if(!DateTime.TryParseExact(start.Text,"yyyy-MM-dd",CultureInfo.InvariantCulture,DateTimeStyles.None,out first)||
-                !DateTime.TryParseExact(end.Text,"yyyy-MM-dd",CultureInfo.InvariantCulture,DateTimeStyles.None,out last)||
+            if(!Core.TryDate(start.Text,out first)||
+                !Core.TryDate(end.Text,out last)||
                 first>last||last>today||(last-first).Days>=31){
-                message("Choose 1–31 dates through today in yyyy-MM-dd form.");return;
+                message("Choose 1–31 dates through today in "+Core.Formats.Hint+" form.");return;
             }
             enable(false);problem.Foreground=Appearance.Get("Muted");problem.Text="Reading the selected account. Waiting for all pages…";
             Func<Dictionary<string,object>> read=()=>{
-                var reader=new AkahuReader(fictionalAsb);
+                var reader=App.Smoke?new AkahuReader(fictionalAsb):AkahuReader.LocalConnection(stop.Token);
                 return reader.Fetch(code,first,last);
             };
             Action<Dictionary<string,object>,Exception> done=(statement,error)=>{

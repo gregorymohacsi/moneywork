@@ -1,11 +1,13 @@
 # Release notes
 
-## v0.3.0 preview 1 · CSV column mapping
+## [v0.3.0](https://github.com/gregorymohacsi/moneywork/releases/tag/v0.3.0) · 20 December 2026
 
 - Match bank columns during account setup or in the register. Review sample rows and totals, then use the existing statement review for duplicate checks and posting.
 - Choose a signed amount, separate debit and credit columns, or an amount and a direction indicator. Change statement date order and number format without changing the money file.
 - Read comma, semicolon, tab and pipe exports with optional headers, introductory lines and footers. Remember layouts locally for matching headings.
-- Try the fictional two-column example in the preview ZIP. See the [walkthrough](docs/getting-started.md#map-a-bank-csv) and [local API guide](docs/local-api.md).
+- Try the fictional two-column example in the Windows ZIP. See the [walkthrough](docs/getting-started.md#map-a-bank-csv) and [local API guide](docs/local-api.md).
+- Set a preferred file under **File → Open this file at startup**. Hold Shift at launch to return to Welcome once.
+- Optionally preview settled ASB entries through Akahu in an NZD file. Credentials come from Windows Credential Manager. Review and approve each import. See [setup and privacy](docs/getting-started.md#optional-asb-preview).
 
 ## [v0.2.0](https://github.com/gregorymohacsi/moneywork/releases/tag/v0.2.0) · 20 December 2026
 

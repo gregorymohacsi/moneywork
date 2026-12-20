@@ -1,4 +1,4 @@
-MONEYWORK  |  Windows x64  |  v0.3.0 Preview 1
+MONEYWORK  |  Windows x64  |  v0.3.0
 ==============================================
 
 Extract the whole ZIP to a new folder. Open Moneywork.exe and keep
@@ -82,6 +82,16 @@ Use File > Back up money file to save a .mwbackup in a private location.
 Use Restore backup as copy to check it. Money files and backups are
 unencrypted. Keep them, exports and screenshots out of public issues.
 Before updating, back up your file and extract the new ZIP separately.
+
+To go straight to your usual file, open it and choose File > Open this
+file at startup. Hold Shift at launch to skip this once. Use File > Show
+welcome at startup to clear the saved path on this PC.
+
+Moneywork works offline by default. Banking > Refresh ASB is optional
+in NZD files. Preview connects to Akahu using credentials you set up in
+Windows. It reads settled entries for one account. Check the destination
+and review entries before importing. See the setup and privacy notes.
+https://github.com/gregorymohacsi/moneywork/blob/main/docs/getting-started.md#optional-asb-preview
 
 Help and screenshots    https://github.com/gregorymohacsi/moneywork
 Releases                https://github.com/gregorymohacsi/moneywork/releases

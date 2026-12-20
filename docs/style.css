@@ -110,6 +110,10 @@ p + p { margin-top: 1em; }
 ol { padding-left: 1.4rem; margin-bottom: 1.4rem; }
 li { color: var(--text); padding-left: .4rem; margin-bottom: .68rem; }
 li::marker { color: var(--green); font-weight: 700; }
+#csv { border-top: 1px solid var(--rule); }
+#csv .link { margin-top: 1.25rem; }
+.mapper { min-width: 0; display: block; cursor: zoom-in; }
+.mapper img { border: 1px solid #becfdc; border-radius: 9px; box-shadow: var(--shadow); }
 .welcome { background: #ebf4f7; padding: 2.65rem 1.75rem; border-radius: 16px; }
 .welcome img { margin: auto; box-shadow: var(--shadow); border-radius: 9px; border: 1px solid #becfdc; }
 #faq { border-top: 1px solid var(--rule); align-items: start; grid-template-columns: 4fr 6fr; }
