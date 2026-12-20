@@ -71,7 +71,7 @@ namespace Moneywork {
                 line.Total=new AnnualValue();
                 for(int i=0;i<=12;i++){
                     var value=i==12?line.Total:line.Cells[i];var n=report.Number(line,i,mode.SelectedIndex);
-                    value.Top=n.HasValue?(n.Value/100m).ToString("N2",CultureInfo.GetCultureInfo("en-NZ")):"—";
+                    value.Top=n.HasValue?(n.Value/100m).ToString("N2",Core.MoneyCulture):"—";
                     value.Bottom=null;value.Result=line.Category=="Surplus"&&line.IsSummary;value.Displayed=n;
                     value.Total=i==12;value.Summary=line.IsSummary;
                     value.Hint=line.Title+"   ·   "+report.Heading(i)+"   ·   "+report.Modes[mode.SelectedIndex]+"\n"+(i==12?"Available months through the cutoff":report.Months[i].Explain);
@@ -83,7 +83,7 @@ namespace Moneywork {
         bar.Children.Add(DesktopChrome.Tool(Btn("Expand",()=>{closed.Clear();repaint();}),"\uE70D"));
         bar.Children.Add(DesktopChrome.Tool(Btn("Export Excel",()=>SaveStatement(report)), "\uE896"));
         var partialMonths=report.Months.Where(m=>m.Status=="partial").Select(m=>m.Axis).ToArray();
-        var scope=CaptionText("Household NZD  ·  Through "+report.Cut.ToString("d MMM yyyy")+"  ·  Transfers excluded"+
+        var scope=CaptionText("Household "+Core.Unit+"  ·  Through "+report.Cut.ToString("d MMM yyyy")+"  ·  Transfers excluded"+
             (FixedBudget?"  ·  Calendar months only":"")+(partialMonths.Length==0?"":"  ·  Partial coverage in "+String.Join(", ",partialMonths)),partialMonths.Length==0?"Muted":"Warning",13);
         DesktopChrome.Help(scope,"YTD includes available values and full target months. Select an amount for transactions. A dash means no recorded value or target. Pay-cycle targets stay in Planning.");
         DockAt(root,scope,Dock.Top);
@@ -147,7 +147,7 @@ namespace Moneywork {
                             x.WriteRaw("<sheetViews><sheetView workbookViewId=\"0\"><pane xSplit=\"1\" ySplit=\"3\" topLeftCell=\"B4\" state=\"frozen\"/></sheetView></sheetViews><cols><col min=\"1\" max=\"1\" width=\"45\" customWidth=\"1\"/><col min=\"2\" max=\"14\" width=\"16\" customWidth=\"1\"/></cols>");
                             x.WriteStartElement("sheetData",ns);
                             Action<string,bool> label=(s,b)=>{x.WriteStartElement("c",ns);x.WriteAttributeString("t","inlineStr");x.WriteAttributeString("s",b?"1":"0");x.WriteStartElement("is",ns);x.WriteElementString("t",ns,s);x.WriteEndElement();x.WriteEndElement();};
-                            x.WriteStartElement("row",ns);label(report.Year+"   "+report.Modes[mode]+"   ·   NZD   ·   As of "+Iso(report.Cut),true);x.WriteEndElement();
+                            x.WriteStartElement("row",ns);label(report.Year+"   "+report.Modes[mode]+"   ·   "+Core.Unit+"   ·   As of "+Iso(report.Cut),true);x.WriteEndElement();
                             x.WriteStartElement("row",ns);label("Coverage",false);foreach(var month in report.Months)label(month.Coverage,false);x.WriteEndElement();
                             x.WriteStartElement("row",ns);label("Category",true);for(int i=0;i<=12;i++)label(report.Heading(i),true);x.WriteEndElement();
                             foreach(var row in report.Lines){

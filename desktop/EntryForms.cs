@@ -107,17 +107,17 @@ namespace Moneywork {
         if(!App.Smoke)f.ShowDialog();
     }
     static string InputDate(TextBox box){
-        DateTime d;if(!DateTime.TryParseExact(box.Text.Trim(),"yyyy-MM-dd",CultureInfo.InvariantCulture,DateTimeStyles.None,out d)){
-            box.Focus();throw new Exception("Enter the date as YYYY-MM-DD.");}
+        DateTime d;if(!Core.TryDate(box.Text,out d)){
+            box.Focus();throw new Exception("Enter the date as "+Core.Formats.Hint+".");}
         return d.ToString("yyyy-MM-dd",CultureInfo.InvariantCulture);
     }
     static bool ValidAmount(string value,bool zeroAllowed,out decimal n){
-        return decimal.TryParse(value.Trim(),NumberStyles.AllowDecimalPoint,CultureInfo.InvariantCulture,out n)&&
+        return Core.TryNumber(value,false,out n)&&
             n<=long.MaxValue/100m&&(zeroAllowed||n>0)&&n>=0&&decimal.Round(n,2)==n;
     }
     static decimal InputAmount(TextBox box,bool zeroAllowed){
         decimal n;if(!ValidAmount(box.Text,zeroAllowed,out n)){
-            box.Focus();throw new Exception(zeroAllowed?"Enter zero or a positive amount in dollars and cents.":"Enter a positive amount in dollars and cents.");}
+            box.Focus();throw new Exception(zeroAllowed?"Enter zero or a positive amount with up to two decimal places.":"Enter a positive amount with up to two decimal places.");}
         return n;
     }
     ComboBox AccountChoice(string name,Account value){
@@ -141,10 +141,10 @@ namespace Moneywork {
             Action choices=()=>{var previous=destination.SelectedItem;destination.ItemsSource=accounts.Where(a=>a!=account.SelectedItem).ToList();destination.SelectedItem=previous;};
             choices();account.SelectionChanged+=(s,e)=>choices();f.Field("_To account",destination);
         }else f.Field("_Type",kind);
-        f.Field(transfer?"Date _sent (YYYY-MM-DD)":"_Date (YYYY-MM-DD)",day);
+        f.Field(transfer?"Date _sent ("+Core.Formats.Hint+")":"_Date ("+Core.Formats.Hint+")",day);
         var received=new DateInput{Name="ReceivedDate",ToolTip="Leave blank for the same date."};if(transfer)f.Field("_Received date (if different)",received);
         if(!transfer)f.Field("_Payee or payer",payee);
-        f.Field("A_mount (NZD)",amount);
+        f.Field("A_mount ("+Core.Unit+")",amount);
         System.Collections.Generic.Dictionary<long,long> balances=null;
         var memo=new TextBox{Name="EntryMemo",MaxLength=2048};
         if(!transfer){f.Field("_Category",category);NewCategoryLink(f,category,()=>Equals(kind.SelectedItem,"Deposit")?"Income":"Expense",null);f.Field("_Memo (optional)",memo);}
@@ -155,7 +155,7 @@ namespace Moneywork {
                 var source=account.SelectedItem as Account;var to=destination.SelectedItem as Account;decimal n;
                 if(source==null||to==null||!ValidAmount(amount.Text,false,out n)){
                     preview.Text="Choose both accounts and enter an amount to preview the transfer.";return;}
-                Func<decimal,string> money=v=>(v/100m).ToString("C2",CultureInfo.GetCultureInfo("en-NZ"));
+                Func<decimal,string> money=v=>(v/100m).ToString("C2",Core.MoneyCulture);
                 decimal fromBalance=balances[source.Id],toBalance=balances[to.Id];
                 preview.Text="Recorded balances after transfer"+Environment.NewLine+
                     source.Name+"    "+money(fromBalance)+"  to  "+money(fromBalance-n*100)+Environment.NewLine+

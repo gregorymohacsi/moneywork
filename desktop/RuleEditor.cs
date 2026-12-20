@@ -68,9 +68,9 @@ namespace Moneywork {
         foreach(var b in new[]{Btn("Remove condition",()=>{conditions.CancelEdit();terms.Remove(conditions.SelectedItem as RuleCondition);conditions.Items.Refresh();}),Btn("+ OR group",()=>add(true)),Btn("+ AND",()=>add(false))})ReviewDock(bar,b,Dock.Right);
         bar.Children.Add(DesktopChrome.Section("Conditions     ·     Match all in any one group"));
         ReviewDock(root,conditions);
-        var help=Label("Text ignores case. Use Between for positive NZD amounts or ISO dates. Use Exact for Mon–Sun, day 1–31 or weekly, fortnightly, monthly, annual.");
+        var help=Label("Text ignores case. Use Between for positive "+Core.Unit+" amounts or ISO dates. Use Exact for Mon–Sun, day 1–31 or weekly, fortnightly, monthly, annual.");
         help.TextWrapping=TextWrapping.Wrap;ReviewDock(root,help);
-        var split=ReviewGrid("Fixed and percentage allocations","Category","category","*","NZD, % or *","value","100");
+        var split=ReviewGrid("Fixed and percentage allocations","Category","category","*",Core.Unit+", % or *","value","100");
         split.IsReadOnly=false;split.Height=112;split.RowHeight=27;split.MinWidth=240;
         var allocations=fresh?new List<RuleAllocation>():serializer.Deserialize<List<RuleAllocation>>(serializer.Serialize(actions["split"]));
         split.ItemsSource=allocations;

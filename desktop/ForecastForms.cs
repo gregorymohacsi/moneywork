@@ -17,14 +17,14 @@ namespace Moneywork {
         var variants=new List<Variant>{new Variant{Name="Baseline"}};
         variants.AddRange(Core.Arr(AccountAction(account.Id,"scenario_options")["variants"])
             .Select(Core.Dict).Select(v=>new Variant{Id=Core.Num(v["id"]),Name=(string)v["name"]}));
-        var f=new EntryForm("Save a forecast",account.Name+"   ·   NZD\nChoose a ledger cutoff. The forecast starts the next day.");
+        var f=new EntryForm("Save a forecast",account.Name+"   ·   "+Core.Unit+"\nChoose a ledger cutoff. The forecast starts the next day.");
         var cutoff=AkahuReader.Today;
         if(ComparisonDay.Parse(earliestCutoff)>cutoff)cutoff=ComparisonDay.Parse(earliestCutoff);
         var asAt=new DateInput{Name="ForecastAsOf",Text=ForecastDate(cutoff)};
         var last=new DateInput{Name="ForecastThrough",Text=ForecastDate(cutoff.AddDays(30))};
         var variant=new ComboBox{Name="ForecastScenario",DisplayMemberPath="Name",ItemsSource=variants,SelectedIndex=0};
-        f.Field("_Cutoff (YYYY-MM-DD)",asAt);
-        f.Field("_Through (YYYY-MM-DD)",last);
+        f.Field("_Cutoff ("+Core.Formats.Hint+")",asAt);
+        f.Field("_Through ("+Core.Formats.Hint+")",last);
         f.Field("_Scenario",variant);
         f.Detail(ForecastNote("Earliest cutoff "+earliestCutoff+". Choose up to 366 days. The next step shows the opening balance and scheduled changes for review."));
         f.Finish("Review forecast",()=>{
@@ -76,7 +76,7 @@ namespace Moneywork {
             ". Both lows use only dates with an actual close in this range.");
         var from=new DateInput{Name="ZoomFrom",Text=comparison.WindowFrom};
         var through=new DateInput{Name="ZoomThrough",Text=comparison.WindowThrough};
-        f.Field("_From (YYYY-MM-DD)",from);f.Field("_Through (YYYY-MM-DD)",through);
+        f.Field("_From ("+Core.Formats.Hint+")",from);f.Field("_Through ("+Core.Formats.Hint+")",through);
         f.Detail(ForecastNote("Daily differences still include earlier movements since the saved opening."));
         f.Finish("Apply dates",()=>{
             var data=ReadForecast(InputDate(from),InputDate(through));

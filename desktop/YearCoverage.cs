@@ -21,7 +21,7 @@ namespace Moneywork {
         if(owner.IsLoaded)w.Owner=owner;DesktopType.WindowText(w);
         var panel=new StackPanel{Margin=new Thickness(12)};
         w.Content=new ScrollViewer{Background=Appearance.Get("Paper"),Content=panel,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Auto};
-        panel.Children.Add(DesktopType.Text("MWTitle","Monthly statements through "+data["through"]+"    ·    NZD"));
+        panel.Children.Add(DesktopType.Text("MWTitle","Monthly statements through "+data["through"]+"    ·    "+Core.Unit));
         panel.Children.Add(Label("✓  Reconciled     ◐  Partial     ?  Missing     —  Future or unopened     ·     Verified exports are separate evidence in Year Review."));
         var grid=new Grid();
         grid.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(204)});

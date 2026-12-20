@@ -12,6 +12,7 @@ namespace Moneywork {
     }
     static Map ReviewedAsset(Map fields){return Core.Dict(AccountAction(0,"preview_asset_change","change",fields)["review"]);}
     static Map SaveAsset(Map review){return Core.Dict(AccountAction(0,"save_asset_change","reviewed",review,"approve",true)["result"]);}
+    static string OptionalAmount(TextBox box){return String.IsNullOrWhiteSpace(box.Text)?null:Core.ExactAmount(box.Text);}
     static string Optional(TextBox box){return String.IsNullOrWhiteSpace(box.Text)?null:box.Text.Trim();}
     DateInput HoldingDate(EntryForm f,string title,string value){
         var day=new DateInput(title){Name="EffectiveDate",Text=value};f.Field(title,day);return day;
@@ -52,9 +53,9 @@ namespace Moneywork {
         var kind=new ComboBox{Name="HoldingKind",ItemsSource=new[]{"Mortgage","Loan"},SelectedIndex=0};
         if(debt)f.Field("_Type",kind);
         var day=HoldingDate(f,"_Opening date",assetDay);
-        var amount=HoldingText(f,debt?"_Owing (NZD)":"_Value (NZD)","HoldingAmount");
+        var amount=HoldingText(f,debt?"_Owing ("+Core.Unit+")":"_Value ("+Core.Unit+")","HoldingAmount");
         var source=HoldingText(f,"S_ource","HoldingSource");
-        ReviewHolding(f,()=>ChangeFields("open","kind",debt?(string)kind.SelectedItem:"Property","name",name.Text.Trim(),"day",InputDate(day),"amount",Optional(amount),"source",source.Text.Trim()),
+        ReviewHolding(f,()=>ChangeFields("open","kind",debt?(string)kind.SelectedItem:"Property","name",name.Text.Trim(),"day",InputDate(day),"amount",OptionalAmount(amount),"source",source.Text.Trim()),
             e=>e["name"]+"   ·   "+e["day"]+"   ·   "+(e["opening"]==null?"Value unknown":AssetMoney(e["opening"]))+
             (debt?" liability balance":"")+"    ·    "+e["source"],r=>RefreshHoldings(day.Text,r,!debt));
         Present(f);
@@ -80,14 +81,14 @@ namespace Moneywork {
         var mode=new ComboBox{Name="ValueMethod",ItemsSource=new[]{"Manual value","Use model estimate"},SelectedIndex=0};
         f.Field("_Method",mode);
         var day=HoldingDate(f,"_Value date",assetDay);
-        var amount=HoldingText(f,"_Value (NZD)","HoldingAmount");
+        var amount=HoldingText(f,"_Value ("+Core.Unit+")","HoldingAmount");
         var source=HoldingText(f,"S_ource","HoldingSource");
         mode.SelectionChanged+=(s,e)=>{f.ShowField(amount,mode.SelectedIndex==0);f.ShowField(source,mode.SelectedIndex==0);};
         if(model["median"]!=null)mode.SelectedIndex=1;
         ReviewHolding(f,()=>{
             bool manual=mode.SelectedIndex==0;
-            if(manual&&Optional(amount)==null)throw new Exception("Enter a value or choose the model estimate.");
-            return ChangeFields("value","asset",property.Id,"day",InputDate(day),"source",manual?source.Text.Trim():"Median","amount",manual?Optional(amount):null);
+            if(manual&&OptionalAmount(amount)==null)throw new Exception("Enter a value or choose the model estimate.");
+            return ChangeFields("value","asset",property.Id,"day",InputDate(day),"source",manual?source.Text.Trim():"Median","amount",manual?OptionalAmount(amount):null);
         },e=>{
             var value=Core.Dict(e["snapshot"]);
             return value["source"]+"   ·   "+value["as_of"]+"\n"+AssetMoney(value["previous_worth_cents"])+"   →   "+AssetMoney(value["value_cents"])+
@@ -107,13 +108,13 @@ namespace Moneywork {
         var source=HoldingText(f,"_Source","HoldingSource");
         var model=HoldingText(f,"Original _provider","ModelName");
         model.ToolTip="Optional for Homes, Trade Me or OneRoof. Otherwise use the original provider name for all mirrors.";
-        var low=HoldingText(f,"_Value / low (NZD)","EvidenceLow");var high=HoldingText(f,"_High (optional)","EvidenceHigh");
+        var low=HoldingText(f,"_Value / low ("+Core.Unit+")","EvidenceLow");var high=HoldingText(f,"_High (optional)","EvidenceHigh");
         var note=HoldingText(f,"_Context","EvidenceNote");note.ToolTip="For a settled sale or trend, identify the comparable or area and period.";
         var url=HoldingText(f,"_Link (optional)","EvidenceUrl");url.ToolTip="Public https reference, no query or credentials. Stored locally, never fetched.";
         type.SelectionChanged+=(s,e)=>{f.ShowField(model,type.SelectedIndex==0);f.ShowField(high,type.SelectedIndex==0);f.ShowField(low,type.SelectedIndex!=3);};
         ReviewHolding(f,()=>ChangeFields("evidence","asset",property.Id,"kind",type.SelectedItem,"as_of",InputDate(day),"observed",InputDate(seen),
-            "source",source.Text.Trim(),"model",type.SelectedIndex==0?Optional(model):null,"low",type.SelectedIndex==3?null:Optional(low),
-            "high",type.SelectedIndex==0?Optional(high):null,"note",Optional(note),"url",Optional(url)),
+            "source",source.Text.Trim(),"model",type.SelectedIndex==0?Optional(model):null,"low",type.SelectedIndex==3?null:OptionalAmount(low),
+            "high",type.SelectedIndex==0?OptionalAmount(high):null,"note",Optional(note),"url",Optional(url)),
             e=>e["kind"]+"   ·   "+e["source"]+"   ·   "+e["as_of"]+"\n"+(e["low"]==null?e["note"]:AssetMoney(e["low"])+(Equals(e["low"],e["high"])?"":" – "+AssetMoney(e["high"])))+
             (type.SelectedIndex==0?"   ·   "+e["provider"]:"   ·   Context only"),r=>RefreshHoldings(seen.Text,r,true));
         Present(f,assetGrid);
@@ -126,7 +127,7 @@ namespace Moneywork {
         var source=HoldingText(f,"S_ource","HoldingSource");
         ReviewHolding(f,()=>{
             var target=choice.SelectedItem as Account;if(target==null)throw new Exception("Choose the loan register.");
-            return payment(new Map{{"mode","statement"},{"loan",target.Id},{"day",InputDate(day)},{"closing",closing.Text.Trim()},{"source",source.Text.Trim()}});
+            return payment(new Map{{"mode","statement"},{"loan",target.Id},{"day",InputDate(day)},{"closing",Core.ExactAmount(closing.Text)},{"source",source.Text.Trim()}});
         },e=>{
             var credit=Core.Dict(e["statement"]);
             return credit["name"]+"    ·    "+credit["day"]+"\n"+Core.Money(credit["before"])+"   →   "+Core.Money(credit["after"])+

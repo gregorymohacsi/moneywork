@@ -25,7 +25,7 @@ namespace Moneywork {
             if(Actual<0)return Flow=="Expense"?"Net credit":"Net outflow";
             if(OverBudget)return "Over budget";
             if(Actual>Planned)return "Above plan";
-            if(Planned==0)return "$0 planned";
+            if(Planned==0)return Core.Symbol+"0 planned";
             decimal pct=Percentage;
             string label=pct>0&&pct<1?"<1":pct>99&&pct<100?">99":pct.ToString("0",CultureInfo.InvariantCulture);
             return label+(Flow=="Income"?"% received":"% spent");
@@ -237,7 +237,7 @@ namespace Moneywork {
             bool comparing=CurrentVariant!=null && CurrentVariant.Id!=0;
             categoriesGrid.Columns[6].Visibility=comparing?Visibility.Visible:Visibility.Collapsed;BalanceBudgetColumns();
             var expenses=categoryRows.Where(x=>x.Flow=="Expense");
-            Func<decimal,string> money=n=>n.ToString("C2",CultureInfo.GetCultureInfo("en-NZ"));
+            Func<decimal,string> money=n=>n.ToString("C2",Core.MoneyCulture);
             var sc=Core.Dict(data["scenario_summary"]);
             var status=ShowBudgetSummary(data,allocation,comparing);
             var alerts=new List<string>();if(Core.Num(data["unreviewed"])>0||Core.Num(data["unclassified"])>0)alerts.Add("Banking    ·    "+data["unreviewed"]+" imported pending review    ·    "+data["unclassified"]+" uncategorised");

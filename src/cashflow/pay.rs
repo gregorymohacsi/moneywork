@@ -30,12 +30,20 @@ fn salary(name: &str, category: &str) -> bool {
         || category.eq_ignore_ascii_case("pay")
 }
 
-fn workday(day: NaiveDate) -> Result<NaiveDate> {
+fn pay_date(nz_calendar: bool, day: NaiveDate) -> Result<NaiveDate> {
+    if !nz_calendar { return Ok(day); }
     if (2022..=2052).contains(&day.year()) {
         nz::adjust(day, -1)
     } else {
         crate::schedule::effective_day(day, true)
     }
+}
+
+#[test]
+fn non_nz_pay_ignores_nz_holidays() {
+    let day = date("2027-06-25").unwrap();
+    assert_eq!(pay_date(false, day).unwrap(), day);
+    assert_eq!(pay_date(true, day).unwrap(), date("2027-06-24").unwrap());
 }
 
 struct Deposit {
@@ -75,7 +83,7 @@ fn deposits(c: &Connection, id: i64, cut: NaiveDate, end: NaiveDate) -> Result<V
 // Require one identifiable payroll stream, a stable take-home amount and a
 // unique monthly rule. A missed cycle, variable amounts or multiple payers
 // leave the amount unknown. Never annualise a credit or use a household target.
-fn pattern(credits: &[Deposit], cut: NaiveDate) -> Result<Option<(&Deposit, u32)>> {
+fn pattern(credits: &[Deposit], cut: NaiveDate, nz_calendar: bool) -> Result<Option<(&Deposit, u32)>> {
     let Some(known) = credits
         .iter()
         .find(|p| p.day <= cut && salary("", &p.category))
@@ -109,9 +117,9 @@ fn pattern(credits: &[Deposit], cut: NaiveDate) -> Result<Option<(&Deposit, u32)
     }
     let mut fits = vec![];
     for n in 1..=31 {
-        if workday(at(first(a.day), n))? == a.day
-            && workday(at(first(b.day), n))? == b.day
-            && workday(at(first(d.day), n))? == d.day
+        if pay_date(nz_calendar, at(first(a.day), n))? == a.day
+            && pay_date(nz_calendar, at(first(b.day), n))? == b.day
+            && pay_date(nz_calendar, at(first(d.day), n))? == d.day
         {
             fits.push(n);
         }
@@ -128,10 +136,10 @@ fn pattern(credits: &[Deposit], cut: NaiveDate) -> Result<Option<(&Deposit, u32)
         {
             fits.clear();
             for n in 1..=31 {
-                if (workday(at(first(a.day), n))? - a.day).num_days().abs() <= 5
-                    && workday(at(first(b.day), n))? == b.day
-                    && workday(at(first(d.day), n))? == d.day
-                    && workday(at(first(older.day), n))? == older.day
+                if (pay_date(nz_calendar, at(first(a.day), n))? - a.day).num_days().abs() <= 5
+                    && pay_date(nz_calendar, at(first(b.day), n))? == b.day
+                    && pay_date(nz_calendar, at(first(d.day), n))? == d.day
+                    && pay_date(nz_calendar, at(first(older.day), n))? == older.day
                 {
                     fits.push(n);
                 }
@@ -176,9 +184,10 @@ pub(crate) fn historical_cycle(
     id: i64,
     cut: NaiveDate,
 ) -> Result<Option<(NaiveDate, NaiveDate)>> {
+    let nz_calendar = crate::currency::code(c)? == "NZD";
     let credits = deposits(c, id, cut, cut)?;
-    if let Some((p, n)) = pattern(&credits, cut)? {
-        let next = workday(at(first(p.day) + Months::new(1), n))?;
+    if let Some((p, n)) = pattern(&credits, cut, nz_calendar)? {
+        let next = pay_date(nz_calendar, at(first(p.day) + Months::new(1), n))?;
         if next > cut {
             return Ok(Some((p.day, next)));
         }
@@ -252,6 +261,7 @@ pub(super) fn resolve(
             bill_status: None,
         });
     }
+    let nz_calendar = crate::currency::code(c)? == "NZD";
     let credits = deposits(c, id, cut, end)?;
     let replace = settings.replace.as_ref().map(|s| s.id);
     let mut rules: BTreeSet<_> = rules(c, id)?.into_iter().map(|s| s.id).collect();
@@ -268,7 +278,7 @@ pub(super) fn resolve(
                 || (i.source == "recurring" && rules.contains(&i.bill_id)))
     };
     let history = if rules.is_empty() {
-        pattern(&credits, cut)?
+        pattern(&credits, cut, nz_calendar)?
     } else {
         None
     };
@@ -324,17 +334,13 @@ pub(super) fn resolve(
             }) {
                 return Err("Edit the scenario and select the salary rule to replace.".into());
             }
+            // The user picked a day explicitly. Workday changes belong to schedules.
             let due = at(nominal, settings.pay_day);
-            let due = if settings.pay_day == 18 {
-                workday(due)?
-            } else {
-                due
-            };
             (
                 due,
                 m.salary[nominal.month0() as usize],
                 m.category.clone(),
-                "ACCIONA net pay".to_owned(),
+                "Estimated net pay".to_owned(),
                 "model_pay",
                 settings.salary,
             )
@@ -342,7 +348,7 @@ pub(super) fn resolve(
             if nominal <= first(p.day) || explicit.contains(&nominal) {
                 continue;
             }
-            let due = workday(at(nominal, n))?;
+            let due = pay_date(nz_calendar, at(nominal, n))?;
             let day = boundary.filter(|b| first(*b) == nominal).unwrap_or(due);
             if due <= cut && day <= cut && nominal == first(p.day) + Months::new(1) {
                 income["status"] = json!("unknown");
@@ -403,7 +409,7 @@ pub(super) fn resolve(
             && let Some(m) = model
         {
             i.event.cents = m.salary[due.month0() as usize];
-            i.event.name = "ACCIONA net pay".into();
+            i.event.name = "Estimated net pay".into();
             i.category = m.category.clone();
             if i.event.cents == 0 {
                 return Ok(false);

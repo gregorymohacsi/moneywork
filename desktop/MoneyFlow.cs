@@ -82,7 +82,7 @@ namespace Moneywork {
                 missing.Margin=new Thickness(6,7,6,7);panel.Children.Add(missing);return panel;
             }
             var head=Columns();panel.Children.Add(head);
-            head.ToolTip="Posted NZD including returns. Linked transfers excluded.";
+            head.ToolTip="Posted "+Core.Unit+" including returns. Linked transfers excluded.";
             Place(head,Heading("Income & refunds",data["received"]),0);
             Place(head,Heading("Spending",data["spent"]),2);
             var caption=MixText(pool==0?"No income or spending":Height>VisibleHeight?State+" "+Net:DifferenceSide==null?"Even · "+Net:"Pooled totals","Muted");

@@ -35,7 +35,7 @@ fn line_amount(line: &str) -> Option<i64> {
         .split_whitespace()
         .filter_map(|word| {
             let token = word
-                .trim_matches(|c: char| matches!(c, ':' | '$' | '=' | '(' | ')'))
+                .trim_matches(|c: char| matches!(c, ':' | '$' | '£' | '€' | '=' | '(' | ')'))
                 .trim_start_matches("NZ$");
             let (whole, fraction) = token.split_once('.')?;
             if whole.is_empty() || fraction.len() != 2 {
@@ -52,7 +52,7 @@ fn line_amount(line: &str) -> Option<i64> {
         .collect();
     one(values)
 }
-pub fn extract(text: &str) -> Result<Extracted> {
+pub fn extract(unit: &str, text: &str) -> Result<Extracted> {
     validate_text(text)?;
     let mut r = Extracted::default();
     let mut dates = Vec::new();
@@ -85,8 +85,10 @@ pub fn extract(text: &str) -> Result<Extracted> {
                 currencies.push(code.to_owned());
             }
         }
-        if upper.contains("NZ$") {
-            currencies.push("NZD".to_owned());
+        for (symbol, code) in [("NZ$", "NZD"), ("€", "EUR"), ("£", "GBP")] {
+            if upper.contains(symbol) {
+                currencies.push(code.to_owned());
+            }
         }
         let amount = line_amount(&upper);
         if words.contains(&"GST") {
@@ -138,9 +140,9 @@ pub fn extract(text: &str) -> Result<Extracted> {
         r.warnings
             .push("Total missing or ambiguous. Check the amount paid.".into());
     }
-    if r.currency.as_deref() != Some("NZD") {
+    if r.currency.as_deref() != Some(unit) {
         r.warnings.push(
-            "Verify currency. Enter an independently confirmed NZD amount for this account.".into(),
+            format!("Verify currency. Enter an independently confirmed {unit} amount for this account."),
         );
     }
     if let (Some(gst), Some(total)) = (r.gst_cents, r.total_cents) {
@@ -192,14 +194,14 @@ pub struct Reviewed {
     pub paid: bool,
 }
 impl Reviewed {
-    pub fn posting(self) -> Result<Entry> {
+    pub fn posting(self, unit: &str) -> Result<Entry> {
         let n = cents(&self.total)?;
-        if self.currency != "NZD"
+        if self.currency != unit
             || !self.paid
             || n <= 0
             || self.category.trim().eq_ignore_ascii_case("transfer")
         {
-            return Err("Confirm a paid NZD expense, positive total and spending category.".into());
+            return Err(format!("Confirm a paid {unit} expense, positive total and spending category.").into());
         }
         Ok(Entry {
             date: self.date,
@@ -239,18 +241,28 @@ pub fn attach(c: &Connection, id: i64, posting: i64, text: &str, approve: bool) 
 mod tests {
     use super::*;
     #[test]
+    fn receipt_symbol_is_checked_against_file_currency() {
+        let text = "Example Shop\n2027-04-02\nTOTAL €17.50";
+        let receipt = extract("EUR", text).unwrap();
+        assert_eq!(receipt.currency.as_deref(), Some("EUR"));
+        assert_eq!(receipt.total_cents, Some(1750));
+        assert!(receipt.warnings.is_empty());
+        assert!(!extract("GBP", text).unwrap().warnings.is_empty());
+        assert!(extract("USD", "TOTAL $8.50").unwrap().currency.is_none());
+    }
+    #[test]
     fn nz_totals_dates_and_ambiguity() {
-        let r = extract("Fictional Grocer\n05/02/2027\nSubtotal 10.00\nGST 1.50\nTOTAL NZD 11.50")
+        let r = extract("NZD", "Fictional Grocer\n05/02/2027\nSubtotal 10.00\nGST 1.50\nTOTAL NZD 11.50")
             .unwrap();
         assert_eq!(r.total_cents, Some(1150));
         assert_eq!(r.date.as_deref(), Some("2027-02-05"));
         assert_eq!(r.gst_cents, Some(150));
         assert!(r.warnings.is_empty());
         let bad =
-            extract("Fictional Grocer\n05/02/2027\nTotal 11.05\nTOTAL 11.50\nGST 1.50").unwrap();
+            extract("NZD", "Fictional Grocer\n05/02/2027\nTotal 11.05\nTOTAL 11.50\nGST 1.50").unwrap();
         assert!(bad.total_cents.is_none() && bad.currency.is_none());
-        assert!(extract("").is_err());
-        let blurry = extract("Fictional\nT0TAL NZD I1.S0").unwrap();
+        assert!(extract("NZD", "").is_err());
+        let blurry = extract("NZD", "Fictional\nT0TAL NZD I1.S0").unwrap();
         assert!(blurry.date.is_none() && blurry.total_cents.is_none());
     }
 }

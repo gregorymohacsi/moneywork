@@ -1,7 +1,7 @@
 //! Single-file, checksummed, local ledger snapshots. The trusted caller grants
 //! paths on the command line. Neither an assistant action nor the pilot can
 //! select a destination. No open SQLite file is copied with filesystem I/O.
-use crate::{Result, SCHEMA_VERSION};
+use crate::Result;
 use chrono::{DateTime, Utc};
 use rusqlite::{
     Connection, MAIN_DB, OpenFlags,
@@ -68,10 +68,7 @@ fn identity(c: &Connection) -> Result<()> {
     if c.query_row("PRAGMA application_id", [], |r| r.get::<_, i32>(0))? != 0x4D574B31 {
         return Err("This is not a Moneywork ledger.".into());
     }
-    if c.query_row("PRAGMA user_version", [], |r| r.get::<_, i32>(0))? != SCHEMA_VERSION {
-        return Err("Unsupported ledger version. Use the matching Moneywork version.".into());
-    }
-    Ok(())
+    crate::currency::validate(c)
 }
 
 // Compare mandatory objects and columns to the current empty ledger. Optional
@@ -198,7 +195,7 @@ fn inspect(image: &[u8], source: &Path, dest: Option<&Path>, restore: bool) -> R
         grant_sha256,
         snapshot_sha256: hex(data)?,
         created_utc_seconds: restore.then_some(created),
-        schema: SCHEMA_VERSION,
+        schema: crate::currency::version(&c)?,
         bytes: data.len(),
         accounts: count("accounts")?,
         postings: count("entries")?,

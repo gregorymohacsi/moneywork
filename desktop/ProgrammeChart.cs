@@ -53,7 +53,7 @@ namespace Moneywork {
                     dc.PushOpacity(.32);Rule(dc,"Line",x,top,x,bottom);dc.Pop();
                 }
                 for(double tick=Math.Ceiling(min/jump)*jump;tick<=max;tick+=jump){
-                    string label=(tick<0?"−$":"$")+(Math.Abs(tick)/100).ToString(jump>=100?"N0":"N2",CultureInfo.InvariantCulture);
+                    string label=(tick<0?"−"+Core.Symbol:Core.Symbol)+(Math.Abs(tick)/100).ToString(jump>=100?"N0":"N2",CultureInfo.InvariantCulture);
                     Label(dc,label,"Muted",Left-76,y(tick),70,false,true);
                     dc.PushOpacity(.56);Rule(dc,"Line",Left,y(tick),Right,y(tick));dc.Pop();
                 }

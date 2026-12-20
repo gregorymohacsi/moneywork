@@ -96,7 +96,7 @@ fn evidence(amount: i64, other: i64, gap: i64, name: bool) -> Result<(i64, u8, S
         "exact amount".into()
     } else {
         format!(
-            "variance {}NZ\u{24}{}.{:02}",
+            "variance {}{}.{:02}",
             if diff > 0 { "+" } else { "-" },
             diff.unsigned_abs() / 100,
             diff.unsigned_abs() % 100

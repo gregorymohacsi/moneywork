@@ -2,7 +2,7 @@ use super::*;
 #[test]
 fn asb_csv_preamble_and_unique_id() {
     let input = "Created date / time : sample\nAccount : masked\nDate,Unique Id,Tran Type,Cheque Number,Payee,Memo,Amount\n\n2026/04/25,id-1,DEBIT,,\"Example, shop\",\"\",-12.34\n";
-    let e = parse_csv(input).unwrap();
+    let e = parse_csv("NZD", input).unwrap();
     assert_eq!(e.len(), 1);
     assert_eq!(e[0].date, "2026-04-25");
     assert_eq!(e[0].source_id.as_deref(), Some("id-1"));
@@ -79,7 +79,7 @@ fn forecast_fixture() {
 fn import_duplicates() {
     let mut c = db(":memory:").unwrap();
     let id = account(&c, "Test", "Everyday", "2027-01-01", 200000).unwrap();
-    let e = parse_ofx(
+    let e = parse_ofx("NZD",
         "<CURDEF>NZD<STMTTRN><DTPOSTED>20270102<TRNAMT>-100.00<FITID>A<NAME>Test</STMTTRN>",
     )
     .unwrap();
@@ -107,13 +107,13 @@ fn reject_future_schema_without_modifying_file() {
 #[test]
 fn memo_import_formats_and_legacy_schema_preserve_postings() {
     let reordered =
-        parse_csv("Date,Memo,Payee,Amount\n2027-01-02,blue frame,Fictional,-1.00").unwrap();
+        parse_csv("NZD", "Date,Memo,Payee,Amount\n2027-01-02,blue frame,Fictional,-1.00").unwrap();
     assert_eq!(
         (&reordered[0].payee, &reordered[0].memo),
         (&String::from("Fictional"), &String::from("blue frame"))
     );
     assert_eq!(
-        parse_csv("Date,Payee,Memo,Amount\n2027-01-02,Fictional,blue frame,-1.00").unwrap()[0].memo,
+        parse_csv("NZD", "Date,Payee,Memo,Amount\n2027-01-02,Fictional,blue frame,-1.00").unwrap()[0].memo,
         "blue frame"
     );
     assert_eq!(
@@ -125,7 +125,7 @@ fn memo_import_formats_and_legacy_schema_preserve_postings() {
             .memo,
         "blue frame"
     );
-    assert_eq!(parse_ofx("<CURDEF>NZD<STMTTRN><DTPOSTED>20270102<TRNAMT>-1.00<NAME>Fictional<MEMO>blue frame</STMTTRN>").unwrap()[0].memo,"blue frame");
+    assert_eq!(parse_ofx("NZD", "<CURDEF>NZD<STMTTRN><DTPOSTED>20270102<TRNAMT>-1.00<NAME>Fictional<MEMO>blue frame</STMTTRN>").unwrap()[0].memo,"blue frame");
     let p = std::env::temp_dir().join(format!("moneywork-memo-v1-{}.sqlite", std::process::id()));
     let path = p.to_str().unwrap();
     let id;
@@ -163,7 +163,7 @@ fn ambiguous_csv_blocks_commit() {
     let mut c = db(":memory:").unwrap();
     let id = account(&c, "Test", "Everyday", "2027-01-01", 0).unwrap();
     let e =
-        parse_csv("Date,Description,Amount\n2027-01-02,Food,-5.00\n2027-01-02,Food,-5.00").unwrap();
+        parse_csv("NZD", "Date,Description,Amount\n2027-01-02,Food,-5.00\n2027-01-02,Food,-5.00").unwrap();
     assert_eq!(preview(&c, id, &e).unwrap()[1].status, "possible_duplicate");
     assert!(dispatch(&mut c, json!({"command":"commit","id":id,"entries":e})).is_err());
     assert_eq!(register(&c, id).unwrap()["balance"], 0);
@@ -184,7 +184,7 @@ fn transfer_and_formats() {
     assert_eq!(register(&c, a).unwrap()["balance"], 160000);
     assert_eq!(register(&c, b).unwrap()["balance"], 40000);
     assert_eq!(
-        parse_csv("Date,Description,Amount\n02/01/2027,Food,-12.34").unwrap()[0].cents,
+        parse_csv("NZD", "Date,Description,Amount\n02/01/2027,Food,-12.34").unwrap()[0].cents,
         -1234
     );
     assert_eq!(

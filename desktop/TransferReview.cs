@@ -14,7 +14,7 @@ namespace Moneywork {
         var w=new Window{Title="Review transfer - "+Selected.Name,Width=800,Height=375,Background=Appearance.Get("Chrome"),WindowStartupLocation=WindowStartupLocation.CenterOwner};
         if(IsLoaded)w.Owner=this;var root=new DockPanel{Margin=new Thickness(8)};w.Content=root;
         var head=new StackPanel();DockPanel.SetDock(head,Dock.Top);root.Children.Add(head);
-        string signed=(selected.Deposit??-(selected.Payment??0m)).ToString("C2",System.Globalization.CultureInfo.GetCultureInfo("en-NZ"));
+        string signed=(selected.Deposit??-(selected.Payment??0m)).ToString("C2",Core.MoneyCulture);
         head.Children.Add(Label(Selected.Name+"    "+selected.Date+"    "+selected.Payee+"    "+signed));
         var bar=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right};DockPanel.SetDock(bar,Dock.Bottom);root.Children.Add(bar);
         bool standalone=selected.Kind=="transfer"&&selected.Peer==0;

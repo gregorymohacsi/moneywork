@@ -206,7 +206,7 @@ pub(crate) fn scoped_balances(
     } else {
         Some(valued.checked_add(transit).ok_or("Net worth overflow")?)
     };
-    Ok(json!({"balances":balances,"through":through,"currency":"NZD",
+    Ok(json!({"balances":balances,"through":through,"currency":crate::currency::code(c)?,
         "recorded":recorded,"transit":transit,"worth":worth,
         "posted_cash":(cash_coverage.accounts>0).then_some(cash),
         "cash_coverage":cash_coverage,"worth_coverage":worth_coverage,

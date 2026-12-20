@@ -33,7 +33,7 @@ namespace Moneywork {
     public static string Signed(object value){
         if(value==null)return "—";
         long amount=Core.Num(value);
-        return (amount>0?"+":amount<0?"−":"")+Math.Abs(amount/100m).ToString("C2",CultureInfo.GetCultureInfo("en-NZ"));
+        return (amount>0?"+":amount<0?"−":"")+Math.Abs(amount/100m).ToString("C2",Core.MoneyCulture);
     }
     // The shared plot accepts either a saved/posted pair or two projected series.
     public ComparisonDay(string date,long first,long second,long difference){
@@ -117,7 +117,7 @@ namespace Moneywork {
         }else{
             long diff=Core.Num(low["difference_cents"]),move=Core.Num(low["days_moved"]);
             LowDate=(string)low["posted_date"];
-            string amount=Math.Abs(diff/100m).ToString("C2",CultureInfo.GetCultureInfo("en-NZ"));
+            string amount=Math.Abs(diff/100m).ToString("C2",Core.MoneyCulture);
             string distance=Math.Abs(move)+(Math.Abs(move)==1?" day":" days");
             Headline=(diff==0?"Lowest balance unchanged":"Lowest balance "+(diff<0?"fell by ":"rose by ")+amount)+
                 (move==0?"":"  ·  "+distance+(move<0?" earlier":" later"));

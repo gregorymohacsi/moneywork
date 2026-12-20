@@ -93,7 +93,7 @@ namespace Moneywork {
             period=Choice("TargetPeriod",scopes,scopes[0]);
             amount=new TextBox{Name="TargetAmount",FontSize=DesktopType.Pane,FontWeight=FontWeights.SemiBold,
                 Padding=new Thickness(5,3,5,3),VerticalContentAlignment=VerticalAlignment.Center};
-            f.Field(cap?"_Spending cap (NZD)":"_Amount (NZD)",amount);
+            f.Field(cap?"_Spending cap ("+Core.Unit+")":"_Amount ("+Core.Unit+")",amount);
             if(!scenario)f.Field("_Applies to",period);
             clear=new CheckBox{Name="InheritTarget",VerticalContentAlignment=VerticalAlignment.Center};f.Field("_Reset",clear);
             var context=new TextBlock{Name="TargetContext",FontWeight=FontWeights.SemiBold,TextWrapping=TextWrapping.Wrap};

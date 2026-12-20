@@ -206,7 +206,7 @@ namespace Moneywork {
                 Fill(dc,"Header",0,0,ActualWidth,Header);
                 Label(dc,Left<345?"Activity":"Activity / commitment","Ink",10,Header/2,Left-196,true,false,DesktopType.Body);
                 Label(dc,"Start","Muted",Left-172,Header/2,64,true);
-                Label(dc,"Cash (NZD)","Muted",Left-111,Header/2,100,true,true);
+                Label(dc,"Cash ("+Core.Unit+")","Muted",Left-111,Header/2,100,true,true);
                 if(lines.Count==0)Label(dc,"Add an activity to start planning.","Muted",14,Header+27,Left-24);
                 for(int j=TopRow;j<Math.Min(lines.Count,TopRow+Capacity);j++){
                     var lane=lines[j];double y=Y(j);
@@ -258,7 +258,7 @@ namespace Moneywork {
                     }
                     if(Step>=12&&(d.DayOfWeek==DayOfWeek.Saturday||d.DayOfWeek==DayOfWeek.Sunday))
                         Fill(dc,"Muted",x,Header,Step,Divider-Header,.07);
-                    bool tick=Step>=26||i==Offset||(Step>=7?d.DayOfWeek==DayOfWeek.Monday:Step>=2?d.Day==1||d.Day==15:d.Day==1);
+                    bool tick=Step>=26||i==Offset||(Step>=7?d.DayOfWeek==Core.Formats.FirstDay:Step>=2?d.Day==1||d.Day==15:d.Day==1);
                     if(!tick||x-last<(Step>=26?24:Step>=2?49:44)||Right-x<(Step>=26?20:47))continue;
                     last=x;ticks.Add(i);
                     var fmt=Step>=26?"dd":Step<2?"MMM":"d MMM";

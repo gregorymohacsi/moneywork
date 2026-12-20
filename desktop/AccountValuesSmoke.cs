@@ -9,7 +9,7 @@ using System.Windows.Input;
 
 namespace Moneywork {
  partial class MainWindow {
-    const string SampleBroker="Fictional Sharesies",SampleSaver="Fictional Rabobank",SampleBank="Fictional ASB";
+    const string SampleBroker="Fictional Summit Funds",SampleSaver="Fictional Leaf Savings",SampleBank="Fictional Bridge Bank";
     internal static void ExerciseAccountValues(string folder){
         string old=Core.Db,path=Path.Combine(Path.GetTempPath(),"Moneywork-Values-"+Guid.NewGuid().ToString("N")+".sqlite");
         string mode=Appearance.Mode;bool teal=Appearance.Teal;MainWindow w=null;

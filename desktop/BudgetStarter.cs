@@ -34,8 +34,9 @@ partial class MainWindow {
     Window smokeStarter;
     readonly StackPanel setupOffer=new StackPanel{Orientation=Orientation.Horizontal,Visibility=Visibility.Collapsed};
     void BuildSetupOffer(DockPanel parent){
-        var text=Label("Statement imported");text.VerticalAlignment=VerticalAlignment.Center;
+        var text=Label("Account ready");text.VerticalAlignment=VerticalAlignment.Center;
         setupOffer.Children.Add(text);
+        setupOffer.Children.Add(Btn("Income and bills...",()=>{ManageSchedules();RefreshBudget();}));
         setupOffer.Children.Add(Btn("Set up _budget...",OpenBudgetSetup));
         setupOffer.Children.Add(Btn("Skip",()=>{setupOffer.Visibility=Visibility.Collapsed;register.Focus();}));
         DockAt(parent,setupOffer,Dock.Top);
@@ -70,7 +71,7 @@ partial class MainWindow {
         DockAt(body,footer,Dock.Bottom);
         var error=Label("");error.Name="SetupBudgetError";error.TextWrapping=TextWrapping.Wrap;
         error.Foreground=Appearance.Get("Danger");DockAt(body,error,Dock.Bottom);
-        var title=DesktopType.Text("MWPaneTitle","Import targets   ·   Baseline   ·   NZD");DockAt(body,title,Dock.Top);
+        var title=DesktopType.Text("MWPaneTitle","Import targets   ·   Baseline   ·   "+Core.Unit);DockAt(body,title,Dock.Top);
         var options=new StackPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(0,6,0,4)};
         DockAt(body,options,Dock.Top);
         var day=new ComboBox{Name="StartOn",MinWidth=135,ItemsSource=Enumerable.Range(1,28)

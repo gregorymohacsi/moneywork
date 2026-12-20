@@ -18,7 +18,7 @@ namespace Moneywork {
             main=App.OpenFixtureThroughWelcome(path,true);
             Core.Call(Core.Req("new_account","name","Everyday","kind","Everyday","date","2027-03-01","amount","7800"));
             Core.Call(Core.Req("new_account","name","Reserve fund","kind","Savings","date","2027-03-01","amount","2450"));
-            var versions=new[]{120000,136000}.Select((n,i)=>new{name=i==0?"ACCIONA base":"ACCIONA uplift",terms=new{base_dollars=n,first_month=4,uplift_bps=i*500,uplift_start=5,uplift_end=12}}).ToArray();
+            var versions=new[]{120000,136000}.Select((n,i)=>new{name=i==0?"Salary base":"Salary uplift",terms=new{base_dollars=n,first_month=4,uplift_bps=i*500,uplift_start=5,uplift_end=12}}).ToArray();
             var review=AccountAction(0,"preview_salary_versions","source",new{year=2027,source_year=2027,text="Income / Salary=5500\nGroceries=620"},"category","Income / Salary","options",versions);
             AccountAction(0,"save_salary_versions","review",review["review"],"approve",true);
             Core.Call(Core.Req("finish_statement","id",1,"start","2027-03-01","end","2027-03-31","opening","7800","closing","7800","cleared",new long[0]));
@@ -262,7 +262,7 @@ namespace Moneywork {
             Click(this,"Employment…");Combo(editor,"PayVersion").SelectedIndex=2;Fill("Raise","7.5");
             Click(editor,"_Help (F1)");Check(host.lastGuide.Topic==GuideTopic.Pay&&MainWindow.Field(editor,"Raise").Text=="7.5","Employment help lost the proposed raise.");host.lastGuide.Close();
             Picture(folder,"05-Employment");Submit("_Apply");
-            Check(Maps(data["lines"]).Any(m=>Equals(m["kind"],"ACCIONA")),"Salary projection missing.");
+            Check(Maps(data["lines"]).Any(m=>Equals(m["kind"],"Salary")),"Salary projection missing.");
             plot.SelectItem(2);Click(this,"Find earliest start…");Submit("_Apply date");
             Check(String.CompareOrdinal((string)Item(draft,2)["scheduled"],"2027-06-01")<0,"Uplift could not bring a scheduled project forward.");
             Click(this,"Save as…");Fill("ProgrammeName","With pay increase");Submit("_Save");

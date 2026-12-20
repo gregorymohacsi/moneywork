@@ -1065,7 +1065,7 @@ fn execute(c: &mut Connection, req: Request) -> Result<Response> {
         },
         Action::Capabilities => Response::Capabilities {
             version: 1,
-            currency: "NZD",
+            currency: crate::currency::code(&tx)?,
             actions: serde_json::json!({
                 "file_reads":["capabilities","accounts","categories","ledger_check","verify_register_update","asset_book","preview_asset_change","household_report","income_spending","income_schedules","spending_report","budget_basis","budget_plans","budget_check","year_review","compare_budgets","preview_year_backfill","preview_salary_versions","preview_salary_edit","budget_year","budget_history","preview_budget_move","preview_budget_rate","preview_budget_setup","category_year"],
                 "snapshot_cli":cfg!(windows).then_some(serde_json::json!({
@@ -1286,7 +1286,7 @@ fn execute(c: &mut Connection, req: Request) -> Result<Response> {
         }
 
         Action::ExtractReceipt { text } => Response::Receipt {
-            fields: crate::receipt::extract(&text)?,
+            fields: crate::receipt::extract(crate::currency::code(&tx)?, &text)?,
         },
         Action::ReceiptMatches { date, total } => {
             let n = cents(&total)?;
@@ -1301,7 +1301,7 @@ fn execute(c: &mut Connection, req: Request) -> Result<Response> {
             reviewed,
             distinct_payment,
         } => {
-            let posting = reviewed.posting()?;
+            let posting = reviewed.posting(crate::currency::code(&tx)?)?;
             if !distinct_payment
                 && !crate::receipt::matches(&tx, id, &posting.date, posting.cents)?.is_empty()
             {
@@ -1375,7 +1375,7 @@ fn execute(c: &mut Connection, req: Request) -> Result<Response> {
             let response = draft(
                 &tx,
                 id,
-                super::parse_statement(&format, &text, date_order.as_deref().unwrap_or("auto"))?,
+                super::file_statement(&tx, &format, &text, date_order.as_deref().unwrap_or("auto"))?,
             )?;
             if let Response::Draft { ref token,ref rows } = response {
                 if let Some(expected)=fingerprint && expected!=crate::matching::digest(rows)? {
@@ -1548,9 +1548,7 @@ pub(crate) fn open_existing(path: &str, flags: OpenFlags) -> Result<Connection> 
     if c.query_row("PRAGMA application_id", [], |r| r.get::<_, i32>(0))? != 0x4D574B31 {
         return Err("Select an existing Moneywork file.".into());
     }
-    if c.query_row("PRAGMA user_version", [], |r| r.get::<_, i32>(0))? != crate::SCHEMA_VERSION {
-        return Err("Open this money file in the matching desktop version before using the local assistant interface.".into());
-    }
+    crate::currency::validate(&c)?;
     c.execute_batch("PRAGMA foreign_keys=ON;PRAGMA busy_timeout=5000;")?;
     Ok(c)
 }

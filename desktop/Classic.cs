@@ -143,8 +143,8 @@ namespace Moneywork {
         planContext.Text=String.Join("    ·    ",context);
         bool historical=currentPage==6 && assetDay!=null && assetFile==Core.Db;
         string cutoff=historical?assetDay:asOf.Text;
-        if(historical)planContext.Text="Account values through "+cutoff+"    ·    NZD";
-        planContext.ToolTip=historical?planContext.Text:(activePlan==null?"Baseline":activePlan.Name)+"  ·  "+budgetMonth.Text+"  ·  "+(CurrentVariant==null?"Baseline":CurrentVariant.Name)+"  ·  NZD";
+        if(historical)planContext.Text="Account values through "+cutoff+"    ·    "+Core.Unit;
+        planContext.ToolTip=historical?planContext.Text:(activePlan==null?"Baseline":activePlan.Name)+"  ·  "+budgetMonth.Text+"  ·  "+(CurrentVariant==null?"Baseline":CurrentVariant.Name)+"  ·  "+Core.Unit;
         if(Selected==null||cutoff.Length!=10){netFigure.Text="-";return;}
         var pos=Core.Dict(AccountAction(0,"accounts","through",cutoff)["position"]);
         var visible=Core.Arr(pos["balances"]).Select(Core.Dict).ToDictionary(r=>Core.Num(r["id"]));

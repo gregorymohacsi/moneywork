@@ -50,7 +50,7 @@ namespace Moneywork {
             double amount=low+t*step,y=yOf(amount);
             bool zero=Math.Abs(amount)<step*.00001;
             if(zero||worthOptions.Grid)line(left,y,width-36,y,zero?"Muted":"Line",zero?1.3:.65);
-            label((zero?"$0":(amount<0?"−$":"$")+(Math.Abs(amount)/unit).ToString("#,0.###",CultureInfo.InvariantCulture)+suffix),0,y-9,left-10,"Muted");
+            label((zero?Core.Symbol+"0":(amount<0?"−"+Core.Symbol:Core.Symbol)+(Math.Abs(amount)/unit).ToString("#,0.###",CultureInfo.InvariantCulture)+suffix),0,y-9,left-10,"Muted");
         }
         int stride=Math.Max(1,(int)Math.Ceiling(82/slot));
         for(int i=0;i<data.Length;i++){

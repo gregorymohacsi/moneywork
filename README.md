@@ -1,6 +1,8 @@
 # Moneywork
 
-**A local household budget and account register for Windows, built around New Zealand dollars and paydays.**
+**A local household budget and account register for Windows, built around paydays.**
+
+Choose [currency and regional settings](docs/getting-started.md#choose-a-currency) when you create a file. Moneywork v0.2.0 supports NZD, AUD, CAD, EUR, GBP and USD. Each file uses one currency. The app works offline and leaves exchange rates out of the calculation.
 
 [**Download for Windows x64**](https://github.com/gregorymohacsi/moneywork/releases/latest) · [Website and interactive tour](https://gregorymohacsi.github.io/moneywork/) · [Getting started](docs/getting-started.md) · [All releases](https://github.com/gregorymohacsi/moneywork/releases) · [Build from source](CONTRIBUTING.md)
 
@@ -15,6 +17,14 @@ Moneywork helps you answer a practical question. After groceries, power and the 
 3. Choose **Explore a fictional household**. Click **Sample everyday** for the register, or try **Budget → Cash-flow scenario comparison** to see what a $480 car repair does before payday.
 
 The demo starts fresh each time. There's also a [five-entry practice statement](examples/Example%20statement.csv) in the ZIP. The [walkthrough](docs/getting-started.md) takes you from an empty file to a checked closing balance.
+
+## Set up a money file
+
+Choose **Create a new money file**. Check the preview, save the file and add your first account. Import a statement now or leave that step blank. You can enter income, add bills and start a budget when you’re ready.
+
+![Currency and region setup showing euros, day-first dates, a decimal comma and Monday as the first day of the week](docs/images/setup.png)
+
+**View → Regional settings** changes the date format, number format and first day of the week for the open file. Currency stays fixed. Existing v0.1.0 files and the temporary demo stay in NZD.
 
 ## What you can do
 
@@ -31,4 +41,4 @@ Your money file is a local SQLite database. Moneywork needs no sign-in and inclu
 
 ## Project
 
-The first public checkpoint is [v0.1.0](https://github.com/gregorymohacsi/moneywork/releases/tag/v0.1.0). This is an early release for Windows x64. The desktop app uses WPF and the Rust engine runs alongside it. See [building and contributing](CONTRIBUTING.md), [release notes](CHANGELOG.md) and the [MIT licence](LICENSE). Third-party notices are included with the Windows download.
+The latest checkpoint is [v0.2.0](https://github.com/gregorymohacsi/moneywork/releases/tag/v0.2.0). This is an early release for Windows x64. The desktop app uses WPF and the Rust engine runs alongside it. See [building and contributing](CONTRIBUTING.md), [release notes](CHANGELOG.md) and the [MIT licence](LICENSE). Third-party notices are included with the Windows download.

@@ -18,7 +18,7 @@ namespace Moneywork {
             var row=Core.Dict(value);
             return new GoalDay {
                 Payday=DateTime.ParseExact((string)row["date"],"yyyy-MM-dd",CultureInfo.InvariantCulture)
-                    .ToString("ddd d MMM yyyy",CultureInfo.GetCultureInfo("en-NZ")),
+                    .ToString("ddd d MMM yyyy",Core.MoneyCulture),
                 Proposed=Core.Num(row["proposed_cents"])/100m,Left=Core.Num(row["remaining_if_saved_cents"])/100m
             };
         }
@@ -55,7 +55,7 @@ namespace Moneywork {
         w.Content=new Border{Background=w.Background,Padding=new Thickness(13),Child=root};
         var top=new StackPanel();DockPanel.SetDock(top,Dock.Top);root.Children.Add(top);
         var heading=DesktopChrome.Bar();top.Children.Add(heading);
-        var unit=DesktopType.Text("MWHelper","NZD");unit.VerticalAlignment=VerticalAlignment.Center;unit.Margin=new Thickness(8,0,10,0);
+        var unit=DesktopType.Text("MWHelper",Core.Unit);unit.VerticalAlignment=VerticalAlignment.Center;unit.Margin=new Thickness(8,0,10,0);
         DockPanel.SetDock(unit,Dock.Right);heading.Children.Add(unit);
         var stored=new ComboBox{Name="SavedGoals",Width=246,MinHeight=26,Margin=new Thickness(0,2,5,2)};
         AutomationProperties.SetName(stored,"Load a savings goal in this account");
@@ -111,8 +111,8 @@ namespace Moneywork {
                 var opt=source.SelectedItem as ComboBoxItem;
                 if(selected==null||opt==null)throw new Exception("Choose a cash account and check its paydays.");
                 var rule=opt.Tag as Dictionary<string,object>;
-                var goal=Core.Dict(AccountAction(selected.Id,"savings_goal","name",title.Text,"target",target.Text,
-                    "earmarked",earmark.Text,"as_of",date.Text,"due",due.Text,"schedule_id",rule==null?null:rule["id"])["goal"]);
+                var goal=Core.Dict(AccountAction(selected.Id,"savings_goal","name",title.Text,"target",Core.WireNumber(target.Text),
+                    "earmarked",Core.WireNumber(earmark.Text),"as_of",date.Text,"due",due.Text,"schedule_id",rule==null?null:rule["id"])["goal"]);
                 if(rule!=null){
                     var current=Core.Dict(goal["schedule"]);
                     if(rule.Any(x=>!Equals(x.Value,current[x.Key])))
@@ -139,7 +139,7 @@ namespace Moneywork {
             }catch(Exception ex){problem(ex.Message);}
         });
         preview.IsDefault=true;preview.MinHeight=28;preview.VerticalAlignment=VerticalAlignment.Bottom;
-        top.Children.Add(GoalLine(EntryField("As _of (YYYY-MM-DD)",date),EntryField("_Due (YYYY-MM-DD)",due),preview));
+        top.Children.Add(GoalLine(EntryField("As _of ("+Core.Formats.Hint+")",date),EntryField("_Due ("+Core.Formats.Hint+")",due),preview));
         top.Children.Add(band);
         foreach(var item in new[]{title,target,earmark,date,due})item.TextChanged+=(s,e)=>invalidate();
         source.SelectionChanged+=(s,e)=>{

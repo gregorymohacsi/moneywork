@@ -91,7 +91,7 @@ namespace Moneywork {
             Background=Brushes.White,PagePadding=new Thickness(36),ColumnWidth=Double.PositiveInfinity};
         doc.Blocks.Add(new Paragraph(new Run(worthOptions.Title)){FontSize=20,FontWeight=FontWeights.SemiBold});
         doc.Blocks.Add(new Paragraph(new Run(worthOptions.From+" to "+worthOptions.Through+"    ·    "+worthOptions.Interval+
-            "    ·    NZD    ·    "+(worthOptions.Accounts==null?"All accounts":String.Join(", ",accounts.Where(x=>worthOptions.Accounts.Contains(x.Id)).Select(x=>x.Name))))));
+            "    ·    "+Core.Unit+"    ·    "+(worthOptions.Accounts==null?"All accounts":String.Join(", ",accounts.Where(x=>worthOptions.Accounts.Contains(x.Id)).Select(x=>x.Name))))));
         Action<string[][]> section=rows=>{
             var table=new Table{CellSpacing=0};doc.Blocks.Add(table);
             for(int i=0;i<rows[0].Length;i++)table.Columns.Add(new TableColumn{Width=new GridLength(i==0||i==rows[0].Length-1?1.5:1,GridUnitType.Star)});
@@ -121,7 +121,7 @@ namespace Moneywork {
     }
     string WorthCsv(){
         var output=new StringBuilder();
-        output.AppendLine("From,Through,Row,Name,Type,Before NZD,Close NZD,Change NZD,Assets NZD,Debts NZD,Evidence");
+        output.AppendLine("From,Through,Row,Name,Type,Before "+Core.Unit+",Close "+Core.Unit+",Change "+Core.Unit+",Assets "+Core.Unit+",Debts "+Core.Unit+",Evidence");
         Func<decimal?,string> number=n=>n.HasValue?n.Value.ToString("0.00",CultureInfo.InvariantCulture):"";
         foreach(var p in worthPoints){
             var dates=Iso(BudgetDate(p.Prior.Date).AddDays(1))+","+p.Date+",";

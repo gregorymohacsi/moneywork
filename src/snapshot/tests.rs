@@ -73,6 +73,28 @@ fn commit(paths: &[PathBuf], reviewed: Review) -> Result<Value> {
 }
 
 #[test]
+fn currency_survives_reopen_and_restore_without_relabelling() {
+    let s = Sample::new();
+    let paths = s.paths();
+    let path = paths[0].to_str().unwrap();
+    let c = crate::open_file(path, Some("EUR")).unwrap();
+    drop(c);
+    assert!(crate::open_file(path, Some("NZD")).is_err());
+    let c = crate::db(path).unwrap();
+    assert_eq!(crate::currency::code(&c).unwrap(), "EUR");
+    crate::account(&c, "Practice", "Everyday", "2027-01-01", 12345).unwrap();
+    drop(c);
+    let review = preview(&paths, false);
+    assert_eq!(review.schema, 5);
+    commit(&paths, review).unwrap();
+    let out = [paths[1].clone(), s.file("Restored.sqlite")];
+    run(&out, Action::RestoreCopy { reviewed: preview(&out, true), approve: true }).unwrap();
+    let restored = crate::db(out[1].to_str().unwrap()).unwrap();
+    assert_eq!(crate::currency::code(&restored).unwrap(), "EUR");
+    assert_eq!(crate::register(&restored, 1).unwrap()["balance"], 12345);
+}
+
+#[test]
 fn open_wal_includes_committed_pages_only_and_reopens_as_standalone() {
     let s = Sample::new();
     let paths = s.paths();

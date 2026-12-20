@@ -24,7 +24,7 @@ namespace Moneywork {
         readonly List<Account> cash;
         readonly ComboBox funding=Pick(164),period=Pick(98),policy=Pick(148),pay=Pick(154),
             left=Pick(162),right=Pick(162),history=Pick(348);
-        readonly TextBox cut=new DateInput{Width=112},buffer=new TextBox{Width=77};
+        readonly DateInput cut=new DateInput{Width=112}; readonly TextBox buffer=new TextBox{Width=77};
         readonly int[] periods={30,60,90,180,1,2,3,4,5};
         readonly List<long> extras=new List<long>();
         readonly ComparisonPlot plot=new ComparisonPlot(true);
@@ -92,20 +92,20 @@ namespace Moneywork {
             var root=new DockPanel{Margin=new Thickness(8)};Content=new Border{Background=Background,Child=root};
             var title=new DockPanel{Background=Appearance.Get("LedgerBand"),Height=35,LastChildFill=true};
             heading.Margin=new Thickness(10,0,10,0);heading.Foreground=Appearance.Get("LedgerBandInk");
-            var currency=DesktopType.Text("MWPaneTitle","NZD");currency.Margin=new Thickness(8,0,12,0);
+            var currency=DesktopType.Text("MWPaneTitle",Core.Unit);currency.Margin=new Thickness(8,0,12,0);
             currency.Foreground=heading.Foreground;DockAt(title,currency,Dock.Right);title.Children.Add(heading);
             DockAt(root,title,Dock.Top);
             funding.DisplayMemberPath="Name";funding.ItemsSource=cash;
             funding.SelectedItem=cash.Contains(main.Selected)?main.Selected:cash.First();
             period.ItemsSource=periods.Select(p=>p>5?p+" days":p==1?"1 year":p+" years").ToList();period.SelectedIndex=2;
-            policy.ItemsSource=new[]{"Scheduled dates","NZ prior workday","NZ next workday"};policy.SelectedIndex=0;
-            cut.Text=main.asOf.Text;buffer.Text=main.cashBuffer.Text;
+            policy.ItemsSource=Core.WorkdayOptions;policy.SelectedIndex=0;
+            cut.Text=main.asOf.Text;buffer.Text=Core.LocalAmount(main.cashBuffer.Text);
             var bar=Strip(root);
             FieldPair(bar,"_Funding",funding);
             include=Tool("_Accounts…",DesktopChrome.Filter,Include,"Include other cash balances. Household allowances come from Funding once.");
             bar.Children.Add(include);
             FieldPair(bar,"As _of",cut);FieldPair(bar,"_Period",period);FieldPair(bar,"_Buffer",buffer);
-            FieldPair(bar,"_Dates",policy);policy.ToolTip="National NZ working days only. Existing weekday rules run first. Posted transactions and manually moved dates stay fixed.";
+            FieldPair(bar,"_Dates",policy);policy.ToolTip=!Core.IsNZ?"Dates follow the saved schedule.":"National NZ working days only. Existing weekday rules run first. Posted transactions and manually moved dates stay fixed.";
             bar.Children.Add(Tool("_Calculate",DesktopChrome.Refresh,Reload,"Refresh forecast (F5)"));
             var scenarios=Strip(root);
             FieldPair(scenarios,"A   _Reference",left);FieldPair(scenarios,"B   _Forecast",right);
@@ -218,7 +218,7 @@ namespace Moneywork {
             include.Content=extras.Count==0?"_Accounts…":"_Accounts +"+extras.Count+"…";
             var ids=new[]{AccountId}.Concat(extras).ToArray();
             scope=new Map{{"cut",cut.Text},{"period",periods[period.SelectedIndex]},{"work",new[]{0,-1,1}[policy.SelectedIndex]},
-                {"left",Id(left)},{"right",Id(right)},{"pay",Id(pay)},{"buffer",buffer.Text},{"accounts",ids}};
+                {"left",Id(left)},{"right",Id(right)},{"pay",Id(pay)},{"buffer",Core.WireNumber(buffer.Text)},{"accounts",ids}};
             try{
                 data=Core.Dict(Core.Call(Core.Req("cash_project","id",AccountId,"scope",scope)));
                 Bind(ids);save.IsEnabled=true;report.Visibility=Visibility.Visible;
@@ -372,16 +372,18 @@ namespace Moneywork {
             var day=new TextBox{Name="CashDay",Text=settings["transfer_day"].ToString()};
             form.Field("Scenario _name",name);form.Field("_Expense budget",budget);form.Field("_Remaining budget %",percent);
             form.Detail(new TextBlock{TextWrapping=TextWrapping.Wrap,Text="100% spreads each category’s unused amount over the rest of the month in weekly portions. Posted and scheduled amounts stay fixed."});
-            form.Detail(DesktopChrome.Section("ACCIONA salary   ·   2027"));
-            form.Field("_Pay version",salary);form.Field("Replace _income",rule);form.Field("Pay _day of month",payDay);
-            Action enable=()=>{rule.IsEnabled=Id(salary)!=0;form.ShowField(payDay,rule.IsEnabled&&Id(rule)==0);};
-            rule.SelectionChanged+=(s,e)=>enable();
-            salary.SelectionChanged+=(s,e)=>enable();enable();
-            form.Detail(new TextBlock{TextWrapping=TextWrapping.Wrap,Text=salaries.Count==0?"No saved 2027 salary versions in this file.":"Select the monthly payment to replace in 2027. Edit the net pay estimate in Year review."});
+            if(Core.IsNZ){
+                form.Detail(DesktopChrome.Section("NZ salary   ·   2027"));
+                form.Field("_Pay version",salary);form.Field("Replace _income",rule);form.Field("Pay _day of month",payDay);
+                Action enable=()=>{rule.IsEnabled=Id(salary)!=0;form.ShowField(payDay,rule.IsEnabled&&Id(rule)==0);};
+                rule.SelectionChanged+=(s,e)=>enable();
+                salary.SelectionChanged+=(s,e)=>enable();enable();
+                form.Detail(new TextBlock{TextWrapping=TextWrapping.Wrap,Text=salaries.Count==0?"No saved 2027 salary versions in this file.":"Select the monthly payment to replace in 2027. Edit the net pay estimate in Year review."});
+            }
             form.Detail(DesktopChrome.Section("Additional monthly transfer"));
-            form.Field("Transfer _to",peer);form.Field("_Amount (NZD)",transfer);form.Field("Day of _month",day);
+            form.Field("Transfer _to",peer);form.Field("_Amount ("+Core.Unit+")",transfer);form.Field("Day of _month",day);
             form.Finish("_Save scenario",()=>{
-                var values=new Map{{"annual",Id(budget)},{"replace",Id(salary)==0?null:((Option)rule.SelectedItem).Row},{"percent",Int32.Parse(percent.Text)},{"salary",Id(salary)},{"pay_day",Int32.Parse(payDay.Text)},{"peer",Id(peer)},{"transfer",transfer.Text},{"transfer_day",Int32.Parse(day.Text)}};
+                var values=new Map{{"annual",Id(budget)},{"replace",Id(salary)==0?null:((Option)rule.SelectedItem).Row},{"percent",Int32.Parse(percent.Text)},{"salary",Id(salary)},{"pay_day",Int32.Parse(payDay.Text)},{"peer",Id(peer)},{"transfer",Core.WireNumber(transfer.Text)},{"transfer_day",Int32.Parse(day.Text)}};
                 var result=Core.Dict(Core.Call(Core.Req("cash_assumptions","id",AccountId,"name",name.Text,"variant",choice.Id,"revision",choice.Row["revision"],"settings",values)));
                 Changed=true;
                 return ()=>LoadOptions(Id(left),Core.Num(result["id"]),Id(history));

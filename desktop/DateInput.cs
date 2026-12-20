@@ -12,7 +12,12 @@ namespace Moneywork {
     // Keep the form's text, bindings, validation and dirty-state events authoritative.
     // Browsing a calendar never changes text. Only Use date commits a selection.
     sealed class DateInput : TextBox {
-        const string Format="yyyy-MM-dd";
+        // The WPF TextBox shows the file format. Existing date-based
+        // commands and comparisons use the canonical date.
+        public new string Text {
+            get {DateTime day;return Core.TryDate(base.Text,out day)?day.ToString("yyyy-MM-dd",CultureInfo.InvariantCulture):base.Text;}
+            set {base.Text=Core.DateText(value);}
+        }
         Button toggle;
         Popup flyout;
         internal DayCalendar Picker {get;private set;}
@@ -22,7 +27,7 @@ namespace Moneywork {
         public DateInput(string label=null){
             if(label!=null)AutomationProperties.SetName(this,label);
             SetResourceReference(StyleProperty,"MWDateInput");
-            AutomationProperties.SetHelpText(this,"Type YYYY-MM-DD or press F4 or Alt+Down to choose a date.");
+            AutomationProperties.SetHelpText(this,"Type "+Core.Formats.Hint+" or press F4 or Alt+Down to choose a date.");
             Unloaded+=(s,e)=>Dismiss(false);
         }
         public override void OnApplyTemplate(){
@@ -44,7 +49,7 @@ namespace Moneywork {
             if(!IsEnabled||IsReadOnly)return;
             if(flyout==null)CreateCalendar();
             DateTime day;
-            bool valid=DateTime.TryParseExact(Text.Trim(),Format,CultureInfo.InvariantCulture,DateTimeStyles.None,out day);
+            bool valid=Core.TryDate(base.Text,out day);
             Picker.DisplayMode=CalendarMode.Month;
             Picker.SelectedDate=valid?(DateTime?)day:null;
             Picker.DisplayDate=valid?day:AkahuReader.Today;
@@ -59,11 +64,11 @@ namespace Moneywork {
         }
         void Accept(){
             if(!Browsing||!Picker.SelectedDate.HasValue||!IsEnabled||IsReadOnly)return;
-            SetCurrentValue(TextProperty,Picker.SelectedDate.Value.ToString(Format,CultureInfo.InvariantCulture));
+            SetCurrentValue(TextProperty,Picker.SelectedDate.Value.ToString(Core.Formats.Pattern,CultureInfo.InvariantCulture));
             Dismiss(true);
         }
         void CreateCalendar(){
-            Picker=new DayCalendar{SelectionMode=CalendarSelectionMode.SingleDate,FirstDayOfWeek=DayOfWeek.Monday,
+            Picker=new DayCalendar{SelectionMode=CalendarSelectionMode.SingleDate,FirstDayOfWeek=Core.Formats.FirstDay,
                 Focusable=true,CalendarDayButtonStyle=(Style)FindResource("MWDay")};
             AutomationProperties.SetName(Picker,"Choose a date");
             var body=new StackPanel();

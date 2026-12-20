@@ -82,15 +82,15 @@ namespace Moneywork {
     }
     void BalanceDateForm(){
         var f=new EntryForm("Account balances on date","Shows posted balances, dated account values and linked transfers in transit.");
-        var date=new DateInput{Name="BalanceDate",Text=reportThrough??asOf.Text};f.Field("_Through (YYYY-MM-DD)",date);
+        var date=new DateInput{Name="BalanceDate",Text=reportThrough??asOf.Text};f.Field("_Through ("+Core.Formats.Hint+")",date);
         f.Finish("Show balances",()=>{string end=InputDate(date);return ()=>{tabs.SelectedIndex=3;reportThrough=end;reportSections.SelectedIndex=1;RefreshReport();};});Present(f);
     }
     void EditCreditLimit(){
         RequireAccount();var acct=Selected;
         if(acct.Type!="Revolving credit"&&acct.Type!="Credit card")throw new Exception("Select a revolving credit or credit card account in Banking.");
-        var f=new EntryForm("Credit limit",acct.Name+"   |   Statement limit in NZD");
+        var f=new EntryForm("Credit limit",acct.Name+"   |   Statement limit in "+Core.Unit);
         var date=new DateInput{Name="LimitDate",Text=asOf.Text};var amount=new TextBox{Name="CreditLimit"};
-        f.Field("_Effective date (YYYY-MM-DD)",date);f.Field("_Limit (NZD)",amount);
+        f.Field("_Effective date ("+Core.Formats.Hint+")",date);f.Field("_Limit ("+Core.Unit+")",amount);
         f.Finish("Save limit",()=>{string end=InputDate(date);decimal n=InputAmount(amount,true);Core.Call(Core.Req("set_credit_limit","id",acct.Id,"date",end,"amount",n.ToString("0.00",CultureInfo.InvariantCulture)));return ()=>{if(tabs.SelectedIndex==3)RefreshReport();};});Present(f);
     }
     void Shortcut(string name,Key key,Action action,ModifierKeys modifiers=ModifierKeys.Control){
@@ -119,7 +119,7 @@ namespace Moneywork {
         OpenReportTarget();Field(openEntry,"TargetAmount").Text="30.00";Click(openEntry,"Save target");
         OpenSpendingReport();var row=spendGrid.Items.Cast<SpendLine>().Single(x=>x.Category=="Household / Groceries");
         Check(row.Remaining==5m&&row.Spent==25m,"Report differs from edited baseline or posted spending.");
-        reportSections.SelectedIndex=1;Check(reportTotals.Text.Contains("$6,375.00"),"Household net worth differs.");
+        reportSections.SelectedIndex=1;Check(reportTotals.Text.Contains(Core.Symbol+"6,375.00"),"Household net worth differs.");
         reportSections.SelectedIndex=0;
         RenderTo(System.IO.Path.Combine(folder,"10-budget.png"));
         tabs.SelectedIndex=1;

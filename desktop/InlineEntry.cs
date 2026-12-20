@@ -63,7 +63,7 @@ namespace Moneywork {
         public bool Busy;
         public Button Enter,Split,Cancel;
         public DataGridRow Container;
-        public readonly TextBox Date=new DateInput(),Payee=new TextBox(),Payment=new TextBox(),Deposit=new TextBox(),Memo=new TextBox{MaxLength=2048};
+        public readonly DateInput Date=new DateInput(); public readonly TextBox Payee=new TextBox(),Payment=new TextBox(),Deposit=new TextBox(),Memo=new TextBox{MaxLength=2048};
         public readonly ComboBox Category=new ComboBox{IsEditable=true};
         public readonly Grid Fields=new Grid();
         public readonly Border Frame=new Border{BorderThickness=new Thickness(3,1,0,1),BorderBrush=Appearance.Get("Accent"),Background=Appearance.Get("Editor"),Padding=new Thickness(0,2,2,2)};
@@ -235,7 +235,7 @@ namespace Moneywork {
         try{
             var v=InlineValues(d);if(d.Review==null||!d.Review.Matches(v))d.Review=new PostingReview(v);
             d.Note.Foreground=Appearance.Get(d.Review.Duplicate?"Warning":"Ink");
-            d.Note.Text=(d.Review.Duplicate?"Possible duplicate. Post only for a separate payment or deposit. ":"Ready to post. ")+v.Date+"   "+v.Payee+"   NZD "+v.Amount+"   "+v.Category;
+            d.Note.Text=(d.Review.Duplicate?"Possible duplicate. Post only for a separate payment or deposit. ":"Ready to post. ")+v.Date+"   "+v.Payee+"   "+Core.Unit+" "+v.Amount+"   "+v.Category;
             d.Post.Content=d.Review.Duplicate?"_Post separate transaction":"_Post transaction";d.Enter.Visibility=Visibility.Collapsed;d.Post.Visibility=Visibility.Visible;FocusInline(d.Post);
         }catch(Exception ex){d.Note.Foreground=Appearance.Get("Danger");d.Note.Text=ex.Message;}
     }

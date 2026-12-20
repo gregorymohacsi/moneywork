@@ -2,20 +2,10 @@ use crate::{Result, budget, cents, date};
 use rusqlite::{Connection, params};
 use serde_json::{Value, json};
 
-/// Default household pay date. Use the nominal month for each iteration,
-/// so moving a Sunday to Friday cannot shift the following month's payday.
-pub fn next_payday(cut: &str) -> Result<Value> {
-    use chrono::{Datelike, Months};
-    let after = date(cut)?;
-    let mut nominal = after.with_day(18).ok_or("Invalid payday")?;
-    let mut day = crate::schedule::effective_day(nominal, true)?;
-    if day <= after {
-        nominal = nominal
-            .checked_add_months(Months::new(1))
-            .ok_or("Date overflow")?;
-        day = crate::schedule::effective_day(nominal, true)?;
-    }
-    Ok(json!(day))
+/// Use the next budget boundary when no income schedule is available.
+pub fn next_payday(c: &Connection, cut: &str) -> Result<Value> {
+    let end = crate::budget_period::inspect(c, cut, None)?.range.end;
+    Ok(json!(date(&end)?.succ_opt().ok_or("Date overflow")?))
 }
 
 pub(crate) fn spendable(low: i64, floor: i64, holds: i64) -> Result<i64> {
@@ -307,7 +297,7 @@ pub(crate) fn with_holds(
         .map(|n| n.min(0).checked_neg().ok_or("Gap overflow"))
         .transpose()?;
     Ok(json!({
-        "account_id":account, "currency":"NZD", "scenario_id":variant, "income":resolved.income,
+        "account_id":account, "currency":crate::currency::code(c)?, "scenario_id":variant, "income":resolved.income,
         "as_of":as_of, "payday":payday, "from":(from<=end).then_some(from.to_string()),
         "through":(from<=end).then_some(end.to_string()), "cash":balance, "buffer":buffer,
         "freshness":fresh, "status":status, "margin_status":margin_status,

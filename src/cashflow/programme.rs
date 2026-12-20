@@ -23,6 +23,7 @@ impl Employment {
         id: i64,
         settings: &mut Assumptions,
     ) -> Result<crate::year_pay::Model> {
+        crate::currency::require_nz(c)?;
         settings.salary = self.version;
         settings.pay_day = self.day;
         if self.version == 0 {

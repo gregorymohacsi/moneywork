@@ -98,7 +98,7 @@ namespace Moneywork {
         var quick=new WrapPanel{Margin=new Thickness(0,0,0,3)};
         var range=Choice("QuickDates",RegisterDates,"All dates");
         range.MaxDropDownHeight=500;
-        range.ToolTip="Calendar ranges use today in New Zealand. Weeks start on Monday. Budget and payday use the selected cutoff.";
+        range.ToolTip="Calendar ranges use today "+(Core.IsNZ?"in New Zealand":"on this PC")+". Weeks start on "+Core.Formats.FirstDay+". Budget and payday use the selected cutoff.";
         var flow=Choice("QuickType",new[]{"All types","Payments","Deposits","Transfers"},"All types");
         var state=Choice("QuickReview",RegisterStates,"All");
         syncQuick=()=>{
@@ -227,7 +227,7 @@ namespace Moneywork {
         if(text!=""&&Includes(r.Memo,text)&&!Includes(r.Payee,text)&&!Includes(r.Category,text)&&!Includes(r.Date,text))
             parts.Add("Matched memo: "+r.Memo);
         if(!String.IsNullOrEmpty(r.Category))parts.Add(r.Category);
-        parts.Add("Balance "+r.Balance.ToString("C2",CultureInfo.GetCultureInfo("en-NZ")));
+        parts.Add("Balance "+r.Balance.ToString("C2",Core.MoneyCulture));
         if(r.StatementReviewed.HasValue)parts.Add(r.StatementReviewed.Value?"Statement row reviewed":"Statement row to review");
         if(r.Matched!=null)parts.Add(r.Matched);
         if(!String.IsNullOrWhiteSpace(r.Tags))parts.Add("Tags   "+r.Tags);
@@ -242,7 +242,7 @@ namespace Moneywork {
         "Month to date","Last month","Quarter to date","Last quarter","Year to date","Last year","Last 12 months","Custom dates…"};
     static DateTime[] RegisterDatesFor(string label,DateTime today){
         var end=today.Date;
-        var week=end.AddDays(-(((int)end.DayOfWeek+6)%7));
+        var week=end.AddDays(-Core.WeekIndex(end));
         var month=new DateTime(end.Year,end.Month,1);
         var quarter=month.AddMonths(-((month.Month-1)%3));
         var year=new DateTime(end.Year,1,1);
@@ -373,7 +373,7 @@ namespace Moneywork {
         var status=Choice("FilterStatus",RegisterStates,current.Status);
         var period=new CheckBox{Content="Use _Budget period and actuals cutoff",IsChecked=current.UseBudget};
         f.Field("Exact _payee",payee);f.Field("_Find text",find);f.Field("_Category",category);f.Field("_Status",status);
-        f.Field("F_rom (YYYY-MM-DD)",from);f.Field("_Through",to);f.Field("Period",period);
+        f.Field("F_rom ("+Core.Formats.Hint+")",from);f.Field("_Through",to);f.Field("Period",period);
         var clear=Btn("_Clear all filters",()=>{payee.SelectedIndex=0;find.Clear();from.Clear();to.Clear();
             category.SelectedIndex=-1;category.Text="";status.SelectedIndex=0;period.IsChecked=false;payee.Focus();});
         clear.HorizontalAlignment=HorizontalAlignment.Left;f.Field("",clear);

@@ -4,6 +4,7 @@ use serde_json::{Value, json};
 
 /// Fictional household opened only by the explicit sample command.
 pub fn create(c: &mut Connection) -> Result<Value> {
+    crate::currency::require_nz(c)?;
     let tx = c.transaction()?;
     let count: i64 = tx.query_row("SELECT count(*) FROM accounts", [], |r| r.get(0))?;
     if count != 0 {
@@ -220,6 +221,11 @@ mod tests {
         assert_eq!(feb["statement_end"], "2027-01-31");
         assert_eq!(feb["unreviewed"], 1);
         assert_eq!(feb["baseline_summary"]["low"], 269748);
+        let bills = crate::bill_check::read(&c, 1, "2027-02-08").unwrap();
+        assert_eq!(bills["basis"], "scheduled");
+        assert_eq!(bills["next_payday"], "2027-02-19");
+        assert_eq!(bills["reserved"], 18700);
+        assert_eq!(bills["cash_after_bills"], 269748);
         let jan = crate::budget::view(&c, 1, "2027-01-01", "2027-01-31", 0, 0, true).unwrap();
         assert_eq!(jan["baseline_summary"]["closing"], 238704);
     }

@@ -6,9 +6,9 @@ use serde_json::{Value, json};
 fn seed() -> Connection {
     let mut c = db(":memory:").unwrap();
     for (name, kind, opening) in [
-        ("Fictional ASB", "Everyday", 300000),
-        ("Sample Sharesies", "Investment", 0),
-        ("Sample Rabobank", "Savings", 50000),
+        ("Fictional Bridge Bank", "Everyday", 300000),
+        ("Sample Summit Funds", "Investment", 0),
+        ("Sample Leaf Savings", "Savings", 50000),
         ("Separate wallet", "Cash", 5000),
     ] {
         account(&c, name, kind, "2027-01-12", opening).unwrap();
@@ -194,7 +194,7 @@ fn no_scope_leak_and_invalid_sources_amounts_dates_and_wallet_are_refused() {
         .is_err()
     );
     let list = call(&mut c, 2, history("2027-01-18")).unwrap().to_string();
-    assert!(!list.contains("Rabobank") && !list.contains("ASB"));
+    assert!(!list.contains("Leaf Savings") && !list.contains("Bridge Bank"));
     for (field, bad) in [
         ("as_of", json!("2027-01-11")),
         ("total", json!("-5")),

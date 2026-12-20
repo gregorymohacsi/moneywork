@@ -121,7 +121,7 @@ namespace Moneywork {
                     decimal gap=(Core.Num(b.Data["register_at_bank_date"])-(decimal)Core.Num(b.Data["bank_cents"]))/100m;
                     if(gap==0)note.Text+="    Balances agree at the bank date.";
                     else{
-                        note.Text+="    Ledger is "+Math.Abs(gap).ToString("C2",System.Globalization.CultureInfo.GetCultureInfo("en-NZ"))+
+                        note.Text+="    Ledger is "+Math.Abs(gap).ToString("C2",Core.MoneyCulture)+
                             (gap>0?" above":" below")+" the bank balance. Check missing or duplicate postings.";
                         note.Foreground=Appearance.Get("Danger");note.FontWeight=FontWeights.SemiBold;
                     }

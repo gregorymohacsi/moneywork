@@ -95,7 +95,7 @@ namespace Moneywork {
         Action toggle=()=>{
             if(sheet.Visibility==Visibility.Visible){sheet.Visibility=Visibility.Collapsed;return;}
             details.Children.Clear();
-            line("Household · NZD","Posted through "+cutoff+"   ·   Budget plan "+(activePlan==null?"Baseline":activePlan.Name)+
+            line("Household · "+Core.Unit,"Posted through "+cutoff+"   ·   Budget plan "+(activePlan==null?"Baseline":activePlan.Name)+
                 "\nForecast account "+Selected.Name+"   ·   "+model+". For import timestamps and bank dates, open the statement inbox.");
             var fresh=Core.Dict(data["freshness"]);
             if(CashKind(Selected.Type)){

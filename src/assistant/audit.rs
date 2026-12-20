@@ -15,7 +15,8 @@ pub(crate) fn validate(c: &Connection) -> Result<()> {
     {
         return Err("Integrity or linked-record checks failed.".into());
     }
-    let model = crate::db(":memory:")?;
+    crate::currency::validate(c)?;
+    let model = crate::open_file(":memory:", Some(crate::currency::code(c)?))?;
     let mut objects = model.prepare(
         "SELECT type,name FROM sqlite_schema
          WHERE type IN ('table','view','trigger','index') AND name NOT LIKE 'sqlite_%'",
@@ -210,7 +211,7 @@ pub(super) fn check(c: &Connection) -> Result<Value> {
     validate(c)?;
     let before = Checkpoint {
         version: 1,
-        schema: crate::SCHEMA_VERSION,
+        schema: crate::currency::version(c)?,
         last_entry_id: c.query_row("SELECT coalesce(max(id),0) FROM entries", [], |r| r.get(0))?,
         revisions: revisions(c)?,
         sections: sections(c, &AddedRows::default())?,
@@ -288,7 +289,7 @@ pub(super) fn verify(c: &Connection, mut input: Verification) -> Result<Value> {
     let before = input.before;
     let id = input.target_account;
     if before.version != 1
-        || before.schema != crate::SCHEMA_VERSION
+        || before.schema != crate::currency::version(c)?
         || id <= 0
         || !(1..=200).contains(&input.additions.len())
     {

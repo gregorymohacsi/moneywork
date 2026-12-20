@@ -82,7 +82,7 @@ namespace Moneywork {
         ObservationFixture(0,"Trade Me","850000","","");
         ObservationFixture(0,"Homes.co.nz","850000","","");
         ObservationFixture(0,"OneRoof","910000","","");
-        ObservationFixture(1,"Hamilton council CV","760000","","");
+        ObservationFixture(1,"Council valuation","760000","","");
         ObservationFixture(2,"Sales register","760000","","Fictional nearby sale · similar floor area");
         ObservationFixture(3,"Regional HPI","","","Fictional Q4 · flat across the district");
         Check(currentBook["worth"]==null,"An unaccepted estimate entered net worth");

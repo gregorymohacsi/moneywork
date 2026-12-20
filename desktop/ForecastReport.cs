@@ -95,7 +95,7 @@ namespace Moneywork {
         caption.Children.Add(dateRangeLabel);
         DesktopChrome.Help(dateRangeLabel,"Difference is posted less saved. Use the arrow keys to change days and Enter to view sources.");
         DockAt(dates,caption,Dock.Top);
-        comparisonTable=ComparisonGrid("ComparisonDays","Daily balances in NZD. Enter moves to the day's sources.");
+        comparisonTable=ComparisonGrid("ComparisonDays","Daily balances in "+Core.Unit+". Enter moves to the day's sources.");
         VirtualizingPanel.SetScrollUnit(comparisonTable,ScrollUnit.Item);
         AddColumn(comparisonTable,"Date","Caption",98,false);
         ComparisonColumn(comparisonTable,"Saved","Saved",1);

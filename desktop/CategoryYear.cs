@@ -28,7 +28,7 @@ namespace Moneywork {
         var periods=Core.Arr(review["periods"]).Select(Core.Dict).ToArray();
         bool cycle=anchor!=1;
         string basis=cycle?"Cycles starting on day "+anchor:"Calendar months";
-        var form=new EntryForm(name+"   ·   "+month.Substring(0,4),review["plan"]+"    ·    "+flow+"    ·    "+basis+"    ·    NZD");
+        var form=new EntryForm(name+"   ·   "+month.Substring(0,4),review["plan"]+"    ·    "+flow+"    ·    "+basis+"    ·    "+Core.Unit);
         form.Width=cycle?650:540;
         if(owner.IsLoaded)form.Owner=owner;
         var fillRow=new DockPanel();
@@ -39,7 +39,7 @@ namespace Moneywork {
         Action update=null;
         var fill=Btn("_Fill all 12",()=>{
             decimal n;
-            if(!BudgetAmount(amount.Text,out n)){summary.Text="Enter a nonnegative amount in dollars and cents.";amount.Focus();return;}
+            if(!BudgetAmount(amount.Text,out n)){summary.Text="Enter a nonnegative amount with up to two decimal places.";amount.Focus();return;}
             filled=n.ToString("0.00",CultureInfo.InvariantCulture);
             foreach(var cell in cells)cell.Box.Text=filled;
             update();
@@ -80,7 +80,7 @@ namespace Moneywork {
                 }
                 count++;total+=value;
             }
-            summary.Text=String.Format(CultureInfo.InvariantCulture,"{0} of 12 planned     ${1:N2}",count,total)+(exceptions==0?"":"      ·      "+exceptions+(exceptions==1?" exception":" exceptions"));
+            summary.Text=String.Format(CultureInfo.InvariantCulture,"{0} of 12 planned     "+Core.Symbol+"{1:N2}",count,total)+(exceptions==0?"":"      ·      "+exceptions+(exceptions==1?" exception":" exceptions"));
         };
         for(int i=0;i<periods.Length;i++){
             var p=periods[i];var col=cols[i/6];var start=(string)p["start"];
@@ -97,7 +97,7 @@ namespace Moneywork {
             line.Children.Add(hint);box.Text=cell.Original;
             var label=new Label{Content=caption,Target=box,Padding=new Thickness(0,1,8,1),VerticalAlignment=VerticalAlignment.Center};
             string range=BudgetSpan(p);
-            AutomationProperties.SetName(box,range+" target in NZ dollars");
+            AutomationProperties.SetName(box,range+" target in "+Core.Unit);
             box.ToolTip=range+"    ·    Blank: "+fallback;
             AutomationProperties.SetHelpText(box,(string)box.ToolTip);
             Action refresh=()=>{

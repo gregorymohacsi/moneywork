@@ -301,7 +301,7 @@ pub fn read(c: &Connection, req: Request) -> Result<Sheet> {
             "fixed_start_year"
         },
         anchor_day,
-        currency: "NZD",
+        currency: crate::currency::code(c)?,
         year: req.year,
         as_of: req.as_of,
         history_revision: budget_history::revision(c)?,

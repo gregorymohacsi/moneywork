@@ -33,7 +33,7 @@ fn verify(c: &Connection, raw: &str) -> Result<(i64, Span)> {
         "Choose an original OFX with one complete, matching import and a dated bank balance.";
     let src = crate::inbox::Source::new("", "ofx", raw).map_err(|_| fail)?;
     let span = src.coverage.ok_or(fail)?;
-    let entries = crate::parse_ofx(raw).map_err(|_| fail)?;
+    let entries = crate::parse_ofx(crate::currency::code(c)?, raw).map_err(|_| fail)?;
     let mut keys = BTreeSet::new();
     let mut ids = BTreeSet::new();
     for e in &entries {
@@ -388,7 +388,7 @@ pub fn read(c: &Connection, req: Request) -> Result<Value> {
         )
     });
     Ok(
-        json!({"bridge":bridge,"scope":"household","currency":"NZD","year":req.year,"anchor_day":anchor,"start":first,"through":cutoff,"future":cutoff<first,
+        json!({"bridge":bridge,"scope":"household","currency":crate::currency::code(c)?,"year":req.year,"anchor_day":anchor,"start":first,"through":cutoff,"future":cutoff<first,
         "accounts":accounts,"verified_exports":verified,"periods":periods,"comparable":comparable.len(),"incomplete":incomplete,"observed":(cutoff>=first && (has_activity || !incomplete || !comparable.is_empty())).then_some(totals),
         "comparable_totals":(!comparable.is_empty()).then_some(covered),"plans":plans,"year_plan":req.year_plan,"history_revision":crate::budget_history::revision(c)?,"plan_source":if plan.is_some_and(|p|p.salary.is_some()){"salary_estimate"}else if plan.is_some_and(|p|p.source_year.is_some()){"spreadsheet_backfill"}else if plan.is_some(){"named_year"}else if targets==0{"none"}else{"saved_baseline"},"rows":rows,
         "typical":if count==0{None}else{median(regular)},"regular_categories":count}),

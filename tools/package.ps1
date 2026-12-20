@@ -9,7 +9,7 @@ $metadata = & $cargo metadata --locked --offline --format-version=1 --filter-pla
 if ($LASTEXITCODE -ne 0) { throw 'Cannot read dependency list' }
 $packages = (($metadata -join [Environment]::NewLine) | ConvertFrom-Json).packages
 $version = ($packages | Where-Object name -eq 'moneywork-core').version
-if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Expected a numeric version in Cargo.toml' }
+if ($version -notmatch '^\d+\.\d+\.\d+(-preview\.\d+)?$') { throw 'Expected a release or preview version in Cargo.toml' }
 $name = "Moneywork-v$version-windows-x64"
 $out = Join-Path $root 'dist'
 $stage = Join-Path $out ([guid]::NewGuid().ToString('N'))

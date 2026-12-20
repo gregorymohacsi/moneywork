@@ -161,7 +161,7 @@ pub fn save(
     install(c)?;
     if let Some(s) = prefs {
         if s.days > 31 || cents(&s.amount)? < 0 {
-            return Err("Use 0–31 days and a nonnegative NZD amount.".into());
+            return Err("Use 0–31 days and a nonnegative amount.".into());
         }
         c.execute("INSERT INTO match_settings VALUES(?1,?2,?3) ON CONFLICT(account_id) DO UPDATE SET days=excluded.days,amount=excluded.amount",params![id,s.days,s.amount])?;
         history::note(
@@ -169,8 +169,8 @@ pub fn save(
             id,
             None,
             &format!(
-                "Matching tolerance • {} days • NZ\u{24}{}",
-                s.days, s.amount
+                "Matching tolerance • {} days • {} {}",
+                s.days, crate::currency::code(c)?, s.amount
             ),
         )?;
     }

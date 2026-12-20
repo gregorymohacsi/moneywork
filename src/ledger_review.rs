@@ -1,4 +1,4 @@
-//! Household report and correction safeguards. All movements are signed NZ cents.
+//! Household report and correction safeguards. All movements are signed cents.
 use crate::{Result, assistant, budget_year, cents, date, get_i, get_str, position};
 use chrono::{Months, NaiveDate};
 use rusqlite::{Connection, params};

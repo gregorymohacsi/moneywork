@@ -33,9 +33,11 @@ pub struct Review {
     pub(crate) targets: Vec<Target>,
 }
 
-fn amount(raw: &str) -> Result<i64> {
-    let raw = raw.trim().trim_start_matches("NZ$").trim();
-    let raw = raw.strip_prefix('$').unwrap_or(raw).trim();
+fn amount(unit: &str, raw: &str) -> Result<i64> {
+    let raw = raw.trim();
+    let raw = if unit == "NZD" { raw.strip_prefix("NZ$").unwrap_or(raw).trim() } else { raw };
+    let symbol = match unit { "EUR" => '€', "GBP" => '£', _ => '$' };
+    let raw = raw.strip_prefix(symbol).unwrap_or(raw).trim();
     let whole = raw.split('.').next().unwrap_or("");
     if whole.contains(',') {
         for (i, p) in whole.split(',').enumerate() {
@@ -127,9 +129,9 @@ pub fn preview(c: &Connection, input: &Input) -> Result<Review> {
         if !names.insert(key) {
             return Err(format!("Combine the repeated category on line {}.", i + 1).into());
         }
-        let proposed = amount(raw).map_err(|_| {
+        let proposed = amount(crate::currency::code(c)?, raw).map_err(|_| {
             format!(
-                "Check the NZD amount on line {}. Use dollars and up to two cents digits.",
+                "Check the amount on line {}. Use at most two decimal places.",
                 i + 1
             )
         })?;

@@ -1,6 +1,6 @@
 param(
     [string]$Folder = (Join-Path $PSScriptRoot '..\bin'),
-    [string[]]$Suite = @('quickstart','classic','investing','register'),
+    [string[]]$Suite = @('quickstart','currency','classic','investing','register'),
     [string]$Evidence = (Join-Path $env:TEMP ('Moneywork-tests-' + [guid]::NewGuid().ToString('N')))
 )
 $ErrorActionPreference = 'Stop'

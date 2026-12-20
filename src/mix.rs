@@ -152,7 +152,7 @@ pub fn read(c: &Connection, account: Option<i64>, req: Request) -> Result<Mix> {
         schedule,
         account_id: account,
         account_name: report.account_name,
-        currency: "NZD",
+        currency: crate::currency::code(c)?,
         coverage,
         received: known.then_some(report.received),
         spent: known.then_some(report.spent),

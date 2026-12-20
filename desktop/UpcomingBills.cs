@@ -91,7 +91,7 @@ namespace Moneywork {
         var grid=GridBase();ApplyLedgerSurface(grid);grid.HeadersVisibility=DataGridHeadersVisibility.Column;grid.Name="UpcomingList";grid.AutoGenerateColumns=false;grid.IsReadOnly=true;
         AutomationProperties.SetName(grid,"Upcoming bills in "+Selected.Name);AutomationProperties.SetHelpText(grid,"Enter or F2 edits a reminder. A past time does not confirm delivery or payment.");
         AddColumn(grid,"Due date","Due",100,false);AddColumn(grid,"Bill","Name",224,false);
-        AddColumn(grid,"Type","Frequency",100,false);AddColumn(grid,"Cost (NZD)","Cost",109,true);
+        AddColumn(grid,"Type","Frequency",100,false);AddColumn(grid,"Cost ("+Core.Unit+")","Cost",109,true);
         AddColumn(grid,"Reminder · local","When",155,false);AddColumn(grid,"Notification","Status",140,false);
         Action refresh=()=>{
             var selected=grid.SelectedItem as UpcomingBill;

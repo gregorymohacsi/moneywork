@@ -81,7 +81,7 @@ namespace Moneywork {
         string Description(int i){return Line.Cells[i].Hint+"\n"+months[i].Explain;}
         public void Show(AnnualLine line,AnnualMonth[] periods,int selected){
             Line=line;months=periods;Index=selected;
-            AutomationProperties.SetName(this,"Annual budget, NZ dollars. "+Description(selected));
+            AutomationProperties.SetName(this,"Annual budget, "+Core.Unit+". "+Description(selected));
             InvalidateVisual();
         }
         void Choose(int i){
@@ -115,7 +115,7 @@ namespace Moneywork {
             int i=MonthAt(e.GetPosition(this));ToolTip=i<0?null:Description(i);
         }
         FormattedText Caption(string text,string tone,bool bold=false,double size=0){
-            return new FormattedText(text,CultureInfo.GetCultureInfo("en-NZ"),FlowDirection.LeftToRight,
+            return new FormattedText(text,Core.MoneyCulture,FlowDirection.LeftToRight,
                 bold?strong:normal,size==0?DesktopType.Helper:size,Appearance.Get(tone),VisualTreeHelper.GetDpi(this).PixelsPerDip);
         }
         static double Tick(double extent){
@@ -126,7 +126,7 @@ namespace Moneywork {
         static string Dollars(double n){
             if(Math.Abs(n)>=1000000000)return (n/1000000000).ToString("0.###",CultureInfo.InvariantCulture)+"B";
             if(Math.Abs(n)>=1000000)return (n/1000000).ToString("0.###",CultureInfo.InvariantCulture)+"M";
-            return n.ToString("#,##0.##",CultureInfo.GetCultureInfo("en-NZ"));
+            return n.ToString("#,##0.##",Core.MoneyCulture);
         }
         public double Center(int i){return left+(i+.5)*spacing;}
         protected override void OnRender(DrawingContext dc){
@@ -137,7 +137,7 @@ namespace Moneywork {
             var accent=new Pen(ink,1.6);
             var grid=new Pen(Appearance.Get("Line"),.7);
             dc.DrawRectangle(Appearance.Get("Paper"),grid,new Rect(.5,.5,ActualWidth-1,ActualHeight-1));
-            var title=Caption((months[Index].Fixed?months[Index].Display+"   ·   "+Line.Title:Line.Title+"   ·   "+months[0].Date.Year)+"   ·   NZD","Ink",true,DesktopType.Pane);
+            var title=Caption((months[Index].Fixed?months[Index].Display+"   ·   "+Line.Title:Line.Title+"   ·   "+months[0].Date.Year)+"   ·   "+Core.Unit,"Ink",true,DesktopType.Pane);
             title.MaxLineCount=1;title.MaxTextWidth=ActualWidth-420;title.Trimming=TextTrimming.CharacterEllipsis;
             dc.DrawText(title,new Point(10,5));
             double legend=ActualWidth-385;

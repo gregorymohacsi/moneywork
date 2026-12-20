@@ -30,12 +30,12 @@ namespace Moneywork {
             Core.Call(Core.Req("save_split","id",1,"entry_id",1,"revision",0,"parts",new[]{new{category="Health",amount="25"},new{category="Other",amount="3.90"}}));
             Core.Call(Core.Req("add_entry","id",2,"date","2027-01-07","payee","Transfer","amount","125","category","Other"));
             Core.Call(Core.Req("add_entry","id",3,"date","2027-01-08","payee","Payment received","amount","250","category","Other"));
-            foreach(var item in new[]{new[]{"Koru Payroll","06","2200","Salary"},new[]{"Waikato Power","11","-120","Power"},new[]{"Insurance","14","-100","Insurance"}})
+            foreach(var item in new[]{new[]{"Koru Payroll","06","2200","Salary"},new[]{"Example Power","11","-120","Power"},new[]{"Insurance","14","-100","Insurance"}})
                 Core.Call(Core.Req("save_bill","id",1,"source","once","bill_id",0,"name",item[0],"start","2027-01-"+item[1],"end","","amount",item[2],"category",item[3],"frequency","monthly"));
             string text=FictionalOfx(FictionalOfxRow("20270105","n1","Koru Payroll","2200")+
                 FictionalOfxRow("20270106","n2","Kauri Dental","-28.90")+FictionalOfxRow("20270106","n3","Transfer to rainy day","-125")+
                 FictionalOfxRow("20270107","n4","Visa repayment","-250")+FictionalOfxRow("20270108","n5","EFTPOS NEW WORLD 15","-100.01")+
-                FictionalOfxRow("20270109","n6","Waikato Power","-125.35")+FictionalOfxRow("20270110","n7","Tui Cafe","-6.40")+
+                FictionalOfxRow("20270109","n6","Example Power","-125.35")+FictionalOfxRow("20270110","n7","Tui Cafe","-6.40")+
                 FictionalOfxRow("20270110","n8","Tui Cafe","-6.40"),"20270110","2557.94");
             var policy=new{name="Food and supplies",priority=10,enabled=true,
                 conditions=new[]{new{group=1,field="Payee",op="Starts with",value="EFTPOS NEW WORLD"},new{group=1,field="Type",op="Exact",value="Payment"}},

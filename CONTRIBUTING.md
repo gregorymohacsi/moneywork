@@ -40,7 +40,7 @@ Keep financial calculations in the engine and test them independently of the int
 
 ## Make a release checkpoint
 
-1. Update the version in `Cargo.toml` and refresh the workspace package entry in `Cargo.lock`. Update the release notes and examples in the guide. Check the diff for any personal data and run the engine tests.
+1. Update the version in `Cargo.toml` and the desktop assembly attributes in `desktop/Moneywork.cs` and refresh the workspace package entry in `Cargo.lock`. Update the release notes and examples in the guide. Check the diff for any personal data and run the engine tests.
 2. From a reviewed clean commit, run `.\tools\package.ps1`. This builds the release executables, gathers dependency notices, creates the ZIP and SHA-256 file in `dist` and tests the extracted ZIP. Inspect the archive and the rendered welcome and home screens. Only fictional data belongs here.
 3. Push the reviewed commit. Tag that commit as `vX.Y.Z` and publish a GitHub release with the matching ZIP and `.sha256`. Attach those two files individually. Keep local development folders and test output out of the release.
 4. Download the release without signing in, verify its checksum, extract it and run `.\tools\test-desktop.ps1 -Folder 'path to extracted folder' -Suite quickstart`. If a correction is required, publish a new version so existing tags remain stable.

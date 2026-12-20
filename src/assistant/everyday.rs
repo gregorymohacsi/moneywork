@@ -261,7 +261,7 @@ pub(super) fn read(c: &Connection, id: i64, s: Scope) -> Result<Value> {
         "safe_to_spend_cents":room.filter(|_|verified).map(|n|n.max(0)),
         "shortfall_cents":room.map(|n|n.min(0).checked_neg().ok_or("Shortfall overflow")).transpose()?});
     Ok(
-        json!({"account_id":id,"as_of":s.as_of,"currency":"NZD","scenario_id":s.scenario_id,
+        json!({"account_id":id,"as_of":s.as_of,"currency":crate::currency::code(c)?,"scenario_id":s.scenario_id,
         "spending":spending,"margin":margin,
         "check":v,"budget":budget,"forecast":p,"baseline_reserved":base["reserved"],"findings":findings}),
     )

@@ -65,13 +65,13 @@ namespace Moneywork {
             if(chosen)dates.Children.Add(BillLink("Reset",()=>ChangeBillCheck(view,new Map{{"kind","automatic"}})));
             dates.Children.Add(CaptionText("   Sets the cutoff and estimate date. No deposit is recorded.","Muted",12));
             string span=CycleDay(view["start"])+"  →  "+BudgetDate((string)view["next_payday"]).ToString("d MMM yyyy");
-            var pick=BillLink(span+(chosen?"":Equals(view["basis"],"scheduled")?"  ·  scheduled":"  ·  estimated")+"  ⌄",
+            var pick=BillLink(span+(chosen?"":Equals(view["basis"],"scheduled")?"  ·  scheduled":Equals(view["basis"],"budget")?"  ·  budget period":"  ·  estimated")+"  ⌄",
                 ()=>dates.Visibility=dates.Visibility==Visibility.Visible?Visibility.Collapsed:Visibility.Visible,
                 "Choose the last and next payday. Bills on the next payday belong to the next cycle.");
             AutomationProperties.SetName(pick,"Change payday dates. "+span);
             DockAt(title,pick,Dock.Right);
             var heading=new WrapPanel{VerticalAlignment=VerticalAlignment.Center};
-            heading.Children.Add(CaptionText("Before next payday","Ink",17,true));
+            heading.Children.Add(CaptionText(Equals(view["basis"],"budget")?"Before the next budget period":"Before next payday","Ink",17,true));
             title.Children.Add(heading);
             content.Children.Add(title);content.Children.Add(dates);
             // A new payroll schedule can have a future deposit but no prior

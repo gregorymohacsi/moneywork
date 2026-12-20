@@ -50,7 +50,7 @@ namespace Moneywork {
         dataStatus.Visibility=reviewLink.Visibility=Visibility.Visible;
         var income=categoryRows.Where(x=>x.Flow=="Income");
         var expenses=categoryRows.Where(x=>x.Flow=="Expense");
-        Func<decimal,string> money=n=>n.ToString("C2",CultureInfo.GetCultureInfo("en-NZ"));
+        Func<decimal,string> money=n=>n.ToString("C2",Core.MoneyCulture);
         var totals=Core.Dict(data["totals"]);
         var result=Core.Dict(totals["surplus"]);
         decimal earned=Core.Num(Core.Dict(totals["income"])["actual"])/100m,spent=Core.Num(Core.Dict(totals["expenses"])["actual"])/100m;

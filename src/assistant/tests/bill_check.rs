@@ -5,7 +5,7 @@ use serde_json::{Value, json};
 
 fn fixture() -> Connection {
     let mut c = db(":memory:").unwrap();
-    dispatch(&mut c,json!({"command":"new_account","name":"ASB Checking","institution":"ASB","kind":"Everyday","date":"2026-12-10","amount":"2000"})).unwrap();
+    dispatch(&mut c,json!({"command":"new_account","name":"Example checking","institution":"Bridge Bank","kind":"Everyday","date":"2026-12-10","amount":"2000"})).unwrap();
     bill(&mut c, "Insurance", "2026-12-19");
     c
 }

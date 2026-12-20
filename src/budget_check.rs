@@ -269,7 +269,7 @@ pub fn read(c: &Connection, req: Request) -> Result<Check> {
     });
     Ok(Check {
         scope: "household",
-        currency: "NZD",
+        currency: crate::currency::code(c)?,
         forecast_account_id: req.forecast_account_id,
         plan_id: req.plan_id,
         scenario_id: req.scenario_id,

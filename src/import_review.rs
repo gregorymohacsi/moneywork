@@ -42,7 +42,7 @@ pub fn inspect(c: &Connection, id: i64, input: FileInput) -> Result<Value> {
         c.query_row("SELECT name FROM accounts WHERE id=?1", [id], |r| r.get(0))?;
     let order = input.date_order.as_deref().unwrap_or("auto");
     let mut source = inbox::Source::new(&input.source_name, &input.format, &input.text)?;
-    let entries = match crate::parse_statement(&input.format, &input.text, order) {
+    let entries = match crate::file_statement(c, &input.format, &input.text, order) {
         Ok(entries) => entries,
         Err(e)
             if e.to_string() == "no bank statement transactions found"
@@ -71,7 +71,7 @@ pub fn inspect(c: &Connection, id: i64, input: FileInput) -> Result<Value> {
         None
     };
     Ok(
-        json!({"account_id":id,"account":account,"currency":"NZD","source":source,"coverage":coverage,"revision":assistant::revision(c,id)?,
+        json!({"account_id":id,"account":account,"currency":crate::currency::code(c)?,"source":source,"coverage":coverage,"revision":assistant::revision(c,id)?,
         "fingerprint":crate::matching::digest(&rows)?, "summary":crate::matching::summary(&rows),
         "category_review":crate::merchant::summary(&rows)?,"rows":rows,"net":net,"closing":closing,"inferred_opening":opening,"date_order":convention}),
     )

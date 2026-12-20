@@ -25,7 +25,7 @@ namespace Moneywork {
         DockAt(head,DesktopChrome.Tool(Btn("Net worth history",()=>OpenWorthHistory(day)),DesktopChrome.History),Dock.Right);
         var title=new WrapPanel();
         title.Children.Add(CaptionText("Investing    ","Ink",22,true));
-        title.Children.Add(CaptionText(InvestmentDate(day)+"    ·    NZD"));
+        title.Children.Add(CaptionText(InvestmentDate(day)+"    ·    "+Core.Unit));
         head.Children.Add(title);page.Children.Add(head);
         if(savedDay!=null&&String.CompareOrdinal(savedDay,day)>0)
             page.Children.Add(CaptionText("Saved the value for "+InvestmentDate(savedDay)+". This view ends on "+InvestmentDate(day)+".","Warning",14,true));
@@ -135,7 +135,7 @@ namespace Moneywork {
             }
             if(Core.Num(basis["later_postings_cents"])!=0)
                 history.Children.Add(CaptionText("Later postings included in net worth    "+Core.SignedMoney(basis["later_postings_cents"]),"Accent",13,true));
-        }else history.Children.Add(CaptionText("Use the NZD closing value from your investment provider."));
+        }else history.Children.Add(CaptionText("Use the "+Core.Unit+" closing value from your investment provider."));
         history.Children.Add(new Border{Background=Appearance.Get("Line"),Height=1,Margin=new Thickness(0,13,0,10)});
         var posted=new DockPanel{Margin=new Thickness(0,0,0,3)};
         DockAt(posted,CaptionText(Core.Money(values["register_cents"]),"Ink",14,true),Dock.Right);

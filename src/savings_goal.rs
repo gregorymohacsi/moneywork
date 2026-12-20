@@ -53,9 +53,9 @@ pub fn read(c: &Connection, account_id: i64, request: Request) -> Result<Preview
     if name.is_empty() || name.chars().count() > 80 || name.chars().any(char::is_control) {
         return Err("Enter a goal name of 1 to 80 characters.".into());
     }
-    let target = cents(&request.target).map_err(|_| "Enter the target in dollars and cents.")?;
+    let target = cents(&request.target).map_err(|_| "Enter a target with up to two decimal places.")?;
     let earmarked =
-        cents(&request.earmarked).map_err(|_| "Enter the earmark in dollars and cents.")?;
+        cents(&request.earmarked).map_err(|_| "Enter the earmark with up to two decimal places.")?;
     if target <= 0 || !(0..=target).contains(&earmarked) {
         return Err("Enter a positive target and an earmark from zero to that target.".into());
     }
@@ -150,7 +150,7 @@ pub fn read(c: &Connection, account_id: i64, request: Request) -> Result<Preview
     Ok(Preview {
         account_id,
         account_name,
-        currency: "NZD",
+        currency: crate::currency::code(c)?,
         name: name.into(),
         as_of: request.as_of,
         due: request.due,

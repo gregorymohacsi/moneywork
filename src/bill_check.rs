@@ -1,7 +1,7 @@
 //! A ledger-based bill checklist. Only a bill_review link can settle an occurrence.
 //! Notes are optional, per occurrence, and have no effect on the posting or schedule.
 use crate::{Result, assistant, bill_posting, bill_review, date, get_i, get_str, payday};
-use chrono::{Datelike, Days, Months, NaiveDate};
+use chrono::{Days, NaiveDate};
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -88,7 +88,7 @@ fn period(c: &Connection, id: i64, cut: NaiveDate) -> Result<(NaiveDate, NaiveDa
         return Ok((start,next,"estimate"));
     }
     let mut pay=rules.into_iter();
-    let (mut start, mut next, mut basis) = (None, None, "estimate");
+    let (mut start, mut next, mut basis) = (None, None, "budget");
     if let (Some(rule), None) = (pay.next(), pay.next()) {
         let days = crate::schedule::expand(&rule, cut - Days::new(62), cut + Days::new(62))?;
         for event in days {
@@ -100,34 +100,17 @@ fn period(c: &Connection, id: i64, cut: NaiveDate) -> Result<(NaiveDate, NaiveDa
                 break;
             }
         }
-        if start.is_some() && next.is_some() {
+        if next.is_some() {
             basis = "scheduled";
         }
     }
-    let anchor = crate::budget_period::saved(c)?;
     if start.is_none() || next.is_none() {
-        if anchor != 1 && anchor != 18 {
-            let limits = crate::budget_period::inspect(c, &cut.to_string(), None)?.range;
-            start = Some(date(&limits.start)?);
+        let limits = crate::budget_period::inspect(c, &cut.to_string(), None)?.range;
+        start = Some(date(&limits.start)?);
+        // A newly added salary schedule can have a first future
+        // deposit without a prior one. Keep the real upcoming payday.
+        if next.is_none() {
             next = date(&limits.end)?.succ_opt();
-        } else {
-            let day = cut.with_day(18).ok_or("Invalid month")?;
-            let current = crate::schedule::effective_day(day, true)?;
-            let last = if current > cut {
-                crate::schedule::effective_day(
-                    day.checked_sub_months(Months::new(1))
-                        .ok_or("Invalid month")?,
-                    true,
-                )?
-            } else {
-                current
-            };
-            start = Some(last);
-            next = Some(date(
-                payday::next_payday(&cut.to_string())?
-                    .as_str()
-                    .ok_or("Invalid payday")?,
-            )?);
         }
     }
     let mut start = start.ok_or("Choose a cycle start")?;
@@ -245,6 +228,7 @@ pub(crate) fn align_projection(
     }
     let tracked = saved_dates(c,id)?.filter(|(a,_)|*a<=cut).map(|(a,_)|a);
     let view = read(c,id,&cut.to_string())?;
+    let nz_calendar = crate::currency::code(c)? == "NZD";
     for row in view["open"].as_array().ok_or("Missing open bills")? {
         let due = get_str(row,"due")?;
         let day = date(due)?;
@@ -253,7 +237,7 @@ pub(crate) fn align_projection(
         let status = get_str(row,"status")?;
         // When cash planner applies "next workday", a nominal past date
         // can already be in the projection under its original identity.
-        let shifted=from<tomorrow && day>=from && day<=cut && crate::cashflow::nz::adjust(day,1)?>cut;
+        let shifted=nz_calendar && from<tomorrow && day>=from && day<=cut && crate::cashflow::nz::adjust(day,1)?>cut;
         let carry = !shifted && from<=tomorrow && day<=cut && (status=="seen"
             || tracked.is_some_and(|a|day>=a) || day==cut) && matches!(status,"due"|"seen");
         if carry || status=="suggested" {

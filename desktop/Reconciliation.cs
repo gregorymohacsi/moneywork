@@ -31,9 +31,9 @@ namespace Moneywork {
         string from=(string)period["start"];
         var beginning=DateTime.ParseExact(from,"yyyy-MM-dd",CultureInfo.InvariantCulture);
         var end=new DateInput("Statement through"){Name="StatementEnd",Text=new DateTime(beginning.Year,beginning.Month,DateTime.DaysInMonth(beginning.Year,beginning.Month)).ToString("yyyy-MM-dd"),Width=120};
-        var openingBox=new TextBox{Name="StatementOpening",Text=AmountText(Core.Num(period["opening"])),Width=95};
+        var openingBox=new TextBox{Name="StatementOpening",Text=Core.LocalAmount(AmountText(Core.Num(period["opening"]))),Width=95};
         var closingBox=new TextBox{Name="StatementClosing",Width=95};
-        if(bankDate!=null){end.Text=bankDate;openingBox.Text=AmountText(Core.Num(period["opening"]));if(reported.HasValue)closingBox.Text=AmountText(reported.Value);}
+        if(bankDate!=null){end.Text=bankDate;openingBox.Text=Core.LocalAmount(AmountText(Core.Num(period["opening"])));if(reported.HasValue)closingBox.Text=Core.LocalAmount(AmountText(reported.Value));}
         var w=new Window{Title="Reconcile statement - "+Selected.Name,Width=910,Height=540,WindowStartupLocation=WindowStartupLocation.CenterOwner,Background=Appearance.Get("Chrome")};
         if(IsLoaded)w.Owner=this;
         var panel=new DockPanel();w.Content=new Border{Padding=new Thickness(8),Background=w.Background,Child=panel};
@@ -53,7 +53,7 @@ namespace Moneywork {
         Action update=()=>{
             if(loadedEnd==null||loadedEnd!=end.Text){totals.Text="Load the changed period to check the difference.";return;}
             try{
-                var t=RuleRequest(account,"clearance","end",loadedEnd,"entry_ids",rows.Where(x=>x.Clear).Select(x=>x.Id).ToArray(),"closing",closingBox.Text);
+                var t=RuleRequest(account,"clearance","end",loadedEnd,"entry_ids",rows.Where(x=>x.Clear).Select(x=>x.Id).ToArray(),"closing",Core.WireNumber(closingBox.Text));
                 totals.Text="Opening   "+Core.Money(period["opening"])+"      Cleared   "+Core.Money(t["balance"])+"      Difference   "+(t["difference"]==null?"—    Enter a valid closing balance.":Core.Money(t["difference"]))+
                     (Core.Num(t["pending"])>0?"     ·     Review selected imports in the inbox first.":"");
                 totals.Foreground=Appearance.Get(t["difference"]==null||Core.Num(t["pending"])>0||Core.Num(t["difference"])!=0?"Warning":"Ink");
@@ -91,7 +91,7 @@ namespace Moneywork {
             string key=new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(new object[]{from,end.Text,openingBox.Text,closingBox.Text,ids});
             try{
                 if(savedToken==null||reviewKey!=key){
-                    var draft=AccountAction(account,"draft_reconciliation","start",from,"end",end.Text,"opening",openingBox.Text,"closing",closingBox.Text,"cleared",ids);
+                    var draft=AccountAction(account,"draft_reconciliation","start",from,"end",end.Text,"opening",Core.ExactAmount(openingBox.Text),"closing",Core.ExactAmount(closingBox.Text),"cleared",ids);
                     savedToken=(string)draft["token"];reviewKey=key;
                 }
                 AccountAction(account,"commit","token",savedToken,"rows",new[]{0},"approve",true);

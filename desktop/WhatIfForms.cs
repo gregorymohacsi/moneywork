@@ -57,7 +57,7 @@ namespace Moneywork {
             var row=events.SelectedItem as TimingRow;
             if(row==null||data==null)return;
             var panel=StartForm("Forecast movement");
-            Paragraph(panel,row.Item+"     "+Core.Money(row.Source["cents"])+" NZD",true);
+            Paragraph(panel,row.Item+"     "+Core.Money(row.Source["cents"])+" "+Core.Unit,true);
             var source=(string)row.Source["source"];
             bool bill=source=="recurring"||source=="once";
             Paragraph(panel,(bill?(source=="once"?"One-time":"Recurring")+" schedule #"+row.Source["source_id"]+"   ·   Due "+row.Original:
@@ -73,7 +73,7 @@ namespace Moneywork {
             panel.Children.Add(edit);
             Paragraph(panel,"Only this occurrence in "+right.Text+" will move. The actual bill, other dates and the register stay unchanged."+
                 (row.B!=row.Original?" Enter "+row.Original+" to restore the scheduled date.":""));
-            var message=Paragraph(panel,"Enter a date as YYYY-MM-DD, then preview the effect.",true);
+            var message=Paragraph(panel,"Enter a date as "+Core.Formats.Hint+", then preview the effect.",true);
             Map reviewed=null;
             var save=host.Btn("_Save move",()=>{
                 if(reviewed==null)return;

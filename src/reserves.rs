@@ -124,7 +124,7 @@ fn links(c: &Connection, id: i64, due: &str) -> Result<Vec<(Link, Value)>> {
 
 pub fn book(c: &Connection, id: i64, cut: &str, due: Option<&str>) -> Result<Value> {
     date(cut)?;
-    if id<=0 || !c.query_row("SELECT EXISTS(SELECT 1 FROM accounts WHERE id=?1 AND opening_date<=?2 AND kind IN ('Cash','Everyday','Savings') AND currency='NZD')",
+    if id<=0 || !c.query_row("SELECT EXISTS(SELECT 1 FROM accounts WHERE id=?1 AND opening_date<=?2 AND kind IN ('Cash','Everyday','Savings'))",
         params![id,cut],|r|r.get::<_,bool>(0))? {return Err("Select a cash account open on that date.".into());}
     let holds = current(c, id, cut)?;
     let choices = match due {
@@ -136,7 +136,7 @@ pub fn book(c: &Connection, id: i64, cut: &str, due: Option<&str>) -> Result<Val
         _ => Vec::new(),
     };
     Ok(
-        json!({"account_id":id,"currency":"NZD","as_of":cut,"goals":holds,
+        json!({"account_id":id,"currency":crate::currency::code(c)?,"as_of":cut,"goals":holds,
         "held_cents":total(&holds)?,"bills":choices}),
     )
 }

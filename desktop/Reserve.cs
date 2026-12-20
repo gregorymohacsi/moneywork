@@ -28,7 +28,7 @@ namespace Moneywork {
         DockPanel.SetDock(actions,Dock.Bottom);root.Children.Add(actions);
         var stack=new StackPanel();
         root.Children.Add(new ScrollViewer{Content=stack,Focusable=false,VerticalScrollBarVisibility=ScrollBarVisibility.Auto});
-        var heading=DesktopChrome.Bar();heading.Children.Add(DesktopChrome.Section("Savings hold   /   NZD"));stack.Children.Add(heading);
+        var heading=DesktopChrome.Bar();heading.Children.Add(DesktopChrome.Section("Savings hold   /   "+Core.Unit));stack.Children.Add(heading);
         var name=DesktopType.Text("MWPaneTitle",plan["name"]+"   /   "+account.Name);
         name.TextWrapping=TextWrapping.Wrap;stack.Children.Add(name);
         long prior=previous==null?0:Core.Num(previous["held_cents"]),amount=Core.Num(plan["reported_earmarked_cents"]);
@@ -73,7 +73,7 @@ namespace Moneywork {
             clear();var opt=link.SelectedItem as ComboBoxItem;if(opt==null)return;
             try{
                 var r=Core.Dict(AccountAction(account.Id,"preview_reserve","goal",goal,"previous",previous==null?null:previous["revision"],
-                    "bill",opt.Tag,"separate",opt.Tag==null,"payday",payday.Text.Trim()==""?null:payday.Text.Trim(),"buffer",buffer.Text)["review"]);
+                    "bill",opt.Tag,"separate",opt.Tag==null,"payday",payday.Text.Trim()==""?null:payday.Text.Trim(),"buffer",Core.WireNumber(buffer.Text))["review"]);
                 summary.Text="Hold   "+Core.Money(r["previous_cents"])+"  →  "+Core.Money(r["held_cents"]);
                 margin.Foreground=Appearance.Get("Ink");
                 string evidence=Core.Money(r["total_held_cents"])+" held across goals    ·    "+Core.Money(r["cash_cents"])+" posted cash";

@@ -30,6 +30,7 @@
 *.png
 !/docs/images/home.png
 !/docs/images/welcome.png
+!/docs/images/setup.png
 !/docs/images/register.png
 !/docs/images/budget.png
 !/docs/images/investing.png

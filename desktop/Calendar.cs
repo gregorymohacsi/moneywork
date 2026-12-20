@@ -157,14 +157,14 @@ namespace Moneywork {
         var firstDay=BudgetDate(Core.Dict(scenarioDays[0])["date"]);
         bool rolling=SharedDates&&scenarioDays.Length<=31&&
             !(firstDay.Day==1&&scenarioDays.Length==DateTime.DaysInMonth(firstDay.Year,firstDay.Month));
-        int startColumn=rolling?((int)firstDay.DayOfWeek+6)%7:0;
-        var names=Enumerable.Range(0,7).Select(i=>new[]{"Mon","Tue","Wed","Thu","Fri","Sat","Sun"}[(i+startColumn)%7]).ToArray();
+        int startColumn=rolling?(int)firstDay.DayOfWeek:(int)Core.Formats.FirstDay;
+        var names=Enumerable.Range(0,7).Select(i=>new[]{"Sun","Mon","Tue","Wed","Thu","Fri","Sat"}[(i+startColumn)%7]).ToArray();
         for(int i=0;i<7;i++){
             calendar.ColumnDefinitions.Add(new ColumnDefinition());
             var label=Label(names[i],DesktopType.Helper);label.FontWeight=FontWeights.SemiBold;label.Foreground=Appearance.Get("Muted");
             Grid.SetColumn(label,i);calendar.Children.Add(label);
         }
-        int offset=rolling?0:((int)firstDay.DayOfWeek+6)%7;
+        int offset=rolling?0:Core.WeekIndex(firstDay);
         int rowCount=(offset+scenarioDays.Length+6)/7;
         for(int i=0;i<rowCount;i++)calendar.RowDefinitions.Add(new RowDefinition{MinHeight=46});
         for(int i=0;i<scenarioDays.Length;i++){

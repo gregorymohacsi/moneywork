@@ -7,7 +7,7 @@ Use a 64-bit Windows PC with .NET Framework 4.8. Download the Windows x64 ZIP fr
 The app is unsigned. To check a downloaded file, open PowerShell in its folder and run this command, replacing the filename if you downloaded a different version.
 
 ```powershell
-Get-FileHash -Algorithm SHA256 .\Moneywork-v0.1.0-windows-x64.zip
+Get-FileHash -Algorithm SHA256 .\Moneywork-v0.2.0-windows-x64.zip
 ```
 
 Compare the result with the release's `.sha256` file. If they differ, discard that download. The checksum checks the downloaded bytes. It does not verify the publisher's identity.
@@ -31,15 +31,50 @@ The demo uses a temporary file that Moneywork tries to delete on normal exit. Ke
 
 ## Practise with the included CSV
 
-1. Choose **File → New money file** or **Create a new money file** at startup. Save it as `Practice.sqlite` outside the extracted app folder.
+1. Choose **File → New money file** or **Create a new money file** at startup. Select a currency. For this exercise, choose **YYYY-MM-DD** and **Decimal point**. Choose **Continue**. Save the file as `Practice.sqlite` outside the extracted app folder.
 2. Name the account **Practice** and choose **Everyday**. Enter **2027-01-01** as the opening date and **500.00** as the opening balance. Leave the institution empty.
 3. Choose **Next → Browse**, select `Example statement.csv` beside the two programs, then choose **Next**.
-4. Check all five entries. The example has $1,250 of income and $150 of payments. Enter **1600.00** under **Statement closing** and check for a zero difference.
-5. Choose **Finish**. Close and reopen `Practice.sqlite` with **Open an existing money file**. The five entries and $1,600 balance should still be there.
+4. Check all five entries. The example has 1,250 of income and 150 of payments in your file currency. Enter **1600.00** under **Statement closing** and check for a zero difference.
+5. Choose **Finish**. Close and reopen `Practice.sqlite` with **Open an existing money file**. The five entries and 1,600.00 balance should still be there in your chosen currency.
+
+## Choose a currency
+
+Moneywork v0.2.0 lets you create files in New Zealand dollars (NZD), Australian dollars (AUD), Canadian dollars (CAD), euros (EUR), British pounds (GBP) or US dollars (USD). Windows supplies the initial suggestions. If your currency is absent, choose a supported currency only if your records use it.
+
+![The setup wizard with EUR and a decimal comma selected](images/setup.png)
+
+Choose the currency when creating a file. Check the three-letter code at the bottom of the window, especially when two currencies share the dollar sign. Every account, target, transfer and report in that file uses the same currency. Create a separate file if you need to keep records in another currency. Reports stay separate.
+
+- **Existing files** keep their NZD amounts. The fictional demo stays in NZD. Files in other currencies require v0.2.0 or a compatible newer version, including when restoring backups.
+- **Amounts** use a decimal point or comma and up to two decimal places. Type amounts without thousands separators. For a decimal comma, enter `500,00` and `1600,00` for the practice exercise.
+- **Imports** check the OFX or QFX `CURDEF` and recognised CSV currency columns, including `Currency` and `Currency Code`. A mismatch stops the import. When a statement has no currency, Moneywork treats the amounts as the file currency. Check this before saving.
+- **Overseas purchases** use the amount your bank actually posted. For example, if a USD 30 order appears as AUD 46.25 on an Australian statement, enter AUD 46.25 in the AUD file and put “USD 30” in the memo. Moneywork does not apply exchange rates.
+- **Pay and holidays** use scheduled dates and take-home pay outside NZD files. NZ salary estimates and national working-day adjustments are available only for NZD.
+
+## Regional settings
+
+Choose each format independently. The preview shows exactly how a date and an amount will look. After setup, use **View → Regional settings** and choose **Save** to reopen the workspace with your changes. Finish any transaction you’re editing first. These settings travel with the file and its backups. They do not change recorded amounts or dates.
+
+| Setting | What it controls |
+| --- | --- |
+| Date format | Year first (`2027-03-24`), day first (`24/03/2027`) or month first (`03/24/2027`) in date fields and the register. ISO dates also work in date fields. |
+| Number format | Choose `1,234.56` or `1.234,56` for amounts. The currency code distinguishes dollars across countries. |
+| Week starts on | Monday or Sunday in date pickers, the monthly calendar and register week filters. This leaves pay cycles and recurring bills unchanged. |
+
+The interface is in English. Exports and some detailed reports use ISO dates or a decimal point. Older files default to ISO dates, a decimal point and Monday until you choose different settings.
+
+### Statement dates and numbers
+
+Prefer ISO dates in CSV. Slash dates use month first with **MM/DD/YYYY** and day first otherwise. Check ambiguous dates such as `03/04/2027` in the preview. QIF has its own date-order choice. With **Decimal comma**, a semicolon separates fields without splitting an amount in two. For example, the following statement works in a EUR file with day-first dates and a decimal comma.
+
+```csv
+Date;Unique Id;Payee;Amount;Currency
+24/03/2027;practice-01;Station Cafe;-5,25;EUR
+```
 
 ## Set up your own household
 
-Create a separate file. You can put several accounts in the same file. Start with the balance immediately before the first transaction you intend to enter. Use a negative opening balance for a debt.
+Create a separate file. You can put several accounts in the same file. Start with the balance immediately before the first transaction you intend to enter. Use a negative opening balance for a debt. After **Finish**, choose **Income and bills** to add a recurring deposit or payment, **Set up budget** for targets, or **Skip**. A new file has a zero reserve. Without a payday schedule or history, the bill checklist uses your budget period.
 
 - **Enter by hand** · Leave the statement field blank, finish setup and select your account. Use **Ctrl+N** for a transaction and **Ctrl+T** for a transfer between accounts.
 - **Import a statement** · Choose OFX, QFX, QIF or CSV. For CSV, use the [practice file](../examples/Example%20statement.csv) as a template. Use a distinct, stable ID per entry. Record payments as negative values and receipts as positive values. Check dates, duplicate warnings and the closing balance before finishing.

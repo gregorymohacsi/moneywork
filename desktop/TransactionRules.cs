@@ -133,7 +133,7 @@ namespace Moneywork {
         Action refresh=()=>{
             state=RuleRequest(account,"transaction_rules");
             var setting=Core.Dict(state["settings"]);
-            pref.Content="Match within "+setting["days"]+" days   ·   $"+setting["amount"]+"…";
+            pref.Content="Match within "+setting["days"]+" days   ·   "+Core.Symbol+setting["amount"]+"…";
             grid.ItemsSource=Core.Arr(state["rules"]).Select(Core.Dict).Select(d=>new RuleLine{Data=d}).ToList();
             history.ItemsSource=Core.Arr(state["history"]).Select(Core.Dict).Select(d=>new ReviewLog{Data=d}).ToList();
             diff.ItemsSource=Core.Arr(state["variances"]).Select(Core.Dict).Select(d=>new{
@@ -144,8 +144,8 @@ namespace Moneywork {
         };
         pref.Click+=(s,e)=>Safe(()=>{
             var setting=Core.Dict(state["settings"]);var f=new Form("Matching tolerances — "+name){Owner=w};
-            f.Add("Days either side (0–31)",setting["days"].ToString());f.Add("Amount either side (NZD) for bills and manual entries",(string)setting["amount"]);
-            f.Finish("Save tolerances",()=>{RuleRequest(account,"save_rule","settings",new{days=Int32.Parse(f.Val("Days either side (0–31)")),amount=f.Val("Amount either side (NZD) for bills and manual entries")},"revision",state["revision"],"approve",true);refresh();});
+            f.Add("Days either side (0–31)",setting["days"].ToString());f.Add("Amount either side ("+Core.Unit+") for bills and manual entries",(string)setting["amount"]);
+            f.Finish("Save tolerances",()=>{RuleRequest(account,"save_rule","settings",new{days=Int32.Parse(f.Val("Days either side (0–31)")),amount=f.Val("Amount either side ("+Core.Unit+") for bills and manual entries")},"revision",state["revision"],"approve",true);refresh();});
             f.ShowDialog();
         });
         Func<RuleLine> selected=()=>{var r=grid.SelectedItem as RuleLine;if(r==null)throw new Exception("Select a rule.");return r;};

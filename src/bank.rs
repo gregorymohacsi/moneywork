@@ -147,7 +147,7 @@ fn statement_rows(s: &Statement, state: &Value) -> Result<(Vec<Entry>, inbox::So
             }
             let src = inbox::Source::new(source_name, format, text)?;
             let evidence = serde_json::to_value(&src)?;
-            Ok((parse_statement(format, text, "auto")?, src, evidence))
+            Ok((parse_statement("NZD", format, text, "auto")?, src, evidence))
         }
         Statement::Akahu {
             account,

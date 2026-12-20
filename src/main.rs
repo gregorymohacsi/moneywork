@@ -138,25 +138,45 @@ fn cents(raw: &str) -> Result<i64> {
         .ok_or("amount overflow")?;
     Ok(if neg { -n } else { n })
 }
-const SCHEMA_VERSION: i32 = 4;
+mod currency;
+mod regional;
 fn db(path: &str) -> Result<Connection> {
+    open_file(path, None)
+}
+
+fn open_file(path: &str, create: Option<&str>) -> Result<Connection> {
+    open_file_with_formats(path, create, None)
+}
+
+fn open_file_with_formats(path: &str, create: Option<&str>, formats: Option<regional::Formats>) -> Result<Connection> {
+    if let Some(ref value) = formats { value.validate()?; }
+    let unit = currency::supported(create.unwrap_or(currency::DEFAULT))?;
+    let target = if unit == currency::DEFAULT { currency::LEGACY } else { currency::CURRENT };
     let mut c = Connection::open(path)?;
     c.execute_batch("PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;")?;
     let version: i32 = c.query_row("PRAGMA user_version", [], |r| r.get(0))?;
-    if version > SCHEMA_VERSION {
+    if version > currency::CURRENT {
         return Err("This Moneywork file requires a newer version of the application.".into());
     }
     let app: i32 = c.query_row("PRAGMA application_id", [], |r| r.get(0))?;
-    if version == SCHEMA_VERSION && app == 0x4D574B31 {
+    if create.is_some() && (app != 0 || version != 0) {
+        return Err("Choose a new, empty money file.".into());
+    }
+    if version >= currency::LEGACY && app == 0x4D574B31 {
+        currency::validate(&c)?;
         return Ok(c);
     }
     let tx = c.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
     let version: i32 = tx.query_row("PRAGMA user_version", [], |r| r.get(0))?;
     let app: i32 = tx.query_row("PRAGMA application_id", [], |r| r.get(0))?;
-    if version > SCHEMA_VERSION {
+    if version > currency::CURRENT {
         return Err("This Moneywork file requires a newer application.".into());
     }
-    if version == SCHEMA_VERSION && app == 0x4D574B31 {
+    if create.is_some() && (app != 0 || version != 0) {
+        return Err("Choose a new, empty money file.".into());
+    }
+    if version >= currency::LEGACY && app == 0x4D574B31 {
+        currency::validate(&tx)?;
         tx.commit()?;
         return Ok(c);
     }
@@ -168,8 +188,9 @@ fn db(path: &str) -> Result<Connection> {
     if app != 0x4D574B31 && (app != 0 || tables != 0) {
         return Err("not a Moneywork database".into());
     }
+    currency::create_accounts(&tx, unit)?;
+    if let Some(value) = formats { value.store(&tx)?; }
     tx.execute_batch("PRAGMA application_id=1297566513;
- CREATE TABLE IF NOT EXISTS accounts(id INTEGER PRIMARY KEY,name TEXT NOT NULL UNIQUE,kind TEXT NOT NULL,currency TEXT NOT NULL CHECK(currency='NZD'),opening_date TEXT NOT NULL,opening_cents INTEGER NOT NULL);
  CREATE TABLE IF NOT EXISTS entries(id INTEGER PRIMARY KEY,account_id INTEGER NOT NULL REFERENCES accounts(id),date TEXT NOT NULL,payee TEXT NOT NULL,cents INTEGER NOT NULL,category TEXT NOT NULL,kind TEXT NOT NULL,source_id TEXT,transfer_ref INTEGER);
  CREATE UNIQUE INDEX IF NOT EXISTS unique_source ON entries(account_id,source_id) WHERE source_id IS NOT NULL;
  CREATE TABLE IF NOT EXISTS planned(id INTEGER PRIMARY KEY,account_id INTEGER NOT NULL REFERENCES accounts(id),date TEXT NOT NULL,name TEXT NOT NULL,cents INTEGER NOT NULL);
@@ -186,7 +207,7 @@ fn db(path: &str) -> Result<Connection> {
             schedule::install(&tx)?;
         }
         inbox::install(&tx)?;
-        tx.pragma_update(None, "user_version", SCHEMA_VERSION)?;
+        tx.pragma_update(None, "user_version", target)?;
         tx.commit()?;
         return Ok(c);
     }
@@ -204,7 +225,7 @@ fn db(path: &str) -> Result<Connection> {
     transfer_review::install(&tx)?;
     reconcile::install(&tx)?;
     loans::install(&tx)?;
-    tx.pragma_update(None, "user_version", SCHEMA_VERSION)?;
+    tx.pragma_update(None, "user_version", target)?;
     tx.commit()?;
     Ok(c)
 }
@@ -234,7 +255,7 @@ fn account(
     {
         return Err("unsupported account type".into());
     }
-    c.execute("INSERT INTO accounts(name,kind,currency,opening_date,opening_cents) VALUES(?1,?2,'NZD',?3,?4)",params![name,kind,opening_date,opening])?;
+    c.execute("INSERT INTO accounts(name,kind,currency,opening_date,opening_cents) VALUES(?1,?2,?3,?4,?5)",params![name,kind,currency::code(c)?,opening_date,opening])?;
     Ok(c.last_insert_rowid())
 }
 fn entry(c: &Connection, id: i64, e: &Entry) -> Result<i64> {
@@ -413,7 +434,7 @@ fn accounts(c: &Connection) -> Result<Value> {
     let rows=q.query_map([],|r|Ok(json!({"id":r.get::<_,i64>(0)?,"Name":r.get::<_,String>(1)?,"Type":r.get::<_,String>(2)?,"Balance":r.get::<_,i64>(3)?,"ToReview":r.get::<_,i64>(4)?})))?.collect::<rusqlite::Result<Vec<_>>>()?;
     Ok(json!(rows))
 }
-fn parse_date(s: &str) -> Result<String> {
+fn parse_date(s: &str, mdy: bool) -> Result<String> {
     let s = s.trim();
     if s.contains('-') {
         return Ok(date(s)?.to_string());
@@ -425,37 +446,45 @@ fn parse_date(s: &str) -> Result<String> {
     let fmt = if parts[0].len() == 4 {
         "%Y/%m/%d"
     } else if parts[2].len() == 4 {
-        "%d/%m/%Y"
+        if mdy { "%m/%d/%Y" } else { "%d/%m/%Y" }
     } else {
         return Err("CSV year must have four digits".into());
     };
     Ok(NaiveDate::parse_from_str(s, fmt)?.to_string())
 }
-fn csv_header_offset(text: &str) -> Result<usize> {
+fn csv_header_offset(text: &str) -> Result<(usize, u8)> {
     let mut offset = 0;
     for line in text.split_inclusive('\n').take(32) {
         let h = line
             .trim()
             .trim_start_matches('\u{feff}')
             .to_ascii_lowercase();
-        let cols: Vec<_> = h.split(',').map(|x| x.trim().trim_matches('"')).collect();
-        if cols
-            .iter()
-            .any(|x| ["date", "transaction date", "transactiondate"].contains(x))
-            && cols
+        for delimiter in [',', ';'] {
+            let cols: Vec<_> = h.split(delimiter).map(|x| x.trim().trim_matches('"')).collect();
+            if cols
                 .iter()
-                .any(|x| ["amount", "transaction amount", "value"].contains(x))
-        {
-            return Ok(offset);
+                .any(|x| ["date", "transaction date", "transactiondate"].contains(x))
+                && cols
+                    .iter()
+                    .any(|x| ["amount", "transaction amount", "value"].contains(x))
+            {
+                return Ok((offset, delimiter as u8));
+            }
         }
         offset += line.len();
     }
     Err("could not find CSV header in first 32 lines".into())
 }
-fn parse_csv(text: &str) -> Result<Vec<Entry>> {
+fn parse_csv(unit: &str, text: &str) -> Result<Vec<Entry>> {
+    regional_csv(unit, text, &regional::Formats::default())
+}
+
+fn regional_csv(unit: &str, text: &str, formats: &regional::Formats) -> Result<Vec<Entry>> {
+    let (offset, delimiter) = csv_header_offset(text)?;
     let mut rdr = csv::ReaderBuilder::new()
         .trim(csv::Trim::All)
-        .from_reader(text[csv_header_offset(text)?..].as_bytes());
+        .delimiter(delimiter)
+        .from_reader(text[offset..].as_bytes());
     let h = rdr.headers()?.clone();
     let norm: Vec<_> = h
         .iter()
@@ -476,19 +505,24 @@ fn parse_csv(text: &str) -> Result<Vec<Entry>> {
     .ok_or("missing description column")?;
     let a =
         col(&["amount", "transaction amount", "value"]).ok_or("missing signed amount column")?;
+    let units: Vec<_> = norm.iter().enumerate().filter_map(|(i, h)|
+        matches!(h.as_str(), "currency" | "currency code" | "currencycode" | "currency_code" | "ccy" | "account currency").then_some(i)).collect();
     let src = col(&["fitid", "transaction id", "transactionid", "unique id"]);
     let mut out = Vec::new();
     for row in rdr.records() {
         let row = row?;
         let get = |i: usize| row.get(i).unwrap_or("");
+        for &i in &units {
+            if !get(i).is_empty() { currency::check_statement(unit, get(i))?; }
+        }
         out.push(Entry {
-            date: parse_date(get(d))?,
+            date: parse_date(get(d), formats.dates == "mdy")?,
             payee: if get(p).trim().is_empty() {
                 "Unspecified payee".into()
             } else {
                 get(p).to_string()
             },
-            cents: cents(get(a))?,
+            cents: if formats.numbers == "comma" { cents(&get(a).replace(',', "."))? } else { cents(get(a))? },
             category: "Uncategorised".into(),
             kind: "unreviewed".into(),
             memo: col(&["memo"])
@@ -522,14 +556,13 @@ fn ofx_tag(block: &str, tag: &str) -> Option<String> {
         )
     }
 }
-fn parse_ofx(text: &str) -> Result<Vec<Entry>> {
+fn parse_ofx(unit: &str, text: &str) -> Result<Vec<Entry>> {
     if text.matches("<STMTRS>").count() + text.matches("<CCSTMTRS>").count() > 1 {
         return Err("multiple OFX accounts in one file require account mapping".into());
     }
-    if let Some(cur) = ofx_tag(text, "CURDEF") {
-        if cur != "NZD" {
-            return Err("only NZD accounts are supported".into());
-        }
+    for part in text.to_ascii_uppercase().split("<CURDEF>").skip(1) {
+        let declared = part.trim_start().split(['<', '\r', '\n']).next().unwrap_or("");
+        currency::check_statement(unit, declared)?;
     }
     let mut out = Vec::new();
     for b in text.split("<STMTTRN>").skip(1) {
@@ -674,10 +707,18 @@ fn parse_qif(text: &str, requested: &str) -> Result<Vec<Entry>> {
     }
     Ok(out)
 }
-fn parse_statement(format: &str, text: &str, order: &str) -> Result<Vec<Entry>> {
+fn file_statement(c: &Connection, format: &str, text: &str, order: &str) -> Result<Vec<Entry>> {
+    let unit = currency::code(c)?;
+    if format == "csv" {
+        return regional_csv(unit, text, &regional::Formats::read(c)?);
+    }
+    parse_statement(unit, format, text, order)
+}
+
+fn parse_statement(unit: &str, format: &str, text: &str, order: &str) -> Result<Vec<Entry>> {
     match format {
-        "csv" => parse_csv(text),
-        "ofx" | "qfx" => parse_ofx(text),
+        "csv" => parse_csv(unit, text),
+        "ofx" | "qfx" => parse_ofx(unit, text),
         "qif" => parse_qif(text, order),
         _ => Err("Unsupported statement format.".into()),
     }
@@ -809,8 +850,17 @@ fn set_posting_category(tx:&Connection,id:i64,entry:i64,category:&str)->Result<(
 fn dispatch(c: &mut Connection, v: Value) -> Result<Value> {
     let command = get_str(&v, "command")?;
     match command {
+        "file_currency" => Ok(json!(currency::code(c)?)),
+        "regional_settings" => Ok(json!(regional::Formats::read(c)?)),
+        "save_regional_settings" => {
+            let formats: regional::Formats = serde_json::from_value(v["formats"].clone())?;
+            let tx = c.transaction()?;
+            formats.store(&tx)?;
+            tx.commit()?;
+            Ok(json!(formats))
+        },
         "correct_manual" => ledger_review::correct(c,&v),
-        "next_payday" => payday::next_payday(get_str(&v,"cut")?),
+        "next_payday" => payday::next_payday(c, get_str(&v,"cut")?),
         "income_outlook" => cashflow::pay::outlook(c,get_i(&v,"id")?,date(get_str(&v,"cut")?)?,v["scenario_id"].as_i64().unwrap_or(0)),
         "categories" | "change_category" => categories::command(c, &v),
         "activity_report" => categories::activity_report(c, &v),
@@ -950,7 +1000,8 @@ fn dispatch(c: &mut Connection, v: Value) -> Result<Value> {
             let snapshot = c.unchecked_transaction()?;
             let c = &snapshot;
             let text = get_str(&v, "text")?;
-            let es = parse_statement(
+            let es = file_statement(
+                c,
                 get_str(&v, "format")?,
                 text,
                 v["date_order"].as_str().unwrap_or("auto"),

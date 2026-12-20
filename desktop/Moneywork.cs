@@ -16,6 +16,9 @@ using System.Windows.Media;
 using System.Windows.Shapes;
 using Microsoft.Win32;
 
+[assembly: System.Reflection.AssemblyTitle("Moneywork")]
+[assembly: System.Reflection.AssemblyVersion("0.2.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("0.2.0.0")]
 namespace Moneywork {
  static partial class Core {
    internal static object PreviewProgramme(string path,long account,object plan){
@@ -53,7 +56,7 @@ namespace Moneywork {
    public static string SignedMoney(object cents){
       return cents==null?"—":(Num(cents)>0?"+":"")+Money(cents);
    }
-   public static string Money(object n){return (Num(n)/100m).ToString("C2",CultureInfo.GetCultureInfo("en-NZ"));}
+   public static string Money(object n){return (Num(n)/100m).ToString("C2",Core.MoneyCulture);}
  }
  class Row { public string Tags,Matched,BankPayee; public bool BankCleared,Flagged; public string PayeeKey; public bool? StatementReviewed; public string Memo{get;set;}  public string[] SplitCategories;public bool NeedsReview{get;set;} public string Cleared{get;set;} public long Peer{get;set;} public string PeerName{get;set;} public bool ReviewLink{get;set;} public string State{get{return Cleared!=null?"Closed":NeedsReview?"Review":BankCleared?"Cleared":Kind=="transfer"?"Transfer":Matched=="Manual"||Matched=="Scheduled"?"Matched":StatementReviewed==true?"Reviewed":"";}}
    public bool MissingCategory{get{return Category=="Uncategorised"||SplitCategories!=null&&SplitCategories.Contains("Uncategorised");}}
@@ -128,11 +131,11 @@ namespace Moneywork {
    public void AddDate(string label,string value){Add(label,value,null,true);}
     public void Add(string label,string value,string[] options=null,bool date=false) {
       panel.Children.Add(new TextBlock{Text=label,Margin=new Thickness(0,8,0,3),FontWeight=FontWeights.SemiBold});
-      if(options==null){TextBox t=date?new DateInput():new TextBox();t.Text=value;t.Padding=new Thickness(3);t.MinHeight=24;System.Windows.Automation.AutomationProperties.SetName(t,label);fields[label]=t;panel.Children.Add(t);}
+      if(options==null){TextBox t=date?new DateInput():new TextBox();t.Text=date?Core.DateText(value):value;t.Padding=new Thickness(3);t.MinHeight=24;System.Windows.Automation.AutomationProperties.SetName(t,label);fields[label]=t;panel.Children.Add(t);}
       else{var c=new ComboBox{ItemsSource=options,Text=value,IsEditable=true,Padding=new Thickness(3),MinHeight=24};c.SelectedItem=value;fields[label]=c;panel.Children.Add(c);}
    }
    public Control FieldControl(string label){return fields[label];}
-   public string Val(string label) {Control c=fields[label];return c is TextBox?((TextBox)c).Text:((ComboBox)c).Text;}
+   public string Val(string label) {Control c=fields[label];return c is DateInput?((DateInput)c).Text:c is TextBox?((TextBox)c).Text:((ComboBox)c).Text;}
    public void Finish(string label, Action save=null) {
       var b=new Button{Content=label,IsDefault=true,Margin=new Thickness(0,12,0,0),Padding=new Thickness(8,3,8,3),HorizontalAlignment=HorizontalAlignment.Right}; b.Click+=(s,e)=>{if(save==null){DialogResult=true;return;}try{save();Close();}catch(Exception ex){if(App.Smoke)throw;MessageBox.Show(this,ex.Message,Title,MessageBoxButton.OK,MessageBoxImage.Warning);}};var buttons=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right};buttons.Children.Add(b);buttons.Children.Add(new Button{Content="Cancel",IsCancel=true,Padding=new Thickness(8,3,8,3),Margin=new Thickness(4,12,0,0)});panel.Children.Add(buttons);
    }
@@ -146,17 +149,17 @@ namespace Moneywork {
    public MainWindow(bool isDemo){
       string windowFile=Core.Db;
       Closed+=(s,e)=>{StopCalendarWheel();if(Core.Db==windowFile)Core.StopEngine();};
-      demo=isDemo;if(!demo){start.Text=new DateTime(AkahuReader.Today.Year,AkahuReader.Today.Month,1).AddMonths(1).ToString("yyyy-MM-dd");}Title="Moneywork - "+(demo?"Synthetic demo":System.IO.Path.GetFileName(Core.Db));Width=Math.Min(1350,SystemParameters.WorkArea.Width);Height=Math.Min(870,SystemParameters.WorkArea.Height);WindowStartupLocation=WindowStartupLocation.CenterScreen;MinWidth=790;MinHeight=455;SnapsToDevicePixels=true;DesktopType.WindowText(this);Background=Appearance.Get("Chrome");Foreground=Appearance.Get("Ink");
+      demo=isDemo;if(!demo){opening.Text=buffer.Text=cashBuffer.Text="0.00";start.Text=new DateTime(AkahuReader.Today.Year,AkahuReader.Today.Month,1).AddMonths(1).ToString("yyyy-MM-dd");}Title="Moneywork - "+(demo?"Synthetic demo":System.IO.Path.GetFileName(Core.Db));Width=Math.Min(1350,SystemParameters.WorkArea.Width);Height=Math.Min(870,SystemParameters.WorkArea.Height);WindowStartupLocation=WindowStartupLocation.CenterScreen;MinWidth=790;MinHeight=455;SnapsToDevicePixels=true;DesktopType.WindowText(this);Background=Appearance.Get("Chrome");Foreground=Appearance.Get("Ink");
       DockPanel root=new DockPanel{Background=Background};Content=root;Menu menu=new Menu();DockPanel.SetDock(menu,Dock.Top);root.Children.Add(menu);
       var file=new MenuItem{Header="_File"};menu.Items.Add(file);AddMenu(file,"New money file",()=>OpenFile(true,false));AddMenu(file,"Open money file",()=>OpenFile(false,false));AddMenu(file,"Open sample demo",()=>OpenFile(false,true));
       file.Items.Add(new Separator());AddMenu(file,"_Back up money file...",()=>SnapshotWindow.Open(this,false));
       AddMenu(file,"_Restore backup as copy...",()=>SnapshotWindow.Open(this,true));file.Items.Add(new Separator());AddMenu(file,"Exit",()=>Close());
       InstallShortcuts();InstallWorkspaceMenus(menu);
-      var status=new StatusBar();fileStatus.Content=demo?"Fictional household sample":"Local NZD money file";status.Items.Add(fileStatus);DockPanel.SetDock(status,Dock.Bottom);root.Children.Add(status);
+      var status=new StatusBar();fileStatus.Content=demo?"Fictional household sample":"Local "+Core.Unit+" money file";status.Items.Add(fileStatus);DockPanel.SetDock(status,Dock.Bottom);root.Children.Add(status);
 
       tabs.Items.Add(new TabItem{Header="Budget",Content=Budget()});tabs.Items.Add(new TabItem{Header="Banking",Content=Banking()});tabs.Items.Add(new TabItem{Header="Cash-flow calendar",Content=Planning()});
       tabs.Items.Add(new TabItem{Header="Reports",Content=Reports()});tabs.Items.Add(new TabItem{Header="Overview",Content=new ScrollViewer{Content=home,VerticalScrollBarVisibility=ScrollBarVisibility.Auto}});InstallClassic(root);tabs.SelectionChanged+=(s,e)=>{if(e.OriginalSource==tabs){Safe(LeavePostingVisit);Safe(ChangePage);}if(e.OriginalSource==tabs && tabs.SelectedIndex==4)Safe(BuildHome);if(e.OriginalSource==tabs && tabs.SelectedIndex==2)Safe(EnterCalendar);if(e.OriginalSource==tabs && tabs.SelectedIndex==3)Safe(RefreshReport);if(e.OriginalSource==tabs && tabs.SelectedIndex==0)Safe(RefreshBudget);};
-      var view=new MenuItem{Header="_View"};menu.Items.Add(view);AddMenu(view,"_Budget (Ctrl+B)",()=>tabs.SelectedIndex=0);AddMenu(view,"_Refresh (F5)",RefreshWorkspace);AddMenu(view,"_Banking",()=>tabs.SelectedIndex=1);AddMenu(view,"_Cash-flow calendar",()=>tabs.SelectedIndex=2);AddMenu(view,"_Report centre",OpenReportCentre,"Ctrl+R");
+      var view=new MenuItem{Header="_View"};menu.Items.Add(view);AddMenu(view,"Regional settings...",EditRegionalSettings);AddMenu(view,"_Budget (Ctrl+B)",()=>tabs.SelectedIndex=0);AddMenu(view,"_Refresh (F5)",RefreshWorkspace);AddMenu(view,"_Banking",()=>tabs.SelectedIndex=1);AddMenu(view,"_Cash-flow calendar",()=>tabs.SelectedIndex=2);AddMenu(view,"_Report centre",OpenReportCentre,"Ctrl+R");
       AddMenu(view,"Search Moneywork",SearchMoneywork,"Ctrl+K");AddMenu(view,"Full screen",ToggleFullScreen,"F11");
       AddMenu(view,"_Find transactions",FindTransactions,"Ctrl+F");AddMenu(view,"Register filters...",RegisterFilters,"Ctrl+Shift+F");AddMenu(view,"Register layout...",RegisterLayout);InstallAccountGroups(view);
       AddMenu(view,"_Overview",()=>tabs.SelectedIndex=4);AddMenu(view,"Customize Overview...",CustomizeOverview);view.Items.Add(new Separator());AddMenu(view,"_Appearance...",AppearanceForm);
@@ -233,7 +236,7 @@ namespace Moneywork {
       register.BorderThickness=new Thickness(0);var rows=new Grid();rows.Children.Add(register);rows.Children.Add(noMatches);ledgerBody.Children.Add(rows);right.Children.Add(ledgerFrame);list.SelectionChanged+=(s,e)=>Safe(()=>{if(rebuildingNavigation)return;LoadRegister();if(Selected!=null){if(postingVisit!=null&&postingVisit.Destination!=Selected.Id)postingVisit=null;if(forecastAccount.SelectedItem!=Selected)forecastAccount.SelectedItem=Selected;opening.Text=(Selected.Balance/100m).ToString("0.00",CultureInfo.InvariantCulture);LoadVariants(variantAccount==Selected.Id&&CurrentVariant!=null?CurrentVariant.Id:0);RefreshForecast();}});return right;
    }
       void AddColumn(DataGrid dg,string title,string path,DataGridLength width,bool money){
-       var binding=new Binding(path);if(money){binding.StringFormat="C2";binding.ConverterCulture=CultureInfo.GetCultureInfo("en-NZ");binding.TargetNullValue="";}
+       var binding=new Binding(path);if(path=="Date"||path=="Start"||path=="End"||path=="Due")binding.Converter=new RegionalDateConverter();if(money){binding.StringFormat="C2";binding.ConverterCulture=Core.MoneyCulture;binding.TargetNullValue="";}
        var col=new DataGridTextColumn{Header=title,Binding=binding,Width=width,SortMemberPath=path};
        col.ElementStyle=DesktopType.Role(money?"MWCellMoney":"MWCellText");
        if(money)col.HeaderStyle=DesktopType.Role("MWNumberHeader");
@@ -278,7 +281,7 @@ namespace Moneywork {
               Balance=Core.Num(a["Balance"])/100m
           };
       }).ToList();
-      postedLabel.Text+="    ·    "+register.ItemsSource.Cast<Row>().Select(r=>r.Date).LastOrDefault();
+      postedLabel.Text+="    ·    "+Core.DateText(register.ItemsSource.Cast<Row>().Select(r=>r.Date).LastOrDefault());
       ApplyRegisterSort(sort,dir);ApplySearch();
    }
    void NewEntry(){OpenInline();}
@@ -293,7 +296,7 @@ namespace Moneywork {
       long account=Selected.Id,revision=registerRevision;
       var first=rows[0];
       if(rows.Count==1){
-          f.Note(first.Date+"   ·   "+first.Payee+"   ·   "+((first.Deposit??0)-(first.Payment??0)).ToString("C2",CultureInfo.GetCultureInfo("en-NZ")));
+          f.Note(Core.DateText(first.Date)+"   ·   "+first.Payee+"   ·   "+((first.Deposit??0)-(first.Payment??0)).ToString("C2",Core.MoneyCulture));
           if(!String.IsNullOrWhiteSpace(first.Memo))f.Note(first.Memo);
       }else f.Note("The same category will apply to all "+rows.Count+" selected transactions.");
       if(rows.Any(r=>r.Cleared!=null))f.Note("The amount and date stay fixed. The statement stays reconciled.");
@@ -370,9 +373,9 @@ namespace Moneywork {
       var f=new Form(row==null?"New bill or deposit":"Edit bill or deposit");if(owner.IsLoaded)f.Owner=owner;
       f.Add("Description",row==null?"":row.Name);f.AddDate("First date",row==null?start.Text:row.Start);
       f.AddDate("Final date (optional)",row==null?"":row.End??"");f.Add("Frequency",row==null?"once":row.Frequency,new[]{"once","weekly","fortnightly","monthly","Monthly (previous weekday)","annual"});
-      f.Add("Amount (negative for bill)",row==null?"0.00":row.Amount.ToString("0.00",CultureInfo.InvariantCulture));
+      f.Add("Amount (negative for bill)",row==null?Core.LocalAmount("0.00"):row.Amount.ToString("0.00",Core.MoneyCulture));
       f.Add("Budget category",row==null?"Uncategorised":row.Category,Categories.Concat(new[]{"Transfer"}).ToArray());
-      f.Finish("_Save",()=>{Core.Call(Core.Req("save_bill","category",f.Val("Budget category"),"id",Selected.Id,"bill_id",row==null?0:row.Id,"source",row==null?"once":row.Source,"name",f.Val("Description"),"start",f.Val("First date"),"end",f.Val("Final date (optional)"),"frequency",f.Val("Frequency")=="Monthly (previous weekday)"?"monthly_previous_weekday":f.Val("Frequency"),"amount",f.Val("Amount (negative for bill)")));RefreshReminderAccount(Selected.Id);});
+      f.Finish("_Save",()=>{Core.Call(Core.Req("save_bill","category",f.Val("Budget category"),"id",Selected.Id,"bill_id",row==null?0:row.Id,"source",row==null?"once":row.Source,"name",f.Val("Description"),"start",f.Val("First date"),"end",f.Val("Final date (optional)"),"frequency",f.Val("Frequency")=="Monthly (previous weekday)"?"monthly_previous_weekday":f.Val("Frequency"),"amount",Core.ExactAmount(f.Val("Amount (negative for bill)"))));RefreshReminderAccount(Selected.Id);});
       return f;
    }
    Window ScheduleWindow(){
@@ -406,8 +409,35 @@ namespace Moneywork {
    void ManageSchedules(){ScheduleWindow().ShowDialog();}
 
    object[] baseDays=new object[0],scenarioDays=new object[0];long limit;
-   long ParseCents(string s){decimal v=decimal.Parse(s,CultureInfo.InvariantCulture);if(v*100!=decimal.Truncate(v*100))throw new Exception("Use exact cents.");return checked((long)(v*100));}
-   void OpenFile(bool create,bool sample){if(!App.ChooseFile(create,sample))return;historyReady=false;previousPages.Clear();backLink.IsEnabled=false;allEntries.Content=holdings.Content=debts.Content=null;setupOffer.Visibility=Visibility.Collapsed;if(inAnnual)LeaveAnnual();CloseInline(false);paydays.Clear();automaticCutoffs.Clear();HideInspector();list.SelectedItem=null;selectedDate=null;calendarVisited=false;demo=sample;foldedAnnual.Clear();fileStatus.Content=demo?"Fictional household sample":"Local NZD money file";Title="Moneywork - "+(demo?"Synthetic demo":System.IO.Path.GetFileName(Core.Db));budgetCalendar.IsChecked=false;variantAccount=0;budgetMonth.Text=(demo?new DateTime(2027,1,1):AkahuReader.Today).ToString("yyyy-MM");asOf.Text=demo?"2027-01-05":AkahuReader.Today.ToString("yyyy-MM-dd");LoadAccounts();RestoreBudget();RestoreBudgetMonth();tabs.SelectedIndex=0;RefreshBudget();RefreshReminderFiles();if(Selected!=null)tabs.SelectedIndex=4;historyReady=true;OfferSetup();}
+   long ParseCents(string s){return checked((long)(decimal.Parse(Core.ExactAmount(s),CultureInfo.InvariantCulture)*100));}
+   void EditRegionalSettings(){
+      if(inlineDraft!=null)throw new InvalidOperationException("Finish or cancel the transaction before changing regional settings.");
+      FileFormats selected=null;
+      App.CurrencyWindow((code,f)=>selected=f,true).ShowDialog();
+      if(selected==null||selected.Key==Core.Formats.Key)return;
+      var previous=Core.Formats;
+      Core.Call(Core.Req("save_regional_settings","formats",selected));
+      Core.UseUnit(Core.Unit,selected);
+      try{ReopenWorkspace(demo);}
+      catch{
+          Core.UseUnit(Core.Unit,previous);
+          Core.Call(Core.Req("save_regional_settings","formats",previous));throw;
+      }
+   }
+   void ReopenWorkspace(bool sample){
+      var next=new MainWindow(sample);
+      next.Show();Application.Current.MainWindow=next;Close();
+   }
+   void OpenFile(bool create,bool sample){
+      string oldFile=Core.Db,oldUnit=Core.Unit;var oldFormats=Core.Formats;
+      if(!App.ChooseFile(create,sample))return;
+      // WPF captures the culture in each binding when a grid is built.
+      if(Core.Unit!=oldUnit||Core.Formats.Key!=oldFormats.Key||Core.Db!=oldFile){
+          try{ReopenWorkspace(sample);}
+          catch{Core.Db=oldFile;Core.UseUnit(oldUnit,oldFormats);throw;}
+          return;
+      }
+      historyReady=false;previousPages.Clear();backLink.IsEnabled=false;allEntries.Content=holdings.Content=debts.Content=null;setupOffer.Visibility=Visibility.Collapsed;if(inAnnual)LeaveAnnual();CloseInline(false);paydays.Clear();automaticCutoffs.Clear();HideInspector();list.SelectedItem=null;selectedDate=null;calendarVisited=false;demo=sample;foldedAnnual.Clear();fileStatus.Content=demo?"Fictional household sample":"Local "+Core.Unit+" money file";Title="Moneywork - "+(demo?"Synthetic demo":System.IO.Path.GetFileName(Core.Db));budgetCalendar.IsChecked=false;variantAccount=0;budgetMonth.Text=(demo?new DateTime(2027,1,1):AkahuReader.Today).ToString("yyyy-MM");asOf.Text=demo?"2027-01-05":AkahuReader.Today.ToString("yyyy-MM-dd");LoadAccounts();RestoreBudget();RestoreBudgetMonth();tabs.SelectedIndex=0;RefreshBudget();RefreshReminderFiles();if(Selected!=null)tabs.SelectedIndex=4;historyReady=true;OfferSetup();}
    public string SmokeSummary(){return forecastSummary.Text;} public void RenderTo(string path){RenderElement((FrameworkElement)Content,path,1350,830);}
 public static void RenderElement(FrameworkElement root,string path,int width,int height,double dpi=96){root.Measure(new Size(width,height));root.Arrange(new Rect(0,0,width,height));root.UpdateLayout();var bmp=new System.Windows.Media.Imaging.RenderTargetBitmap((int)Math.Ceiling(width*dpi/96),(int)Math.Ceiling(height*dpi/96),dpi,dpi,PixelFormats.Pbgra32);bmp.Render(root);var png=new System.Windows.Media.Imaging.PngBitmapEncoder();png.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bmp));using(var file=File.Create(path)){png.Save(file);}}
 public void ExerciseNative(string folder){
@@ -444,6 +474,10 @@ public void ExerciseNative(string folder){
      Smoke=args.Contains("--smoke");var app=new Application();if(Smoke){app.ShutdownMode=ShutdownMode.OnExplicitShutdown;try{
        Appearance.Initialize(app);
        if(args.Length>3 && !(args.Length==5 && args[4]=="native")){
+           if(args.Length==5 && args[4]=="currency"){
+               MainWindow.ExerciseCurrency(args[3]);
+               File.WriteAllText(args[1],"PASS six file currencies, regional settings, date order, example import, holiday options and reopen");return;
+           }
            if(args.Length==5 && args[4]=="quickstart"){
                MainWindow.ExerciseQuickstart(args[3]);
                File.WriteAllText(args[1],"PASS welcome, fictional household, statement import and reopen");return;

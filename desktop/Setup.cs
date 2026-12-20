@@ -14,7 +14,7 @@ namespace Moneywork {
     static string AmountText(long cents){return (cents/100m).ToString("0.00",CultureInfo.InvariantCulture);}
     void OfferSetup(){if(accounts.Count==0)SetupWindow().ShowDialog();}
     Window SetupWindow(){
-        var w=new Window{Title="Set up an account",Width=880,Height=490,Background=Appearance.Get("Chrome"),WindowStartupLocation=WindowStartupLocation.CenterOwner};
+        var w=new Window{Title=accounts.Count==0?"New money file   ·   Set up your account":"Set up an account",Width=880,Height=490,Background=Appearance.Get("Chrome"),WindowStartupLocation=WindowStartupLocation.CenterOwner};
         if(IsLoaded)w.Owner=this;
         var root=new DockPanel{Background=Appearance.Get("Chrome")};
         w.Content=new Border{Padding=new Thickness(10),Background=Appearance.Get("Chrome"),Child=root};
@@ -25,11 +25,13 @@ namespace Moneywork {
         var bank=InstitutionPicker(null);bank.Width=270;
         Func<string> accountLabel=()=>name.Text+(String.IsNullOrWhiteSpace(bank.Text)?"":"   ·   "+bank.Text.Trim());
         var date=new DateInput("Opening date"){Name="OpeningDate",Text=AkahuReader.Today.ToString("yyyy-MM-dd"),Width=120};
-        var openingBox=new TextBox{Name="OpeningBalance",Text="0.00",Width=120};
+        var openingBox=new TextBox{Name="OpeningBalance",Text=Core.LocalAmount("0.00"),Width=120};
         Action<Panel,string,Control> field=(p,label,input)=>{var line=new StackPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(2)};var caption=Label(label);caption.Width=185;line.Children.Add(caption);line.Children.Add(input);p.Children.Add(line);};
         field(details,"Account name",name);field(details,"Account type",kind);
-        field(details,"Institution (optional)",bank);field(details,"Opening date (YYYY-MM-DD)",date);field(details,"Opening balance (NZD)",openingBox);
+        field(details,"Institution (optional)",bank);field(details,"Opening date ("+Core.Formats.Hint+")",date);field(details,"Opening balance ("+Core.Unit+")",openingBox);
         var source=new StackPanel();source.Children.Add(Label("Choose a statement, or leave the filename empty to start with the opening balance."));
+        source.Children.Add(Label("Check that the amounts are in "+Core.Unit+". Statements without a currency code use "+Core.Unit+"."));
+        source.Children.Add(Label("CSV accepts YYYY-MM-DD or "+(Core.Formats.dates=="mdy"?"MM/DD/YYYY":"DD/MM/YYYY")+". Enter amounts like "+1234.56m.ToString("0.00",Core.MoneyCulture)+"."));
         var filename=new TextBox{Name="StatementPath",Width=420};field(source,"OFX, QFX, QIF or CSV file",filename);
         source.Children.Add(Btn("_Browse...",()=>{var choose=new OpenFileDialog{Filter="Statements|*.ofx;*.qfx;*.qif;*.csv",CheckFileExists=true};if(choose.ShowDialog(w)==true)filename.Text=choose.FileName;}));
         var order=new ComboBox{ItemsSource=new[]{"Detect","Day / month / year","Month / day / year"},SelectedIndex=0,Width=180};field(source,"QIF date order",order);
@@ -66,7 +68,7 @@ namespace Moneywork {
                 var first=rows.Where(row=>row.Include).Select(row=>row.Date).OrderBy(day=>day,StringComparer.Ordinal).FirstOrDefault();
                 next.IsEnabled=first==null||String.CompareOrdinal(first,date.Text)>=0;
                 if(!next.IsEnabled){
-                    validation.Text="First selected entry is "+first+". Go back and set the opening date to "+first+" or earlier, or untick earlier entries.";
+                    validation.Text="First selected entry is "+Core.DateText(first)+". Go back and set the opening date to "+Core.DateText(first)+" or earlier, or untick earlier entries.";
                     validation.Visibility=Visibility.Visible;
                 }
                 long opening=ParseCents(openingBox.Text);
@@ -79,12 +81,12 @@ namespace Moneywork {
                 if(diff!=0){mismatch=true;suggested=checked(expected-movement);
                     figures.Text+="\nImplied opening for the selected entries: "+Core.Money(suggested.Value);
                     if(next.IsEnabled)apply.Visibility=Visibility.Visible;}
-            }catch(FormatException){figures.Text="Enter a valid amount in dollars and cents.";}catch(OverflowException){figures.Text="Amount exceeds the supported range.";}catch(Exception ex){figures.Text=ex.Message;}
+            }catch(FormatException){figures.Text="Enter a valid amount with up to two decimal places.";}catch(OverflowException){figures.Text="Amount exceeds the supported range.";}catch(Exception ex){figures.Text=ex.Message;}
         };
-        apply.Click+=(s,e)=>{if(suggested.HasValue){openingBox.Text=AmountText(suggested.Value);clearError();compare();}};
+        apply.Click+=(s,e)=>{if(suggested.HasValue){openingBox.Text=Core.LocalAmount(AmountText(suggested.Value));clearError();compare();}};
         closing.TextChanged+=(s,e)=>{clearError();compare();};openingBox.TextChanged+=(s,e)=>{clearError();compare();};w.Closed+=(s,e)=>clearError();
         nav.Children.Add(back);nav.Children.Add(next);nav.Children.Add(cancel);
-        Action draw=()=>{w.Width=page==0?550:page==2?Math.Min(1000,SystemParameters.WorkArea.Width):880;w.Height=page==0?310:490;heading.Text=new[]{"Account details","Import a statement","Review entries and categories"}[page];body.Content=new UIElement[]{details,source,review}[page];back.IsEnabled=page>0;next.Content=page==2?"_Finish":"_Next >";};
+        Action draw=()=>{w.Width=page==0?550:page==2?Math.Min(1000,SystemParameters.WorkArea.Width):880;w.Height=page==0?310:490;heading.Text=new[]{"Account details","Import a statement","Review entries and categories"}[page]+"   ·   "+Core.Unit;body.Content=new UIElement[]{details,source,review}[page];back.IsEnabled=page>0;next.Content=page==2?"_Finish":"_Next >";};
         back.Click+=(s,e)=>{if(page>0){clearError();page--;next.IsEnabled=true;draw();}};
         next.Click+=(s,e)=>{try{clearError();
             if(page==0){
@@ -98,7 +100,7 @@ namespace Moneywork {
                         if(new FileInfo(file).Length>3*1024*1024)throw new Exception("Import limit is 3 MiB.");
                         reviewedText=ReadStatement(file);var data=Core.Dict(Core.Call(Core.Req("statement_preview","id",0,"format",System.IO.Path.GetExtension(file).TrimStart('.').ToLowerInvariant(),"text",reviewedText,"date_order",qifOrder)));
                         imported=ReviewRows(data);
-                        if(data["closing"]!=null)reported=AmountText(Core.Num(data["closing"]));
+                        if(data["closing"]!=null)reported=Core.LocalAmount(AmountText(Core.Num(data["closing"])));
                     }
                     rows=imported;foreach(var row in rows)row.InclusionChanged+=()=>{clearError();compare();};refreshCategories();grid.ItemsSource=rows;
                     closing.Text=reported;closing.IsReadOnly=reported.Length!=0;
@@ -112,8 +114,8 @@ namespace Moneywork {
                 if(selected.Any(x=>x.Status!="new"&&x.Status!="possible_duplicate"))throw new Exception("Uncheck repeated provider IDs.");
                 bool ambiguous=selected.Any(x=>x.Status=="possible_duplicate");
                 if(ambiguous&&MessageBox.Show(w,"Import the selected possible duplicates as separate postings?","Confirm duplicates",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
-                var made=Core.Dict(Core.Call(Core.Req("setup_account","institution",bank.Text,"source_text",String.IsNullOrEmpty(loadedFile)?null:reviewedText,"source_name",System.IO.Path.GetFileName(loadedFile),"source_format",String.IsNullOrEmpty(loadedFile)?null:System.IO.Path.GetExtension(loadedFile).TrimStart('.').ToLowerInvariant(),"date_order",loadedOrder,"selected_indices",selected.Select(r=>rows.IndexOf(r)).ToArray(),"name",name.Text,"kind",kind.Text,"date",date.Text,"amount",openingBox.Text,"closing",closing.Text,"entries",selected.Select(x=>x.SetupPosting()).ToArray(),"remember_payees",RememberedRows(rows),"confirm_ambiguous",ambiguous)));
-                SelectNewAccount(Core.Num(made["id"]));if(selected.Count>0)OfferBudgetSetup();w.Close();return;
+                var made=Core.Dict(Core.Call(Core.Req("setup_account","institution",bank.Text,"source_text",String.IsNullOrEmpty(loadedFile)?null:reviewedText,"source_name",System.IO.Path.GetFileName(loadedFile),"source_format",String.IsNullOrEmpty(loadedFile)?null:System.IO.Path.GetExtension(loadedFile).TrimStart('.').ToLowerInvariant(),"date_order",loadedOrder,"selected_indices",selected.Select(r=>rows.IndexOf(r)).ToArray(),"name",name.Text,"kind",kind.Text,"date",InputDate(date),"amount",Core.ExactAmount(openingBox.Text),"closing",String.IsNullOrWhiteSpace(closing.Text)?"":Core.ExactAmount(closing.Text),"entries",selected.Select(x=>x.SetupPosting()).ToArray(),"remember_payees",RememberedRows(rows),"confirm_ambiguous",ambiguous)));
+                SelectNewAccount(Core.Num(made["id"]));OfferBudgetSetup();w.Close();return;
             }
             page++;draw();compare();
         }catch(Exception ex){validation.Text=ex.Message;validation.Visibility=Visibility.Visible;}};draw();System.Windows.Input.FocusManager.SetFocusedElement(w,name);return w;

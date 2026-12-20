@@ -39,8 +39,8 @@ namespace Moneywork {
         return new FrameworkElementAutomationPeer(this);
     }
     string DayText(ComparisonDay d){
-        if(scenarios)return ComparisonDay.Full(d.Date)+"   ·   NZD projected\nA "+Core.Money(d.SavedCents)+"\nB "+Core.Money(d.PostedCents)+"\nB less A "+ComparisonDay.Signed(d.GapCents);
-        return ComparisonDay.Full(d.Date)+"   ·   NZD\nSaved "+Core.Money(d.SavedCents)+"\n"+
+        if(scenarios)return ComparisonDay.Full(d.Date)+"   ·   "+Core.Unit+" projected\nA "+Core.Money(d.SavedCents)+"\nB "+Core.Money(d.PostedCents)+"\nB less A "+ComparisonDay.Signed(d.GapCents);
+        return ComparisonDay.Full(d.Date)+"   ·   "+Core.Unit+"\nSaved "+Core.Money(d.SavedCents)+"\n"+
             (d.PostedCents.HasValue?"Posted "+Core.Money(d.PostedCents)+"\nDifference "+ComparisonDay.Signed(d.GapCents):"No actual close");
     }
     public void Select(int index){
@@ -102,7 +102,7 @@ namespace Moneywork {
         return target<=scale?scale:target<=2m*scale?2m*scale:target<=5m*scale?5m*scale:10m*scale;
     }
     static string Axis(decimal cents,decimal tick){
-        return (cents<0?"−$":"$")+(Math.Abs(cents)/100m).ToString(tick>=100?"N0":"N2",CultureInfo.GetCultureInfo("en-NZ"));
+        return (cents<0?"−"+Core.Symbol:Core.Symbol)+(Math.Abs(cents)/100m).ToString(tick>=100?"N0":"N2",Core.MoneyCulture);
     }
     int DrawSteps(DrawingContext dc,Pen pen,Func<ComparisonDay,long?> value,Func<decimal,double> y){
         var shape=new StreamGeometry();int runs=0;
@@ -121,7 +121,7 @@ namespace Moneywork {
         shape.Freeze();dc.DrawGeometry(null,pen,shape);return runs;
     }
     void Legend(DrawingContext dc,Pen saved,Pen posted,Brush ink,Brush muted,Brush line){
-        Label(dc,"Daily close  ·  NZD",ink,14,9,true);
+        Label(dc,"Daily close  ·  "+Core.Unit,ink,14,9,true);
         dc.DrawLine(saved,new Point(154,17),new Point(184,17));
         Label(dc,scenarios?"A   forecast":"Saved forecast",ink,191,9);
         dc.DrawLine(posted,new Point(301,17),new Point(331,17));

@@ -269,7 +269,7 @@ namespace Moneywork {
         if(worthOptions==null)expandAssets=expandDebts=accounts.Count<=12;
         worthPoints=points;worthOptions=a;SyncWorthControls();
         worthScope.Text=(a.Title=="Net worth over time"?"":a.Title+"    ·    ")+ReportSpan(BudgetDate(a.From),BudgetDate(a.Through));
-        DesktopChrome.Help(worthScope,"Recorded balances in NZD. Change includes opening balances and revaluations.");
+        DesktopChrome.Help(worthScope,"Recorded balances in "+Core.Unit+". Change includes opening balances and revaluations.");
         BuildWorthComparison();
         bindingWorth=true;try{worthTable.ItemsSource=points;}finally{bindingWorth=false;}
         ChooseWorth(selected<0?points.Count-1:selected);

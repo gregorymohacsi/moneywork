@@ -68,7 +68,7 @@ namespace Moneywork {
         return rows;
     }
     static string WorkingCsv(IEnumerable<WorkingLine> rows,string period,string plan){
-        var csv=new StringBuilder("Period,Plan,Flow,Path,Type,Share of income,Planned NZD,Actual NZD,Difference NZD\r\n");
+        var csv=new StringBuilder("Period,Plan,Flow,Path,Type,Share of income,Planned "+Core.Unit+",Actual "+Core.Unit+",Difference "+Core.Unit+"\r\n");
         Func<decimal?,string> amount=v=>v.HasValue?v.Value.ToString("0.00",CultureInfo.InvariantCulture):"";
         foreach(var row in rows)csv.AppendLine(String.Join(",",CsvLabel(period),CsvLabel(plan),row.Flow,CsvLabel(row.Path),
             row.Basis,CsvLabel(row.Share),amount(row.Plan),amount(row.Actual),amount(row.Difference)));
@@ -76,7 +76,7 @@ namespace Moneywork {
     }
     void WorkingBudget(){
         RequireAccount();OpenMonthly(false);tabs.SelectedIndex=0;RefreshBudget();
-        var f=new EntryForm("Working budget","Household targets and recorded amounts in NZD"){Width=862};
+        var f=new EntryForm("Working budget","Household targets and recorded amounts in "+Core.Unit){Width=862};
         var navigation=new DockPanel();f.Detail(navigation);
         var period=DesktopType.Text("MWPaneTitle","");period.VerticalAlignment=VerticalAlignment.Center;
         period.TextWrapping=TextWrapping.Wrap;

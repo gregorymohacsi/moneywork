@@ -21,6 +21,8 @@ namespace Moneywork {
                 demoWindow.Selected.Balance==288448,"Unexpected opening demo account.");
             demoWindow.tabs.SelectedIndex=4;
             Check(demoWindow.overviewValues["low"].Contains("$2,697.48"),"Demo forecast does not match the guide.");
+            Check(demoWindow.homeBillCheck!=null&&Core.Num(demoWindow.homeBillCheck["cash_after_bills"])==269748&&
+                Equals(demoWindow.homeBillCheck["next_payday"],"2027-02-19"),"Demo checklist must use the next scheduled pay.");
             RenderElement((FrameworkElement)demoWindow.Content,Path.Combine(folder,"home.png"),1366,768);
             demoWindow.Close();demoWindow=null;
 

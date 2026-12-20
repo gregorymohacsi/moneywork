@@ -79,7 +79,7 @@ pub fn create(c: &mut Connection, v: &Value) -> Result<Value> {
         let format = get_str(v, "source_format")?;
         let source = crate::inbox::Source::new(get_str(v, "source_name")?, format, raw)?;
         let originals =
-            crate::parse_statement(format, raw, v["date_order"].as_str().unwrap_or("auto"))?;
+            crate::file_statement(&tx, format, raw, v["date_order"].as_str().unwrap_or("auto"))?;
         // A new setup account has no pre-existing postings. Compare all file rows against an empty account.
         let rows = preview(&tx, 0, &originals)?;
         let indices: Vec<usize> = serde_json::from_value(v["selected_indices"].clone())?;

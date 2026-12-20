@@ -145,6 +145,7 @@ pub struct Pair {
     estimates: Vec<Model>,
 }
 pub fn preview(c: &Connection, input: Start) -> Result<Pair> {
+    crate::currency::require_nz(c)?;
     if input.source.year != 2027 || input.source.source_year != 2027 || input.options.len() != 2 {
         return Err("Choose two versions from a 2027 calendar starter.".into());
     }
@@ -246,6 +247,7 @@ pub struct EditReview {
     ids: Vec<i64>,
 }
 pub fn preview_edit(c: &Connection, input: Update) -> Result<EditReview> {
+    crate::currency::require_nz(c)?;
     let p = year_plans::list(c, 2027)?
         .into_iter()
         .find(|p| p.id == input.plan && !p.archived)

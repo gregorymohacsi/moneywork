@@ -12,7 +12,7 @@ namespace Moneywork {
     internal const string Root="https://bank.invalid/v1/accounts/";
     internal static readonly TimeZoneInfo NZ=TimeZoneInfo.FindSystemTimeZoneById("New Zealand Standard Time");
     static readonly CultureInfo Inv=CultureInfo.InvariantCulture;
-    internal static DateTime Today{get{return TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow,NZ).Date;}}
+    internal static DateTime Today{get{return Core.IsNZ?TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow,NZ).Date:DateTime.Today;}}
     internal static string Iso(DateTime utc){return utc.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'",Inv);}
     internal static string Bound(DateTime day){
         return Iso(TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(day.Date,DateTimeKind.Unspecified),NZ).AddMilliseconds(-1));

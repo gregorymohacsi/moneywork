@@ -250,7 +250,7 @@ pub fn read(c: &Connection, account: i64, scope: Scope) -> Result<Calendar> {
         .into_iter().map(|(id,item)|json!({"change_id":id,"date":item.event.date,"name":item.event.name,"cents":item.event.cents})).collect();
     let mut cal = Calendar {
         account_id: account,
-        currency: "NZD",
+        currency: crate::currency::code(c)?,
         from,
         through,
         as_of,

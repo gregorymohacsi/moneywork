@@ -38,7 +38,7 @@ impl Default for Assumptions {
             replace: None,
             percent: 100,
             salary: 0,
-            pay_day: 18,
+            pay_day: 1,
             peer: 0,
             transfer: "0".into(),
             transfer_day: 1,
@@ -87,6 +87,7 @@ impl Assumptions {
         Ok(Some((year, plan.ids)))
     }
     fn validate(&self, c: &Connection, id: i64) -> Result<Option<crate::year_pay::Model>> {
+        if self.salary != 0 { crate::currency::require_nz(c)?; }
         if !(0..=500).contains(&self.percent)
             || !(1..=31).contains(&self.pay_day)
             || !(1..=31).contains(&self.transfer_day)
@@ -246,6 +247,7 @@ fn at(month: NaiveDate, d: u32) -> NaiveDate {
 }
 fn bounds(c: &Connection, id: i64, s: &Scope) -> Result<(NaiveDate, i64, BTreeMap<i64, i64>)> {
     let buffer = cents(&s.buffer)?;
+    if s.work != 0 { crate::currency::require_nz(c)?; }
     if !(1900..=9993).contains(&s.cut.year()) || buffer < 0 || !(-1..=1).contains(&s.work) {
         return Err("Check cutoff, working day and nonnegative buffer.".into());
     }
@@ -455,7 +457,7 @@ fn movements_with(
             } else if i.source=="estimated_pay" {
                 "Est. net pay"
             } else if i.source=="model_pay" || (i.source=="recurring" && primary && settings.replace.as_ref().is_some_and(|s|s.id==i.bill_id) && due.year()==2027){
-                "ACCIONA"
+                "Salary"
             } else if original.is_some() {
                 "Moved"
             } else if day != due {

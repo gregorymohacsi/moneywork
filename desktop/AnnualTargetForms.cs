@@ -134,7 +134,7 @@ namespace Moneywork {
         var after=choices.FirstOrDefault(m=>m.Date>source.Date);
         dest.SelectedIndex=after==null?choices.Count-1:choices.IndexOf(after);
         var amount=new TextBox{Name="TargetMoveAmount"};
-        form.Field("_To month",dest);form.Field("_Amount (NZD)",amount);
+        form.Field("_To month",dest);form.Field("_Amount ("+Core.Unit+")",amount);
         form.Detail(new TextBlock{Text="The annual category total stays the same. "+TargetsOnly,TextWrapping=TextWrapping.Wrap});
         form.Finish("Preview move",()=>{
             var to=choices[dest.SelectedIndex];

@@ -45,7 +45,7 @@ namespace Moneywork {
             InvalidateVisual();
         }
         string Describe(int i){
-            return "Cumulative planned surplus through "+ends[i]+" (NZD)\n"+
+            return "Cumulative planned surplus through "+ends[i]+" ("+Core.Unit+")\n"+
                 String.Join("\n",lines.Select(t=>t.Name+"   "+t.Exact(i)));
         }
         protected override void OnKeyDown(KeyEventArgs e){
@@ -74,7 +74,7 @@ namespace Moneywork {
             if(lines.Length>0&&step>0)ToolTip=Describe(Index(e.GetPosition(this).X));
         }
         FormattedText Text(string s,Brush b,bool bold=false){
-            return new FormattedText(s,CultureInfo.GetCultureInfo("en-NZ"),FlowDirection.LeftToRight,
+            return new FormattedText(s,Core.MoneyCulture,FlowDirection.LeftToRight,
                 bold?DesktopType.Strong:DesktopType.Regular,DesktopType.Helper,b,VisualTreeHelper.GetDpi(this).PixelsPerDip);
         }
         static decimal Interval(decimal target){
@@ -98,7 +98,7 @@ namespace Moneywork {
             decimal lo=Math.Floor(values.Min()/tick)*tick,hi=Math.Ceiling(values.Max()/tick)*tick;
             if(hi==lo){lo-=tick;hi+=tick;}
             Func<decimal,double> y=v=>bottom-(double)((v-lo)/(hi-lo))*(bottom-top);
-            Func<decimal,string> label=v=>(v<0?"-$":"$")+(Math.Abs(v)/100m).ToString(tick>=100?"N0":"N2",CultureInfo.GetCultureInfo("en-NZ"));
+            Func<decimal,string> label=v=>(v<0?"-"+Core.Symbol:Core.Symbol)+(Math.Abs(v)/100m).ToString(tick>=100?"N0":"N2",Core.MoneyCulture);
             left=Math.Max(Text(label(hi),ink).Width,Text(label(lo),ink).Width)+24;
             step=(ActualWidth-left-28)/11;
             double cursor=Center(selected);
@@ -110,7 +110,7 @@ namespace Moneywork {
             }
             dc.DrawLine(new Pen(accent,1){DashStyle=DashStyles.Dot},new Point(cursor,top-6),new Point(cursor,bottom+7));
             for(int i=0;i<12;i++){
-                var t=Text(CultureInfo.GetCultureInfo("en-NZ").DateTimeFormat.GetAbbreviatedMonthName(i+1),selected==i?accent:muted,selected==i);
+                var t=Text(Core.MoneyCulture.DateTimeFormat.GetAbbreviatedMonthName(i+1),selected==i?accent:muted,selected==i);
                 dc.DrawText(t,new Point(Center(i)-t.Width/2,bottom+10));
                 if(selected==i)dc.DrawLine(new Pen(accent,2),new Point(cursor-14,ActualHeight-4),new Point(cursor+14,ActualHeight-4));
             }

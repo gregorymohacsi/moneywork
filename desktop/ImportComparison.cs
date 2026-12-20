@@ -56,7 +56,7 @@ namespace Moneywork {
         var top=new StackPanel();DockPanel.SetDock(top,Dock.Top);body.Children.Add(top);
         var title=DesktopChrome.Bar();
         var net=DesktopChrome.Section("File net   "+Core.SignedMoney(data["net"]));DockPanel.SetDock(net,Dock.Right);title.Children.Add(net);
-        title.Children.Add(DesktopChrome.Section( "Statement review     ·     "+data["account"]+"     ·     NZD"));
+        title.Children.Add(DesktopChrome.Section( "Statement review     ·     "+data["account"]+"     ·     "+Core.Unit));
         top.Children.Add(title);
         string context=origin+"     ·     "+rows.Count+" rows";
         if(data["date_order"]!=null)context+="     ·     "+data["date_order"].ToString().ToUpperInvariant();
@@ -159,7 +159,7 @@ namespace Moneywork {
                 if(selected!=null){
                     string action=(string)selected["kind"];
                     if(action=="Manual")details="Keep existing payee, category, splits and memo";
-                    else if(action=="Transfer"||action=="Card repayment")details="Both postings kept   ·   Household spending $0.00";
+                    else if(action=="Transfer"||action=="Card repayment")details="Both postings kept   ·   Household spending "+Core.Symbol+"0.00";
                     if(Equals(a["conflict"],""))reason.Text=selected["confidence"]+"%   ·   "+selected["reason"];
                     right.Display(selected,action+"   ·   "+selected["source"]+"   ·   "+selected["category"]+"\n"+details);
                 }else{

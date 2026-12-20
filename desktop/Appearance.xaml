@@ -283,15 +283,6 @@
                 </Border>
             </DockPanel>
         </Border>
-        <DataTemplate.Triggers>
-            <DataTrigger Binding="{Binding Name}" Value="ASB">
-                <Setter TargetName="BankSymbol" Property="Visibility" Value="Collapsed"/>
-                <Setter TargetName="BankBadge" Property="Background" Value="#FFFFCC00"/>
-                <Setter TargetName="BankBadge" Property="Padding" Value="6,0"/>
-                <Setter TargetName="BankLabel" Property="Foreground" Value="#FF15191C"/>
-                <Setter TargetName="BankLabel" Property="FontWeight" Value="Bold"/>
-            </DataTrigger>
-        </DataTemplate.Triggers>
     </DataTemplate>
     <Style x:Key="MWCategoryBand" TargetType="GroupItem">
         <Setter Property="Template">

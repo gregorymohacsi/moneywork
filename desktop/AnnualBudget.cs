@@ -33,7 +33,7 @@ namespace Moneywork {
         }
          public string Source;
         public long[] PostingIds;
-        static string Digits(object n){return n==null?"—":(Core.Num(n)/100m).ToString("N2",CultureInfo.GetCultureInfo("en-NZ"));}
+        static string Digits(object n){return n==null?"—":(Core.Num(n)/100m).ToString("N2",Core.MoneyCulture);}
         public static AnnualValue Amount(object raw,bool summary,bool total,string scope,bool result=false,bool cycle=false){
             var d=Core.Dict(raw);var plan=d["planned"];var actual=d["actual"];
             string basis=d.ContainsKey("target_source")?(string)d["target_source"]:"";
@@ -157,7 +157,7 @@ namespace Moneywork {
             pair.Children.Add(value);body.Children.Add(pair);
         }
         return new Border{Background=Appearance.Get("Stripe"),Child=body,
-            ToolTip="Household budget result in NZD. Positive is surplus, negative is shortfall. This is not a bank balance."};
+            ToolTip="Household budget result in "+Core.Unit+". Positive is surplus, negative is shortfall. This is not a bank balance."};
     }
     void SetAnnualResult(AnnualValue total,string through){
         fullResult.Text=Core.SignedMoney(total.Planned);postedResult.Text=Core.SignedMoney(total.Actual);
@@ -201,7 +201,7 @@ namespace Moneywork {
         ApplyLedgerSurface(annualGrid);
         VirtualizingPanel.SetScrollUnit(annualGrid,ScrollUnit.Item);
         annualGrid.RowHeight=Math.Ceiling(DesktopType.AnnualLine*2)+1;annualGrid.CanUserReorderColumns=false;annualGrid.EnableColumnVirtualization=false;
-        AutomationProperties.SetName(annualGrid,"Calendar year household budget. Plan above recorded actual in NZD.");
+        AutomationProperties.SetName(annualGrid,"Calendar year household budget. Plan above recorded actual in "+Core.Unit+".");
         AutomationProperties.SetHelpText(annualGrid,"Arrows select a cell. F4 shows details. Space toggles a group. F2 edits a category. Enter opens Monthly. Shift+Enter inspects postings. Ctrl+G toggles the chart. Marked targets are overrides. A dash means unset or unavailable.");
         panel.Children.Add(annualGrid);
         AddAnnualColumn("Caption",187,"Category");AddAnnualColumn("Total",96,"Year total");
@@ -290,10 +290,10 @@ namespace Moneywork {
             inAnnual=true;monthlySheet.Visibility=Visibility.Collapsed;annualSheet.Visibility=Visibility.Visible;
             yearPrevious.IsEnabled=date.Year>1;yearNext.IsEnabled=date.Year<9998;
             yearPicker.Content="Annual   "+date.ToString("yyyy",CultureInfo.InvariantCulture)+"  ▾";
-            annualScope.Text=FixedBudget?"Fixed · "+BudgetSpan(months[0].Start,months[11].End)+" · NZD":"Household NZD";
+            annualScope.Text=FixedBudget?"Fixed · "+BudgetSpan(months[0].Start,months[11].End)+" · "+Core.Unit:"Household "+Core.Unit;
             string measure=(string)annualMode.SelectedItem;
-            if(annualMode.SelectedIndex==4)annualScope.Text="Posted + dated commitments · NZD";
-            if(annualMode.SelectedIndex==3)annualScope.Text="Actual less plan · NZD";
+            if(annualMode.SelectedIndex==4)annualScope.Text="Posted + dated commitments · "+Core.Unit;
+            if(annualMode.SelectedIndex==3)annualScope.Text="Actual less plan · "+Core.Unit;
             AutomationProperties.SetName(annualGrid,annualScope.Text+". "+measure);
             annualScope.ToolTip="Posted activity through "+asOf.Text+". Periods follow posting dates regardless of payday timing.";
             annualGrid.Columns[0].Header=ColumnLabel("Category","",(string)annualMode.ToolTip);

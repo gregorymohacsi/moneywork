@@ -96,7 +96,7 @@ namespace Moneywork {
         var scope=new ComboBox{Name="ValueAccount",ItemsSource=eligible,DisplayMemberPath="Name",MinHeight=27,VerticalContentAlignment=VerticalAlignment.Center};
         var through=new DateInput{Name="ValueThrough",Text=inReport?reportThrough??spendThrough:asOf.Text,
             MinHeight=27,VerticalContentAlignment=VerticalAlignment.Center};
-        var head=DesktopChrome.Bar();head.Children.Add(DesktopChrome.Section("Account values   ·   NZD"));top.Children.Add(head);
+        var head=DesktopChrome.Bar();head.Children.Add(DesktopChrome.Section("Account values   ·   "+Core.Unit));top.Children.Add(head);
         var metric=DesktopType.Text("MWFigure");metric.Name="ValueWorth";metric.Margin=new Thickness(4,6,4,2);
         var context=MixText("","Muted");context.Name="ValueContext";context.Margin=new Thickness(4,0,4,7);
         var table=GridBase();table.AutoGenerateColumns=false;table.CanUserSortColumns=false;
@@ -137,7 +137,7 @@ namespace Moneywork {
         var fields=new Grid{Margin=new Thickness(0,4,0,0)};
         fields.ColumnDefinitions.Add(new ColumnDefinition());fields.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(166)});
         fields.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(90)});
-        fields.Children.Add(EntryField("_Account",scope));var date=EntryField("_Through (YYYY-MM-DD)",through);Grid.SetColumn(date,1);
+        fields.Children.Add(EntryField("_Account",scope));var date=EntryField("_Through ("+Core.Formats.Hint+")",through);Grid.SetColumn(date,1);
         fields.Children.Add(date);Grid.SetColumn(show,2);fields.Children.Add(show);top.Children.Add(fields);top.Children.Add(metric);top.Children.Add(context);
         var footer=new DockPanel{Margin=new Thickness(0,6,0,0)};
         var close=Btn("_Close",w.Close);close.IsCancel=true;DockPanel.SetDock(close,Dock.Right);footer.Children.Add(close);
@@ -174,12 +174,12 @@ namespace Moneywork {
         bool portfolio=account.Type=="Investment";
         string help=portfolio?"Use the same basis each time. For investments excluding wallet cash, enter zero for wallet. For a total including cash, deduct only the wallet amount already tracked separately.":
             "Use the closing balance from your statement. The register and spending room will stay unchanged.";
-        var f=new EntryForm("Record account value",account.Name+"   ·   NZD\n"+help);
+        var f=new EntryForm("Record account value",account.Name+"   ·   "+Core.Unit+"\n"+help);
         var date=new DateInput{Name="ValueDate",Text=day};
         var source=new TextBox{Name="ValueSource",MaxLength=80};
         var total=new TextBox{Name="ValueTotal",TextAlignment=TextAlignment.Right};
         var wallet=new TextBox{Name="ValueWallet",TextAlignment=TextAlignment.Right};
-        f.Field("_As of (YYYY-MM-DD)",date);f.Field("S_ource",source);
+        f.Field("_As of ("+Core.Formats.Hint+")",date);f.Field("S_ource",source);
         f.Field(portfolio?"Portfolio _total":"Closing _balance",total);
         if(portfolio)f.Field("_Wallet counted elsewhere",wallet);
         var status=MixText("","Muted");status.Name="ValueReview";
@@ -202,7 +202,7 @@ namespace Moneywork {
             clear();
             try{
                 var r=Core.Dict(AccountAction(account.Id,"preview_account_value","as_of",InputDate(date),"source",source.Text,
-                    "total",total.Text,"wallet_elsewhere",portfolio?wallet.Text:null)["review"]);
+                    "total",Core.ExactAmount(total.Text),"wallet_elsewhere",portfolio?Core.ExactAmount(wallet.Text):null)["review"]);
                 status.Tag=r;status.Foreground=Appearance.Get("Ink");
                 status.Text="In net worth   "+Core.Money(r["value_cents"])+"   ·   Posted balance stays "+Core.Money(r["register_cents"])+
                     (r["supersedes"]!=null?"\nCorrection replaces "+Core.Money(r["previous_worth_cents"])+" for this date. Both records are kept.":"");

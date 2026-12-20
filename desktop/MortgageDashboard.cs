@@ -68,7 +68,7 @@ namespace Moneywork {
                 MortgageTerms term;saved.TryGetValue(l.Id.ToString(),out term);return new DebtPlan{Loan=l,Terms=term};}).ToList();
         var root=new DockPanel{Margin=new Thickness(12,5,12,12)};
         var bar=Toolbar(root);
-        bar.Children.Add(CaptionText("   "+OverviewDate(day,"d MMM yyyy")+"   ·   NZD     ","Ink",13,true));
+        bar.Children.Add(CaptionText("   "+OverviewDate(day,"d MMM yyyy")+"   ·   "+Core.Unit+"     ","Ink",13,true));
         bar.Children.Add(DesktopChrome.Tool(Btn("Property and loan records",()=>{assetFile=Core.Db;assetDay=day;tabs.SelectedIndex=6;}),DesktopChrome.Open));
         var picker=new ComboBox{ItemsSource=properties,DisplayMemberPath="Name",MinWidth=130,Margin=new Thickness(6,3,4,3)};
         if(properties.Count>0)bar.Children.Add(picker);

@@ -16,7 +16,7 @@ namespace Moneywork {
             main=App.OpenFixtureThroughWelcome(file,true);
             Core.Call(Core.Req("new_account","name","Everyday","kind","Everyday","date","2027-03-01","amount","3220"));
             Core.Call(Core.Req("new_account","name","Rainy day","kind","Savings","date","2027-03-01","amount","1250"));
-            var terms=new[]{120000,136000}.Select((n,i)=>new {name=i==0?"ACCIONA base":"ACCIONA uplift",terms=new {base_dollars=n,first_month=4,uplift_bps=i*500,uplift_start=4,uplift_end=12}}).ToArray();
+            var terms=new[]{120000,136000}.Select((n,i)=>new {name=i==0?"Salary base":"Salary uplift",terms=new {base_dollars=n,first_month=4,uplift_bps=i*500,uplift_start=4,uplift_end=12}}).ToArray();
             var review=AccountAction(0,"preview_salary_versions","source",new {year=2027,source_year=2027,text="Income / Salary=5200\nHousehold / Groceries=780"},"category","Income / Salary","options",terms);
             AccountAction(0,"save_salary_versions","review",review["review"],"approve",true);
             Core.Call(Core.Req("finish_statement","id",1,"start","2027-03-01","end","2027-03-31","opening","3220","closing","3220","cleared",new long[0]));
@@ -56,7 +56,7 @@ namespace Moneywork {
             Check(Core.Num(Core.Dict(Core.Dict(data["active"])["room"])["safe"])==12427,"Unexpected baseline payday estimate.");
             Shot(folder,"Baseline");buffer.Text="350";Reload();
             Click(this,"_New…");
-            Field(Editor,"CashName").Text="ACCIONA + savings";
+            Field(Editor,"CashName").Text="Salary + savings";
             Field(Editor,"CashPercent").Text="90";
             Controls<ComboBox>(Editor).Single(b=>b.Name=="CashSalary").SelectedIndex=2;
             Controls<ComboBox>(Editor).Single(b=>b.Name=="CashPeer").SelectedIndex=1;
@@ -64,7 +64,7 @@ namespace Moneywork {
             RenderElement((FrameworkElement)Editor.Content,Path.Combine(folder,"Assumptions.png"),490,570);
             Click(Editor,"_Save scenario");
             Check(Id(right)>0&&data!=null,"Scenario save failed. "+status.Text);
-            Check(movements.Any(x=>x.Kind=="ACCIONA")&&movements.Any(x=>x.Kind=="Transfer"),"Salary or transfer missing.");
+            Check(movements.Any(x=>x.Kind=="Salary")&&movements.Any(x=>x.Kind=="Transfer"),"Salary or transfer missing.");
             Check(Core.Dict(Core.Dict(data["active"])["room"])["safe"]!=null,"Spending room unavailable. "+status.Text);
             Shot(folder,"Forecast");
             Press(plot,Key.End,Keyboard.KeyDownEvent);Check(daily.SelectedIndex==89,"End did not select last day.");
@@ -92,7 +92,7 @@ namespace Moneywork {
         }
         internal void Reopen(){
             Check(history.Items.Count==1&&right.Items.Count==2,"Saved scenario or spending forecast lost.");
-            right.SelectedIndex=1;Check(movements.Any(x=>x.Kind=="ACCIONA"),"Salary link lost.");
+            right.SelectedIndex=1;Check(movements.Any(x=>x.Kind=="Salary"),"Salary link lost.");
             Click(this,"_Edit B…");Field(Editor,"CashPercent").Text="65";Click(Editor,"Cancel");
             Check(Core.Num(Core.Dict(((Option)right.SelectedItem).Row["settings"])["percent"])==90,"Cancel altered scenario.");
         }

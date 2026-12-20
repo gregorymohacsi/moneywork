@@ -3,7 +3,7 @@ use crate::{account, dispatch, position};
 
 fn seed() -> Connection {
     let c = db(":memory:").unwrap();
-    account(&c, "ASB Everyday", "Everyday", "2027-01-01", 120000).unwrap();
+    account(&c, "Bridge Bank Everyday", "Everyday", "2027-01-01", 120000).unwrap();
     account(&c, "Fictional joint", "Savings", "2027-01-01", 50000).unwrap();
     c
 }
@@ -28,8 +28,8 @@ fn intentional_label_only_scope_approval_and_stale_clear() {
     assert_eq!(first["revision"], 0);
     assert!(call(&mut c, 0, json!({"type":"account_institution"})).is_err());
     assert!(call(&mut c, 1, json!({"type":"accounts","through":"2027-02-01"})).is_err());
-    let request = proposal(&mut c, 1, "  ASB ");
-    assert_eq!(request["reviewed"]["proposed"], "ASB");
+    let request = proposal(&mut c, 1, "  Bridge Bank ");
+    assert_eq!(request["reviewed"]["proposed"], "Bridge Bank");
     let mut reject = request.clone();
     reject["approve"] = json!(false);
     assert!(call(&mut c, 1, reject).is_err());
@@ -43,11 +43,11 @@ fn intentional_label_only_scope_approval_and_stale_clear() {
     assert!(!c.table_exists(None, "account_institutions").unwrap());
     call(&mut c, 1, request.clone()).unwrap();
     assert!(call(&mut c, 1, request.clone()).is_err());
-    assert_eq!(details(&mut c, 1)["institution"], "ASB");
+    assert_eq!(details(&mut c, 1)["institution"], "Bridge Bank");
     let other = details(&mut c, 2);
     assert!(other["institution"].is_null());
-    assert!(!other.to_string().contains("ASB"));
-    let move_it = proposal(&mut c, 1, "Rabobank");
+    assert!(!other.to_string().contains("Bridge Bank"));
+    let move_it = proposal(&mut c, 1, "Leaf Savings");
     let clear = proposal(&mut c, 1, " ");
     call(&mut c, 1, clear).unwrap();
     assert!(call(&mut c, 1, move_it).is_err());
@@ -59,12 +59,12 @@ fn intentional_label_only_scope_approval_and_stale_clear() {
 #[test]
 fn atomic_setup_validation_and_no_implicit_assignment() {
     let mut c = seed();
-    let mut setup = json!({"command":"setup_account","name":"Fictional portfolio","kind":"Investment","amount":"120.45","date":"2027-03-01","entries":[],"institution":"Sharesies","closing":"120.46"});
+    let mut setup = json!({"command":"setup_account","name":"Fictional portfolio","kind":"Investment","amount":"120.45","date":"2027-03-01","entries":[],"institution":"Summit Funds","closing":"120.46"});
     assert!(dispatch(&mut c, setup.clone()).is_err());
     assert!(!c.table_exists(None, "account_institutions").unwrap());
     setup["closing"] = json!("120.45");
     let id = dispatch(&mut c, setup).unwrap()["id"].as_i64().unwrap();
-    assert_eq!(details(&mut c, id)["institution"], "Sharesies");
+    assert_eq!(details(&mut c, id)["institution"], "Summit Funds");
     for bad in [json!(false), json!("two\nlines"), json!("e".repeat(81))] {
         assert!(dispatch(&mut c,json!({"command":"new_account","name":"Test","kind":"Cash","date":"2027-03-01","amount":"15","institution":bad})).is_err());
     }
@@ -85,7 +85,7 @@ fn grouping_is_metadata_only_in_both_local_views() {
     let reg = crate::register(&c, 1).unwrap();
     let old_revision = revision(&c, 1).unwrap();
     for id in [1, 2] {
-        let req = proposal(&mut c, id, "ASB");
+        let req = proposal(&mut c, id, "Bridge Bank");
         call(&mut c, id, req).unwrap();
     }
     let snapshot = call(&mut c, 0, json!({"type":"accounts","through":"2027-01-31"})).unwrap();
@@ -93,7 +93,7 @@ fn grouping_is_metadata_only_in_both_local_views() {
     assert_eq!(rows[0]["Balance"], 117947);
     assert_eq!(rows[1]["Balance"], 52053);
     for item in snapshot["position"]["balances"].as_array().unwrap() {
-        assert_eq!(item["institution"], "ASB");
+        assert_eq!(item["institution"], "Bridge Bank");
         let row = &rows[item["id"].as_u64().unwrap() as usize - 1];
         assert_eq!(row["institution"], item["institution"]);
         assert_eq!(row["Balance"], item["balance"]);

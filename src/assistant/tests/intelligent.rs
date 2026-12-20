@@ -6,8 +6,8 @@ const WEEK: &str = "Date,Unique Id,Payee,Amount,Memo,Type
 2027-01-06,n2,Kauri Dental,-28.90,POS,DEBIT
 2027-01-06,n3,Transfer to rainy day,-125.00,,XFER
 2027-01-07,n4,Visa repayment,-250.00,,DEBIT
-2027-01-08,n5,EFTPOS NEW WORLD 15,-100.01,Hamilton,POS
-2027-01-09,n6,Waikato Power,-125.35,Autopay,DEBIT
+2027-01-08,n5,EFTPOS NEW WORLD 15,-100.01,Riverside,POS
+2027-01-09,n6,Example Power,-125.35,Autopay,DEBIT
 2027-01-10,n7,Tui Cafe,-6.40,Flat white,POS
 2027-01-10,n8,Tui Cafe,-6.40,Flat white,POS";
 
@@ -29,7 +29,7 @@ fn seed(c: &mut Connection) {
     dispatch(c,json!({"command":"save_split","id":1,"entry_id":1,"revision":0,"parts":[{"category":"Health","amount":"25"},{"category":"Other","amount":"3.90"}]})).unwrap();
     for (name, due, value, category) in [
         ("Koru Payroll", "2027-01-06", "2200", "Salary"),
-        ("Waikato Power", "2027-01-11", "-120", "Power"),
+        ("Example Power", "2027-01-11", "-120", "Power"),
     ] {
         dispatch(c,json!({"command":"save_bill","id":1,"source":"once","bill_id":0,"name":name,"start":due,"end":"","amount":value,"category":category,"frequency":"monthly"})).unwrap();
     }
@@ -37,7 +37,7 @@ fn seed(c: &mut Connection) {
 fn rule() -> Value {
     json!({"name":"Food and supplies","priority":10,"enabled":true,"conditions":[
         {"group":1,"field":"Payee","op":"Regex","value":"^EFTPOS NEW WORLD [0-9]+"},
-        {"group":1,"field":"Description","op":"Starts with","value":"hami"},
+        {"group":1,"field":"Description","op":"Starts with","value":"rive"},
         {"group":1,"field":"Account","op":"Exact","value":"Everyday"},
         {"group":1,"field":"Type","op":"Exact","value":"Payment"},
         {"group":1,"field":"Amount","op":"Between","value":"50","upper":"300"},
@@ -225,7 +225,7 @@ fn historical_preview_protects_edits_undo_checks_exact_state() {
     let mut c = db(":memory:").unwrap();
     seed(&mut c);
     let r = rule();
-    let id=dispatch(&mut c,json!({"command":"add_entry","id":1,"date":"2027-01-22","payee":"Paknsave Te Rapa","category":"Uncategorised","amount":"-110.01","memo":"family list"})).unwrap()["id"].clone();
+    let id=dispatch(&mut c,json!({"command":"add_entry","id":1,"date":"2027-01-22","payee":"Paknsave Central","category":"Uncategorised","amount":"-110.01","memo":"family list"})).unwrap()["id"].clone();
     dispatch(&mut c,json!({"command":"add_entry","id":1,"date":"2027-01-23","payee":"Paknsave","category":"Personal","amount":"-210.13"})).unwrap();
     let before = register(&c, 1).unwrap();
     let preview =
@@ -260,7 +260,7 @@ fn historical_preview_protects_edits_undo_checks_exact_state() {
     assert!(call(&mut c, 1, undo).is_err());
     let restored = register(&c, 1).unwrap();
     assert_eq!(restored["balance"], before["balance"]);
-    assert_eq!(restored["rows"][2]["Payee"], "Paknsave Te Rapa");
+    assert_eq!(restored["rows"][2]["Payee"], "Paknsave Central");
     assert_eq!(restored["rows"][2]["Tags"], "");
     assert_eq!(restored["rows"][2]["Category"], "Uncategorised");
     let changed = call(&mut c, 1, json!({"type":"preview_rule","rule":saved})).unwrap();
@@ -349,7 +349,7 @@ fn frequencies_date_ranges_priority_conflicts_flags_and_stale_rules() {
 fn matching_tolerances_and_competing_occurrences_cannot_double_apply() {
     let mut c = db(":memory:").unwrap();
     seed(&mut c);
-    let text = "Date,Unique Id,Payee,Amount\n2027-01-09,b1,Waikato Power,-125.35\n2027-01-10,b2,Waikato Power,-125.37";
+    let text = "Date,Unique Id,Payee,Amount\n2027-01-09,b1,Example Power,-125.35\n2027-01-10,b2,Example Power,-125.37";
     let d = draft(&mut c, text);
     assert_eq!(d["rows"][0]["advice"]["exception"], true);
     let before = register(&c, 1).unwrap();
@@ -366,7 +366,7 @@ fn matching_tolerances_and_competing_occurrences_cannot_double_apply() {
 fn discrepancies_suggest_only_and_unchanged_future_uses_the_plan() {
     let mut c = db(":memory:").unwrap();
     seed(&mut c);
-    let data = "Date,Unique Id,Payee,Amount\n2027-01-09,u1,Waikato Power,-125.35\n2027-02-12,u2,Waikato Power,-126.36";
+    let data = "Date,Unique Id,Payee,Amount\n2027-01-09,u1,Example Power,-125.35\n2027-02-12,u2,Example Power,-126.36";
     let d = draft(&mut c, data);
     call(&mut c, 1, accept(&d)).unwrap();
     let series = crate::bill_review::variances(&c, 1).unwrap();
@@ -383,16 +383,16 @@ fn discrepancies_suggest_only_and_unchanged_future_uses_the_plan() {
 fn one_manual_payment_can_retire_its_occurrence_without_duplicate_cash() {
     let mut c = db(":memory:").unwrap();
     seed(&mut c);
-    let original=dispatch(&mut c,json!({"command":"add_entry","id":1,"date":"2027-01-11","amount":"-120","payee":"Waikato Power","memo":"Keep me","category":"Utilities"})).unwrap();
+    let original=dispatch(&mut c,json!({"command":"add_entry","id":1,"date":"2027-01-11","amount":"-120","payee":"Example Power","memo":"Keep me","category":"Utilities"})).unwrap();
     let d = draft(
         &mut c,
-        "Date,Unique Id,Payee,Amount\n2027-01-09,pow,Waikato Power,-122.01",
+        "Date,Unique Id,Payee,Amount\n2027-01-09,pow,Example Power,-122.01",
     );
     let n = d["rows"][0]["advice"]["choices"]
         .as_array()
         .unwrap()
         .iter()
-        .position(|v| v["occurrence"]["payee"] == "Waikato Power")
+        .position(|v| v["occurrence"]["payee"] == "Example Power")
         .unwrap();
     assert!(
         call(

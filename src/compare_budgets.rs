@@ -199,7 +199,7 @@ pub fn read(c: &Connection, req: Request) -> Result<Report> {
     let year = req.year.or(default_year).or_else(|| years.first().copied());
     let mut report = Report {
         scope: "household",
-        currency: "NZD",
+        currency: crate::currency::code(c)?,
         metric: "cumulative_planned_surplus",
         anchor_day: 1,
         year,

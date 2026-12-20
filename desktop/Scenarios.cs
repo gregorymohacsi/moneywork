@@ -74,10 +74,10 @@ namespace Moneywork {
         foreach(var field in new[]{new {Label="Date",Box=date},new {Label="Description",Box=description},new {Label="Signed amount",Box=amount}}){inputs.Children.Add(Label(field.Label));inputs.Children.Add(field.Box);}
         area.Children.Add(inputs);var budgetFields=new WrapPanel();area.Children.Add(budgetFields);var cat=new ComboBox{ItemsSource=Categories,Text="Uncategorised",SelectedIndex=0,IsEditable=true,Width=165};var flow=new ComboBox{ItemsSource=new[]{"Auto","Income","Expense"},SelectedIndex=0,Width=95};budgetFields.Children.Add(Label("Budget category"));budgetFields.Children.Add(cat);budgetFields.Children.Add(Label("Adjust"));budgetFields.Children.Add(flow);var actions=new StackPanel{Orientation=Orientation.Horizontal};area.Children.Add(actions);
         Func<Change> read=()=>{
-            DateTime.ParseExact(date.Text,"yyyy-MM-dd",CultureInfo.InvariantCulture);
+            InputDate(date);
             long n=ParseCents(amount.Text);
             if(n==0 || String.IsNullOrWhiteSpace(description.Text))throw new Exception("Enter a description and a nonzero amount.");
-            return new Change{Category=cat.Text,Flow=flow.Text,Date=date.Text,Description=description.Text.Trim(),Amount=n/100m};
+            return new Change{Category=cat.Text,Flow=flow.Text,Date=InputDate(date),Description=description.Text.Trim(),Amount=n/100m};
         };
         actions.Children.Add(Btn("_Add change",()=>{var row=read();rows.Add(row);grid.SelectedItem=row;}));
         actions.Children.Add(Btn("_Replace selected",()=>{if(grid.SelectedIndex<0)throw new Exception("Select a change first.");rows[grid.SelectedIndex]=read();}));

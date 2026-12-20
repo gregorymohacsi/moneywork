@@ -29,19 +29,19 @@ partial class MainWindow {
     void NewAccount(){NewAccountOfType("Everyday");}
     void NewInvestment(){NewAccountOfType("Investment");}
     void NewAccountOfType(string initialType){
-        var f=new EntryForm("Add account","Opening balance in NZD. Enter debt as a negative amount.");
+        var f=new EntryForm("Add account","Opening balance in "+Core.Unit+". Enter debt as a negative amount.");
         var name=new TextBox{Name="AccountName"};
         var type=Choice("AccountType",AccountTypes,initialType);
         var bank=InstitutionPicker(null);
         var date=new DateInput{Name="OpeningDate",Text=AkahuReader.Today.ToString("yyyy-MM-dd",CultureInfo.InvariantCulture)};
-        var amount=new TextBox{Name="OpeningBalance",Text="0.00"};
+        var amount=new TextBox{Name="OpeningBalance",Text=Core.LocalAmount("0.00")};
         f.Field("Account _name",name);f.Field("Account _type",type);
         f.Field("_Institution (optional)",bank);
-        f.Field("Opening _date (YYYY-MM-DD)",date);f.Field("Opening _balance",amount);
+        f.Field("Opening _date ("+Core.Formats.Hint+")",date);f.Field("Opening _balance",amount);
         f.Finish("Create account",()=>{
             if(String.IsNullOrWhiteSpace(name.Text))throw new Exception("Enter an account name.");
             var made=Core.Dict(Core.Call(Core.Req("new_account","name",name.Text,"kind",type.Text,
-                "date",InputDate(date),"amount",amount.Text,"institution",bank.Text)));
+                "date",InputDate(date),"amount",Core.ExactAmount(amount.Text),"institution",bank.Text)));
             return ()=>Safe(()=>SelectNewAccount(Core.Num(made["id"])));
         });Present(f);
     }

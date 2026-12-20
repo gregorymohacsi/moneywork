@@ -298,7 +298,7 @@ pub fn preview(c: &Connection, change: Change) -> Result<Review> {
             date(&value.as_of)?;
             let (total, wallet) = valuation::amounts("Investment", value)?;
             json!({
-                "name":name.trim(),"kind":"Investment","opening":0,"currency":"NZD",
+                "name":name.trim(),"kind":"Investment","opening":0,"currency":crate::currency::code(c)?,
                 "day":value.as_of,"source":value.source.trim(),"total_cents":total,
                 "wallet_elsewhere_cents":wallet,"value_cents":total-wallet
             })

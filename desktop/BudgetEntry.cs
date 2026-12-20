@@ -9,12 +9,17 @@ using System.Windows.Input;
 
 namespace Moneywork {
  partial class MainWindow {
-    // Accept amounts copied from the NZD columns. Validate grouping before
+    // Accept amounts copied from money columns. Validate grouping before
     // removing it so that a decimal comma cannot turn 12,50 into 1250.
     static bool BudgetAmount(string text,out decimal value){
         value=0;
         string amount=text.Trim();
-        if(amount.StartsWith("$",StringComparison.Ordinal))amount=amount.Substring(1).TrimStart();
+        if(amount.StartsWith(Core.Symbol,StringComparison.Ordinal))amount=amount.Substring(Core.Symbol.Length).TrimStart();
+        if(Core.Comma){
+            if(!Regex.IsMatch(amount,@"\A(?:(?:[0-9]+|[0-9]{1,3}(?:\.[0-9]{3})+)(?:,[0-9]{0,2})?|,[0-9]{1,2})\z"))
+                return ValidAmount(amount,true,out value);
+            return ValidAmount(amount.Replace(".",""),true,out value);
+        }
         if(!Regex.IsMatch(amount,@"\A(?:(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)(?:\.[0-9]{0,2})?|\.[0-9]{1,2})\z"))return false;
         return ValidAmount(amount.Replace(",",""),true,out value);
     }
@@ -22,12 +27,12 @@ namespace Moneywork {
         decimal value;
         if(!BudgetAmount(box.Text,out value)){
             box.Focus();box.SelectAll();
-            throw new Exception("Enter an amount such as 250 or $1,250.50. Use 0 for a zero budget.");
+            throw new Exception("Enter an amount such as 250 or " +1250.50m.ToString("C2",Core.MoneyCulture)+". Use 0 for a zero budget.");
         }
         return value.ToString("0.00",CultureInfo.InvariantCulture);
     }
     static bool BudgetKeystroke(TextCompositionEventArgs e){
-        return Keyboard.Modifiers==ModifierKeys.None&&e.Text.Length==1&&"0123456789.".Contains(e.Text);
+        return Keyboard.Modifiers==ModifierKeys.None&&e.Text.Length==1&&(Core.Comma?"0123456789.,":"0123456789.").Contains(e.Text);
     }
     static void BeginBudgetTyping(EntryForm form,TextBox box,string first){
         if(first==null)return;

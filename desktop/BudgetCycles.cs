@@ -41,7 +41,7 @@ partial class MainWindow {
         var month=inAnnual?SelectedMonth.Code:BudgetFirst();
         var form=new EntryForm("Household budget basis","Fixed periods stay on schedule even when pay arrives early.");
         var mode=Choice("BudgetBasis",new[]{"Calendar month","Fixed start day"},FixedBudget?"Fixed start day":"Calendar month");
-        var days=Choice("BudgetAnchor",Enumerable.Range(2,27).Select(n=>n.ToString()).ToArray(),FixedBudget?budgetDay.ToString():"18");
+        var days=Choice("BudgetAnchor",Enumerable.Range(2,27).Select(n=>n.ToString()).ToArray(),FixedBudget?budgetDay.ToString():"2");
         form.Field("_Period",mode);
         form.Field("_Starts on day",days);
         var range=new TextBlock{Name="BasisPreview",FontWeight=FontWeights.SemiBold,TextWrapping=TextWrapping.Wrap};

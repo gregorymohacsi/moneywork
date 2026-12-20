@@ -12,24 +12,35 @@ namespace Moneywork {
             try{File.Delete(file);}catch(IOException){}catch(UnauthorizedAccessException){}
         }
     }
-    static void SelectDb(string path,string command){
-        string previous=Core.Db;Core.Db=path;try{Core.Call(Core.Req(command));}catch{Core.Db=previous;throw;}
+    static void SelectDb(string path,string command,string unit=null,FileFormats formats=null){
+        string previous=Core.Db;
+        Core.Db=path;
+        try{
+            if(unit!=null)Core.UseUnit((string)Core.Call(Core.Req("create_file","currency",unit,"formats",formats)),FileFormats.Read());
+            else {
+                Core.Call(Core.Req(command));
+                Core.UseUnit((string)Core.Call(Core.Req("file_currency")),FileFormats.Read());
+            }
+        }catch{Core.Db=previous;throw;}
     }
     static void NewSample(string command){
         string path=Path.Combine(Path.GetTempPath(),"Moneywork-Demo-"+Guid.NewGuid().ToString("N")+".sqlite");
         try{SelectDb(path,command);}catch{if(File.Exists(path))File.Delete(path);throw;}
         if(!Smoke)demoFiles.Add(path);
     }
-    static void CreateMoneyFile(string path){
+    static void CreateMoneyFile(string path,string unit="NZD",FileFormats formats=null){
         using(var reserved=new FileStream(path,FileMode.CreateNew,FileAccess.Write,FileShare.None)){}
-        SelectDb(path,"accounts");
+        SelectDb(path,"create_file",unit,formats);
     }
     public static bool ChooseFile(bool create,bool demo){
         if(demo){NewSample("sample_household");return true;}
         if(create){
+            string unit=null;FileFormats formats=null;
+            CurrencyWindow((code,fm)=>{unit=code;formats=fm;}).ShowDialog();
+            if(unit==null)return false;
             var f=new SaveFileDialog{Filter="Moneywork database (*.sqlite)|*.sqlite",FileName="Household.sqlite"};
             if(f.ShowDialog()!=true)return false;
-            CreateMoneyFile(f.FileName);return true;
+            CreateMoneyFile(f.FileName,unit,formats);return true;
         }
         var op=new OpenFileDialog{Filter="Moneywork database (*.sqlite)|*.sqlite",CheckFileExists=true};
         if(op.ShowDialog()!=true)return false;SelectDb(op.FileName,"accounts");return true;
@@ -39,24 +50,24 @@ namespace Moneywork {
         var w=new Window{Title="Moneywork",Width=445,SizeToContent=SizeToContent.Height,WindowStartupLocation=WindowStartupLocation.CenterScreen,ResizeMode=ResizeMode.NoResize,Background=Appearance.Get("Chrome")};
         var panel=new StackPanel();w.Content=new Border{Background=w.Background,Padding=new Thickness(14),Child=panel};
         panel.Children.Add(new TextBlock{Text="Moneywork",Style=DesktopType.Role("MWTitle"),Margin=new Thickness(0,0,0,3)});
-        panel.Children.Add(new TextBlock{Text="Personal finance   ·   NZD   ·   Local files",Foreground=Appearance.Get("Ink"),Margin=new Thickness(0,0,0,12)});
+        panel.Children.Add(new TextBlock{Text="Personal finance   ·   Local files",Foreground=Appearance.Get("Ink"),Margin=new Thickness(0,0,0,12)});
         Action<string,bool,bool> choice=(label,create,sample)=>{
             var b=new Button{Content=label,IsDefault=sample,HorizontalContentAlignment=HorizontalAlignment.Left,Margin=new Thickness(0,2,0,2),Padding=new Thickness(8,5,8,5)};
             b.Click+=(s,e)=>{try{if(choose(create,sample)){open(new MainWindow(sample));w.Close();}}catch(Exception ex){if(Smoke)throw;MessageBox.Show(w,ex.Message,"Moneywork",MessageBoxButton.OK,MessageBoxImage.Warning);}};
             panel.Children.Add(b);
         };
         choice("Explore a _fictional household",false,true);
-        panel.Children.Add(new TextBlock{Text="Try a budget, bills and a car repair. The demo starts fresh each time. Use a new file for your own records.",TextWrapping=TextWrapping.Wrap,Foreground=Appearance.Get("Ink"),Margin=new Thickness(8,2,8,12)});
+        panel.Children.Add(new TextBlock{Text="Try the NZD demo. It starts fresh each time. Create a new file to choose your currency, date format and week start.",TextWrapping=TextWrapping.Wrap,Foreground=Appearance.Get("Ink"),Margin=new Thickness(8,2,8,12)});
         choice("_Create a new money file...",true,false);choice("_Open an existing money file...",false,false);
         var restore=new Button{Content="_Restore backup as copy...",HorizontalContentAlignment=HorizontalAlignment.Left,
             Margin=new Thickness(0,2,0,2),Padding=new Thickness(8,5,8,5)};
         restore.Click+=(s,e)=>SnapshotWindow.Open(w,true);panel.Children.Add(restore);return w;
     }
-    public static MainWindow OpenFixtureThroughWelcome(string file,bool create){
+    public static MainWindow OpenFixtureThroughWelcome(string file,bool create,string unit="NZD",FileFormats formats=null){
         if(!Smoke)throw new InvalidOperationException();
         MainWindow result=null;var welcome=Welcome(w=>result=w,(newFile,sample)=>{
             if(newFile!=create||sample)throw new Exception("Wrong welcome choice.");
-            if(create)CreateMoneyFile(file);else SelectDb(file,"accounts");return true;});
+            if(create)CreateMoneyFile(file,unit,formats);else SelectDb(file,"accounts");return true;});
         MainWindow.ChooseFixtureWelcome(welcome,create);return result;
     }
     static void CheckWelcomeSample(string folder){

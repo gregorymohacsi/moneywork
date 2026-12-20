@@ -78,14 +78,14 @@ namespace Moneywork {
             foreach(var a in cash){
                 var line=new DockPanel();panel.Children.Add(line);
                 string key=a.Id.ToString();
-                var number=new TextBox{Width=104,Text=floors.ContainsKey(key)?(string)floors[key]:"0.00",Margin=new Thickness(4),ToolTip="Minimum balance (NZD)"};
+                var number=new TextBox{Width=104,Text=floors.ContainsKey(key)?(string)floors[key]:"0.00",Margin=new Thickness(4),ToolTip="Minimum balance ("+Core.Unit+")"};
                 inputs[a.Id]=number;DockAt(line,number,Dock.Right);
                 var check=new CheckBox{Content=a.Name+(a.Id==account?"   (funding)":""),Tag=a.Id,Margin=new Thickness(4),
                     IsChecked=ids.Contains(a.Id),IsEnabled=a.Id!=account};
                 line.Children.Add(check);selectedAccounts.Add(check);
             }
             form.Detail(new ScrollViewer{Content=panel,MaxHeight=275,VerticalScrollBarVisibility=ScrollBarVisibility.Auto});
-            var policy=new ComboBox{ItemsSource=new[]{"Scheduled dates","NZ prior workday","NZ next workday"},
+            var policy=new ComboBox{ItemsSource=Core.WorkdayOptions,
                 SelectedIndex=Array.IndexOf(new long[]{0,-1,1},Core.Num(Scope(draft)["work"]))};
             form.Field("Bill _dates",policy);
             form.Detail(Hint("Project payments use exact calendar days. Changing the account set returns reference A to the cash baseline."));
@@ -93,7 +93,7 @@ namespace Moneywork {
                 var next=Copy(draft);var scope=Scope(next);
                 scope["work"]=new[]{0,-1,1}[policy.SelectedIndex];
                 var list=new[]{account}.Concat(selectedAccounts.Where(b=>b.IsEnabled&&b.IsChecked==true).Select(b=>(long)b.Tag)).ToArray();
-                var limits=new Map();foreach(var id in list){InputAmount(inputs[id],true);limits[id.ToString()]=inputs[id].Text.Trim();}
+                var limits=new Map();foreach(var id in list){InputAmount(inputs[id],true);limits[id.ToString()]=Core.ExactAmount(inputs[id].Text);}
                 next["floors"]=limits;
                 if(!ids.SequenceEqual(list)){scope["accounts"]=list;next["pin"]=next["compare"]=scope["left"]=0;}
                 Change(Copy(next));return null;
@@ -105,6 +105,7 @@ namespace Moneywork {
             input.Focus();throw new Exception(message);
         }
         void Employment(){
+            if(!Core.IsNZ)return;
             EnsureApplied();
             var form=new EntryForm("Employment & salary","Model 2027 monthly take-home pay. Changes here apply only to this programme.");
             var version=new ComboBox{Name="PayVersion"};var rule=new ComboBox{Name="PayRule"};
@@ -114,14 +115,14 @@ namespace Moneywork {
             var rules=new List<Pick>{new Pick{Name="Add a monthly deposit"}};rules.AddRange(pay);
             Select(version,versions,existing==null?0:Core.Num(existing["version"])==0?-1:Core.Num(existing["version"]));
             Select(rule,rules,existing!=null?(existing["replace"]==null?0:Core.Num(Core.Dict(existing["replace"])["id"])):pay.Count==1?pay[0].Id:0);
-            var day=new TextBox{Name="PayDay",Text=existing==null?"18":existing["day"].ToString()};
+            var day=new TextBox{Name="PayDay",Text=existing==null?"1":existing["day"].ToString()};
             form.Field("_Salary version",version);form.Field("_Replace income",rule);form.Field("Day of month",day);
             var salary=new TextBox{Name="GrossPay"};var rate=new TextBox{Name="Raise"};
             string[] months=Enumerable.Range(4,9).Select(m=>new DateTime(2027,m,1).ToString("MMMM",CultureInfo.InvariantCulture)).ToArray();
             var start=new ComboBox{Name="EmploymentStart",ItemsSource=months};
             var from=new ComboBox{Name="RaiseFrom",ItemsSource=months};
             var until=new ComboBox{Name="RaiseUntil",ItemsSource=months};
-            form.Field("Annual _gross ($)",salary);form.Field("_First full month",start);
+            form.Field("Annual _gross ("+Core.Symbol+")",salary);form.Field("_First full month",start);
             form.Field("Increase (%)",rate);form.Field("Increase from",from);form.Field("Increase through",until);
             Action update=()=>{
                 bool enabled=Selected(version).Id!=0;
@@ -151,7 +152,7 @@ namespace Moneywork {
                 var next=Copy(draft);
                 next["employment"]=Selected(version).Id==0?null:new Map{{"version",Math.Max(0,Selected(version).Id)},{"replace",Selected(rule).Row},
                     {"day",Selected(rule).Id==0?Whole(day,day.Text,"Enter a deposit day from 1 to 31.",1,31):1},{"terms",new Map{
-                    {"base_dollars",Whole(salary,salary.Text,"Enter annual gross in whole dollars from 1 to 2000000.",1,2000000)},{"first_month",start.SelectedIndex+4},
+                    {"base_dollars",Whole(salary,salary.Text,"Enter annual gross in whole units from 1 to 2000000.",1,2000000)},{"first_month",start.SelectedIndex+4},
                     {"uplift_bps",checked((int)(InputAmount(rate,true)*100))},{"uplift_start",from.SelectedIndex+4},{"uplift_end",until.SelectedIndex+4}}}};
                 Change(next);return null;
             });ShowForm(form,GuideTopic.Pay);
@@ -235,13 +236,13 @@ namespace Moneywork {
             var deadline=new DateInput{Name="Deadline",Text=(string)a["deadline"]??"",ToolTip="Leave blank for the forecast end"};
             var repeat=new ComboBox{Name="Frequency",ItemsSource=new[]{"Once","Weekly","Fortnightly","Monthly","Annual"}};
             repeat.SelectedIndex=Array.IndexOf(new[]{"","weekly","fortnightly","monthly","annual"},(string)a["frequency"]);
-            f.Field(wizard?"_Project name":"_Activity",text);f.Field("_Type",kind);f.Field(wizard?"Total cost ($)":"Cost / receipt ($)",amount);f.Field("_Category",category);
+            f.Field(wizard?"_Project name":"_Activity",text);f.Field("_Type",kind);f.Field(wizard?"Total cost ("+Core.Symbol+")":"Cost / receipt ("+Core.Symbol+")",amount);f.Field("_Category",category);
             f.Field("Earliest _start",date);f.Field("Search starts on",weekday);
             f.Field("Scheduled start",scheduled);f.ShowField(scheduled,scheduled.Text!="");
             scheduled.ToolTip="Clear to return to the earliest start. Scheduling again uses the original constraint.";
             f.Field("_Duration (days)",duration);f.Field("Finish by (optional)",deadline);f.Field("_Repeat",repeat);
             var floor=new TextBox{Name="ProjectReserve",Text=(string)Scope(draft)["buffer"]};
-            if(wizard)f.Field("Minimum reserve ($)",floor);
+            if(wizard)f.Field("Minimum reserve ("+Core.Symbol+")",floor);
             var repeatHint=Hint("Enter the amount for one occurrence. The duration sets how many days the repeat runs, starting on the first day.");
             f.Detail(repeatHint);
             var payments=new RowEditor();var links=new RowEditor();
@@ -260,7 +261,7 @@ namespace Moneywork {
             };
             foreach(var m in Maps(a["payments"]))stage((string)m["label"],Core.Num(m["offset"])==-1?"Finish":m["offset"].ToString(),(string)m["share"]);
             var stages=payments.Body("Payments    /    Day offset    /    Share","+ Payment",()=>stage("","0",""));
-            var explanation=Hint("Leave empty to pay in full at the start. Use 0 for the first day, type a day offset or choose Finish. Shares must add to 100% or the exact dollar cost.");
+            var explanation=Hint("Leave empty to pay in full at the start. Use 0 for the first day, type a day offset or choose Finish. Shares must add to 100% or the exact cost.");
             f.Detail(stages);f.Detail(explanation);
             var others=Choices(draft["items"]).Where(p=>p.Id!=id).ToList();
             Action<long,string,string> link=(from,relation,lag)=>{
@@ -294,10 +295,10 @@ namespace Moneywork {
                 if(String.IsNullOrWhiteSpace(text.Text)){text.Focus();throw new Exception("Enter a name for this activity.");}
                 if(!milestone)InputAmount(amount,false);
                 if(wizard){
-                    InputAmount(floor,true);Scope(next)["buffer"]=floor.Text.Trim();
+                    InputAmount(floor,true);Scope(next)["buffer"]=Core.ExactAmount(floor.Text);
                     if(Day(InputDate(date))<first)throw new Exception("Choose a start after Actuals to, from "+ComparisonDay.Full(Iso(first))+" onwards.");
                 }
-                var row=new Map{{"id",id},{"name",text.Text.Trim()},{"kind",kind.SelectedItem},{"amount",milestone?"0":amount.Text.Trim()},
+                var row=new Map{{"id",id},{"name",text.Text.Trim()},{"kind",kind.SelectedItem},{"amount",milestone?"0":Core.ExactAmount(amount.Text)},
                     {"category",category.Text.Trim()},{"start",InputDate(date)},{"duration",milestone?1:Whole(duration,duration.Text,"Enter a duration of at least one whole day.",1)},
                     {"deadline",String.IsNullOrWhiteSpace(deadline.Text)?null:InputDate(deadline)},
                     {"cascade",cascade.IsChecked==true},{"weekday",kind.SelectedIndex==0?weekday.SelectedIndex:0},{"scheduled",String.IsNullOrWhiteSpace(scheduled.Text)?null:InputDate(scheduled)},

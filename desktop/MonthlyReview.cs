@@ -64,7 +64,7 @@ namespace Moneywork {
             step(key,title,hint,open,grid);
         };
         inspect("missing","Uncategorised transactions","",missing);
-        inspect("new","Unusual expenses","$100+ purchases or splits at payees absent last month",unusual);
+        inspect("new","Unusual expenses",Core.Symbol+"100+ purchases or splits at payees absent last month",unusual);
         var report=ReadStatement(first.Year,cut);int index=first.Month-1;
         var targets=report.Lines.Where(l=>l.Flow=="Expense"&&!l.IsGroup&&report.Number(l,index,1)>0).ToList();
         var over=targets.Where(l=>report.Number(l,index,0)>report.Number(l,index,1)).ToList();

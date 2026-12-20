@@ -25,9 +25,9 @@ namespace Moneywork {
     // foreign layouts require a decision. Never use the last number as a close.
     static string BankText(string raw,ObservableCollection<BankLine> rows){
         var lines=raw.Split(new[]{'\r','\n'},StringSplitOptions.RemoveEmptyEntries).Select(s=>s.Trim()).ToArray();
-        const string money=@"([+\-−]?\s*\$?\s*[0-9][0-9,]*\.[0-9]{2})";
+        string money=@"([+\-−]?\s*"+Regex.Escape(Core.Symbol)+@"?\s*[0-9][0-9,]*\.[0-9]{2})";
         int title=Array.FindIndex(lines,s=>Regex.IsMatch(s,@"^Today\s+\$[0-9,]+\.[0-9]{2}$",RegexOptions.IgnoreCase));
-        bool known=title>=0&&lines.Any(s=>Regex.IsMatch(s,@"^CARD\s+[0-9]{4}\s+",RegexOptions.IgnoreCase));
+        bool known=Core.IsNZ&&title>=0&&lines.Any(s=>Regex.IsMatch(s,@"^CARD\s+[0-9]{4}\s+",RegexOptions.IgnoreCase));
         BankLine last=null;
         foreach(string text in lines.Skip(known?title+1:0)){
             if(known&&Regex.IsMatch(text,@"^Yesterday\b",RegexOptions.IgnoreCase))break;

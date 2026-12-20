@@ -36,7 +36,7 @@ namespace Moneywork {
         edit.Children.Add(Label("Category"));var category=new ComboBox{ItemsSource=Categories,IsEditable=true,Width=180};edit.Children.Add(category);
         top.Children.Add(feedback);var matches=new ComboBox{Name="ReceiptMatches",DisplayMemberPath="Label",MinWidth=380};
         var matchBar=new WrapPanel();top.Children.Add(matchBar);matchBar.Children.Add(matches);
-        var paid=new CheckBox{Name="Paid",Content="I verified this is a paid NZD expense",Margin=new Thickness(4)};
+        var paid=new CheckBox{Name="Paid",Content="I verified this is a paid "+Core.Unit+" expense",Margin=new Thickness(4)};
         var distinct=new CheckBox{Name="Distinct",Content="I reviewed the matches and this is a separate payment",Margin=new Thickness(4)};
         top.Children.Add(paid);top.Children.Add(distinct);
         var status=Label("");status.TextWrapping=TextWrapping.Wrap;top.Children.Add(status);
@@ -49,12 +49,12 @@ namespace Moneywork {
         category.SelectionChanged+=(s,e)=>invalidate();paid.Unchecked+=(s,e)=>invalidate();distinct.Unchecked+=(s,e)=>invalidate();
         actions.Children.Add(Btn("_Extract fields",()=>{
             var d=Core.Dict(Assistant("extract_receipt","text",raw.Text)["fields"]);
-            payee.Text=(string)d["merchant"];day.Text=(string)d["date"]??"";total.Text=d["total_cents"]==null?"":AmountText(Core.Num(d["total_cents"]));currency.Text=(string)d["currency"]??"";category.Text=(string)d["category"];
+            payee.Text=(string)d["merchant"];day.Text=(string)d["date"]??"";total.Text=d["total_cents"]==null?"":Core.LocalAmount(AmountText(Core.Num(d["total_cents"])));currency.Text=(string)d["currency"]??"";category.Text=(string)d["category"];
             feedback.Text=(d["gst_cents"]==null?"":"GST "+Core.Money(d["gst_cents"])+". ")+String.Join(" ",Core.Arr(d["warnings"]).Select(Convert.ToString));
         }));
         Action find=()=>{
-            if(currency.Text.Trim().ToUpperInvariant()!="NZD")throw new Exception("Check the source and enter the confirmed NZD amount and currency.");
-            var rows=Core.Arr(Assistant("receipt_matches","date",day.Text,"total",total.Text)["rows"]).Select(Core.Dict).Select(d=>new ReceiptMatch{Id=Core.Num(d["id"]),Label=(string)d["date"]+"   "+(string)d["payee"]+"   "+Core.Money(d["cents"])}).ToList();
+            if(currency.Text.Trim().ToUpperInvariant()!=Core.Unit)throw new Exception("Check the source and enter the confirmed "+Core.Unit+" amount and currency.");
+            var rows=Core.Arr(Assistant("receipt_matches","date",day.Text,"total",Core.WireNumber(total.Text))["rows"]).Select(Core.Dict).Select(d=>new ReceiptMatch{Id=Core.Num(d["id"]),Label=(string)d["date"]+"   "+(string)d["payee"]+"   "+Core.Money(d["cents"])}).ToList();
             matches.ItemsSource=rows;matches.SelectedIndex=-1;checkedMatches=true;token=null;status.Text=rows.Count+" register matches by amount within 31 days.";
         };
         matchBar.Children.Add(Btn("Find _matches",find));
@@ -64,7 +64,7 @@ namespace Moneywork {
         }));
         buttons.Children.Add(Btn("Prepare _draft",()=>{
             if(!checkedMatches) find();
-            var reviewed=new Dictionary<string,object>{{"date",day.Text},{"payee",payee.Text},{"total",total.Text},{"currency",currency.Text.Trim().ToUpperInvariant()},{"category",category.Text},{"paid",paid.IsChecked==true}};
+            var reviewed=new Dictionary<string,object>{{"date",day.Text},{"payee",payee.Text},{"total",Core.WireNumber(total.Text)},{"currency",currency.Text.Trim().ToUpperInvariant()},{"category",category.Text},{"paid",paid.IsChecked==true}};
             var d=Assistant("draft_receipt","reviewed",reviewed,"distinct_payment",distinct.IsChecked==true);token=(string)d["token"];
             status.Text="Review payment of "+Core.Money(ParseCents(total.Text))+" to "+payee.Text+" on "+day.Text+" before posting.";
         }));

@@ -23,7 +23,7 @@ namespace Moneywork {
             !scenarioDays.Select(Core.Dict).Any(d=>Core.Arr(d["events"]).Length!=0);
         graph.SetDays(dates,baseDays.Select(o=>Core.Num(Core.Dict(o)["balance"])).ToArray(),
             scenarioDays.Select(o=>Core.Num(Core.Dict(o)["balance"])).ToArray(),limit,
-            budgetCalendar.IsChecked==true?(DateTime?)DateTime.ParseExact(asOf.Text,"yyyy-MM-dd",CultureInfo.InvariantCulture):null,"NZD",carried);
+            budgetCalendar.IsChecked==true?(DateTime?)DateTime.ParseExact(asOf.Text,"yyyy-MM-dd",CultureInfo.InvariantCulture):null,Core.Unit,carried);
         var lowDay=Core.Dict(scenarioDays[graph.LowIndex]);long lowCash=Core.Num(lowDay["balance"]);
         bool historical=budgetCalendar.IsChecked==true && String.CompareOrdinal((string)Core.Dict(baseDays.Last())["date"],asOf.Text)<=0;
         var horizon=baseDays.Select(Core.Dict).Where(d=>historical||budgetCalendar.IsChecked!=true||String.CompareOrdinal((string)d["date"],asOf.Text)>0);
@@ -32,7 +32,7 @@ namespace Moneywork {
         if(!historical&&(CurrentVariant!=null&&CurrentVariant.Id!=0||!usesLedger))forecastSummary.Text+="    |    Scenario low "+Core.Money(lowCash)+" · "+OverviewDate((string)lowDay["date"],"d MMM");
         forecastSummary.Text+="    |    Closing "+Core.Money(Core.Dict(scenarioDays.Last())["balance"]);
         if(CurrentVariant!=null && CurrentVariant.Id!=0)forecastSummary.Text+="    |    Baseline close "+Core.Money(Core.Dict(baseDays.Last())["balance"]);
-        if(lowCash<limit)forecastSummary.Text+="    |    Below buffer by "+(((decimal)limit-lowCash)/100m).ToString("C2",CultureInfo.GetCultureInfo("en-NZ"));
+        if(lowCash<limit)forecastSummary.Text+="    |    Below buffer by "+(((decimal)limit-lowCash)/100m).ToString("C2",Core.MoneyCulture);
         var negative=scenarioDays.Select(Core.Dict).FirstOrDefault(d=>(historical||budgetCalendar.IsChecked!=true||String.CompareOrdinal((string)d["date"],asOf.Text)>0)&&Core.Num(d["balance"])<0);
         if(negative!=null)forecastSummary.Text+="    |    First negative "+OverviewDate((string)negative["date"],"d MMM");
         if(usesLedger){
@@ -45,7 +45,7 @@ namespace Moneywork {
             }else if(Core.Num(calendarCoverage["forecast_events"])==0&&!historical){forecastSummary.Text+="    |    No scheduled baseline activity";}
             if(Core.Num(calendarCoverage["later_postings"])>0)forecastSummary.Text+="    |    "+calendarCoverage["later_postings"]+" later postings · Check cutoff";
             if(calendarCoverage["cutoff_close"]!=null&&Core.Num(calendarCoverage["cutoff_close"])<limit&&String.CompareOrdinal(calendarCutoff,(string)Core.Dict(baseDays[0])["date"])>=0){
-                forecastSummary.Text+="\nCutoff "+Core.Money(calendarCoverage["cutoff_close"])+" · "+(((decimal)limit-Core.Num(calendarCoverage["cutoff_close"]))/100m).ToString("C2",CultureInfo.GetCultureInfo("en-NZ"))+" below buffer.";
+                forecastSummary.Text+="\nCutoff "+Core.Money(calendarCoverage["cutoff_close"])+" · "+(((decimal)limit-Core.Num(calendarCoverage["cutoff_close"]))/100m).ToString("C2",Core.MoneyCulture)+" below buffer.";
             }
         }
         forecastSummary.Text=forecastSummary.Text.Replace("    |    ","    ·    ");

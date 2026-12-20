@@ -57,8 +57,8 @@ namespace Moneywork {
         readonly long account;
         readonly ComboBox left=new ComboBox{Name="FirstScenario",DisplayMemberPath="Name",MinHeight=25};
         readonly ComboBox right=new ComboBox{Name="SecondScenario",DisplayMemberPath="Name",MinHeight=25};
-        readonly TextBox cut=new DateInput{Name="CompareCutoff",Width=120};
-        readonly TextBox through=new DateInput{Name="CompareThrough",Width=120};
+        readonly DateInput cut=new DateInput{Name="CompareCutoff",Width=120};
+        readonly DateInput through=new DateInput{Name="CompareThrough",Width=120};
         readonly TextBlock overview=new TextBlock{FontSize=DesktopType.Pane,FontWeight=FontWeights.SemiBold,VerticalAlignment=VerticalAlignment.Center,
             TextTrimming=TextTrimming.CharacterEllipsis,Margin=new Thickness(5,0,5,0)};
         readonly TextBlock notice=new TextBlock{TextWrapping=TextWrapping.Wrap,Margin=new Thickness(5,6,4,5)};
@@ -91,7 +91,7 @@ namespace Moneywork {
             var dates=new StackPanel{Orientation=Orientation.Horizontal};
             foreach(var control in new UIElement[]{ForSelector("_As of",cut),cut,ForSelector("  _Through",through),through,host.Btn("_Compare",Reload)})
                 dates.Children.Add(control);
-            DockAt(top,dates,Dock.Right);overview.Text=selected.Name+"    ·    NZD";
+            DockAt(top,dates,Dock.Right);overview.Text=selected.Name+"    ·    "+Core.Unit;
             overview.ToolTip=selected.Name;top.Children.Add(overview);DockAt(root,top,Dock.Top);
             var picks=new Grid{Background=Appearance.Get("Header")};
             for(int i=0;i<5;i++)picks.ColumnDefinitions.Add(new ColumnDefinition{Width=i==1||i==3?new GridLength(1,GridUnitType.Star):GridLength.Auto});
@@ -119,7 +119,7 @@ namespace Moneywork {
             var grids=new Grid();grids.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(405)});
             grids.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)});
             Grid.SetRow(grids,2);panes.Children.Add(grids);
-            days=host.ComparisonGrid("ScenarioDays","Projected daily closes in NZD. Enter for movements through this day.");
+            days=host.ComparisonGrid("ScenarioDays","Projected daily closes in "+Core.Unit+". Enter for movements through this day.");
             events=host.ComparisonGrid("ScenarioEvidence","Forecast movements. Enter to inspect the selected source and its dates.");
             host.AddColumn(days,"Date","Caption",96,false);host.AddColumn(days,"A","Saved",95,true);
             host.AddColumn(days,"B","Posted",95,true);host.AddColumn(days,"B − A","Gap",92,true);
@@ -130,7 +130,7 @@ namespace Moneywork {
             };
             days.Columns[3].MinWidth=90;events.Columns[0].MinWidth=154;
             var dayPane=new DockPanel{Margin=new Thickness(0,0,6,0)};
-            DockAt(dayPane,new TextBlock{Text="Daily close    ·    NZD",Background=Appearance.Get("LedgerBand"),
+            DockAt(dayPane,new TextBlock{Text="Daily close    ·    "+Core.Unit,Background=Appearance.Get("LedgerBand"),
                 Foreground=Appearance.Get("LedgerBandInk"),FontWeight=FontWeights.SemiBold,Padding=new Thickness(8,6,0,6),Height=30},Dock.Top);
             dayPane.Children.Add(days);grids.Children.Add(dayPane);
             var evidence=new DockPanel();Grid.SetColumn(evidence,1);grids.Children.Add(evidence);
@@ -168,7 +168,7 @@ namespace Moneywork {
             data=null;body.Visibility=Visibility.Collapsed;empty.Visibility=Visibility.Visible;empty.Text=message;
             notice.Foreground=Appearance.Get("Ink");
             notice.Text="A and B use the same account, opening balance and dates.";
-            overview.Text=(string)overview.ToolTip+"    ·    NZD";
+            overview.Text=(string)overview.ToolTip+"    ·    "+Core.Unit;
         }
         Map Read(Map proposal){
             return Core.Dict(AccountAction(account,"compare_scenarios","as_of",cut.Text,"through",through.Text,
@@ -187,7 +187,7 @@ namespace Moneywork {
                 var a=Core.Dict(data["left"]);var b=Core.Dict(data["right"]);
                 var first=Core.Dict(a["snapshot"]);var second=Core.Dict(b["snapshot"]);
                 var context=Core.Dict(first["context"]);
-                overview.Text=context["account_name"]+"    ·    Opening "+Core.Money(context["opening_cents"])+" NZD";
+                overview.Text=context["account_name"]+"    ·    Opening "+Core.Money(context["opening_cents"])+" "+Core.Unit;
                 var coverage=Core.Dict(context["coverage"]);
                 summaryA.Text=Summary("A",a);summaryB.Text=Summary("B",b);
                 summaryB.Foreground=Appearance.Get(Core.Num(b["low_cents"])<0?"Danger":"Ink");

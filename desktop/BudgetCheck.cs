@@ -42,7 +42,7 @@ namespace Moneywork {
         var body=new DockPanel();w.Content=new Border{Child=body,Padding=new Thickness(10),Background=Appearance.Get("Chrome")};
         var top=new StackPanel();DockPanel.SetDock(top,Dock.Top);body.Children.Add(top);
         var bar=DesktopChrome.Bar();var period=BudgetSpan(Core.Dict(report["period"]));
-        var label=DesktopChrome.Section("Household expenses     ·     "+period+"     ·     "+(WorkingPlan==null?"Baseline":WorkingPlan.Name)+"     ·     NZD");
+        var label=DesktopChrome.Section("Household expenses     ·     "+period+"     ·     "+(WorkingPlan==null?"Baseline":WorkingPlan.Name)+"     ·     "+Core.Unit);
         label.TextWrapping=TextWrapping.Wrap;bar.Children.Add(label);top.Children.Add(bar);
         string status;
         switch((string)report["actual_status"]){

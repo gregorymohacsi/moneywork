@@ -19,7 +19,7 @@ namespace Moneywork {
         var account=Selected.Id;var w=new Window{Title="Allocate loan payment - "+Selected.Name,Width=780,Height=400,Background=Appearance.Get("Chrome"),WindowStartupLocation=WindowStartupLocation.CenterOwner};if(IsLoaded)w.Owner=this;
         var root=new DockPanel{Margin=new Thickness(8)};w.Content=new Border{Background=Appearance.Get("Chrome"),Child=root};
         var top=new StackPanel();DockPanel.SetDock(top,Dock.Top);root.Children.Add(top);
-        top.Children.Add(Label(cash.Date+"    "+cash.Payee+"    Cash payment "+cash.Payment.Value.ToString("C2",System.Globalization.CultureInfo.GetCultureInfo("en-NZ"))));
+        top.Children.Add(Label(cash.Date+"    "+cash.Payee+"    Cash payment "+cash.Payment.Value.ToString("C2",Core.MoneyCulture)));
         var bar=new WrapPanel();DockPanel.SetDock(bar,Dock.Bottom);root.Children.Add(bar);
         if(cash.Kind=="loan_payment"){
             var d=Core.Dict(Core.Call(Core.Req("loan_detail","id",account,"entry_id",cash.Id)));
@@ -46,7 +46,7 @@ namespace Moneywork {
             separate.Items.Add(new ComboBoxItem{Content="Interest included in the selected payment"});
             foreach(var other in register.ItemsSource.Cast<Row>().Where(r=>r.Id>0&&r.Id!=cash.Id&&r.Payment.HasValue&&r.Cleared==null&&r.Peer==0&&r.SplitCategories.Length==0&&
                 Math.Abs((DateTime.Parse(r.Date)-DateTime.Parse(cash.Date)).TotalDays)<=7))
-                separate.Items.Add(new ComboBoxItem{Content="Separate interest    "+other.Date+"    "+other.Payment.Value.ToString("C2",System.Globalization.CultureInfo.GetCultureInfo("en-NZ"))+"    "+other.Payee,Tag=other});
+                separate.Items.Add(new ComboBoxItem{Content="Separate interest    "+other.Date+"    "+other.Payment.Value.ToString("C2",Core.MoneyCulture)+"    "+other.Payee,Tag=other});
             separate.SelectedIndex=0;top.Children.Add(separate);
             Func<Row> extra=()=>((ComboBoxItem)separate.SelectedItem).Tag as Row;
             separate.SelectionChanged+=(s,e)=>{principal.Text=extra()==null?"":cash.Payment.Value.ToString("0.00",System.Globalization.CultureInfo.InvariantCulture);
@@ -54,9 +54,9 @@ namespace Moneywork {
             var matches=GridBase();matches.AutoGenerateColumns=false;AddColumn(matches,"Liability account","Account",190,false);AddColumn(matches,"Credit date","Date",110,false);AddColumn(matches,"Register description","Description",280,false);root.Children.Add(matches);
             principal.TextChanged+=(s,e)=>matches.ItemsSource=null;interest.TextChanged+=(s,e)=>matches.ItemsSource=null;
             var hint=Label("Unlinked cash payment. No principal or debt reduction is assumed.");hint.TextWrapping=TextWrapping.Wrap;top.Children.Add(hint);
-            row.Children.Add(Btn("Find credits",()=>{var rows=Core.Arr(Core.Call(Core.Req("loan_candidates","interest_id",extra()==null?0:extra().Id,"id",account,"entry_id",cash.Id,"principal",principal.Text,"interest",interest.Text))).Select(Core.Dict).Select(d=>new PrincipalCredit{Id=Core.Num(d["id"]),Account=(string)d["account"],Date=(string)d["date"],Description=(string)d["payee"]}).ToList();matches.ItemsSource=rows;matches.SelectedIndex=-1;hint.Text=rows.Count+" matching principal credit(s) within 31 days."; }));
+            row.Children.Add(Btn("Find credits",()=>{var rows=Core.Arr(Core.Call(Core.Req("loan_candidates","interest_id",extra()==null?0:extra().Id,"id",account,"entry_id",cash.Id,"principal",Core.WireNumber(principal.Text),"interest",Core.WireNumber(interest.Text)))).Select(Core.Dict).Select(d=>new PrincipalCredit{Id=Core.Num(d["id"]),Account=(string)d["account"],Date=(string)d["date"],Description=(string)d["payee"]}).ToList();matches.ItemsSource=rows;matches.SelectedIndex=-1;hint.Text=rows.Count+" matching principal credit(s) within 31 days."; }));
             Func<Map,Map> payment=credit=>ChangeFields("repayment","account",account,"entry_id",cash.Id,"interest_id",extra()==null?(long?)null:extra().Id,
-                "principal",principal.Text,"interest",interest.Text,"category",category.Text,"credit",credit);
+                "principal",Core.WireNumber(principal.Text),"interest",Core.WireNumber(interest.Text),"category",category.Text,"credit",credit);
             Map allocation=null;
             // Initializing the editable ComboBox template also fires TextChanged.
             // Compare the actual value on approval instead of clearing the visible selection.

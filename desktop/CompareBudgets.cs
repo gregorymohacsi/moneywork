@@ -60,7 +60,7 @@ namespace Moneywork {
             var close=main.Btn("Close",Close);close.IsCancel=true;DockAt(controls,close,Dock.Right);
             controls.Children.Add(ForSelector("_Year",years));controls.Children.Add(years);
             controls.Children.Add(ForSelector("    _Month",months));controls.Children.Add(months);
-            controls.Children.Add(main.Label("  Household  ·  Calendar months  ·  NZD"));
+            controls.Children.Add(main.Label("  Household  ·  Calendar months  ·  "+Core.Unit));
             var header=DesktopChrome.Bar();DockAt(body,header,Dock.Top);
             var title=DesktopChrome.Section("Cumulative planned surplus / shortfall");
             title.Margin=new Thickness(6,0,15,0);header.Children.Add(title);

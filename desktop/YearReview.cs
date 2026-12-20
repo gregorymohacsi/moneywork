@@ -44,16 +44,16 @@ partial class MainWindow {
         var target=new TextBox{Name="YearAmount"};
         if(row!=null&&(bool)row.Data["classified"]){
             category.Text=row.Category;flow.SelectedItem=row.Flow;
-            if(row.Plan.HasValue)target.Text=row.Plan.Value.ToString("0.00",CultureInfo.InvariantCulture);
+            if(row.Plan.HasValue)target.Text=row.Plan.Value.ToString("0.00",Core.MoneyCulture);
         }
-        form.Field("_Category",category);form.Field("_Flow",flow);form.Field("_Target (NZD)",target);
+        form.Field("_Category",category);form.Field("_Flow",flow);form.Field("_Target ("+Core.Unit+")",target);
         var year=Btn("Plan by _month...",()=>PlanAmounts(form,month,1,Core.Num(Core.Arr(plan.Plan["ids"])[index]),
             category.Text.Trim(),(string)flow.SelectedItem,target.Text,Core.Num(data["history_revision"]),done));
         year.HorizontalAlignment=HorizontalAlignment.Left;form.Detail(year);
         form.Finish("Save target",()=>{
             if(String.IsNullOrWhiteSpace(target.Text))throw new Exception("Enter a target or an explicit zero.");
             var edit=new Dictionary<string,object>{{"operation","target"},{"id",Core.Arr(plan.Plan["ids"])[index]},
-                {"revision",Core.Arr(plan.Plan["revisions"])[index]},{"category",category.Text.Trim()},{"flow",flow.SelectedItem},{"amount",target.Text.Trim()}};
+                {"revision",Core.Arr(plan.Plan["revisions"])[index]},{"category",category.Text.Trim()},{"flow",flow.SelectedItem},{"amount",Core.ExactAmount(target.Text)}};
             AccountAction(0,"edit_budget_plan","month",month,"anchor_day",1,"edit",edit,"expected_history",data["history_revision"],"approve",true);
             return done;
         });
@@ -242,7 +242,7 @@ partial class MainWindow {
             edit.IsEnabled=rename.IsEnabled&&periods.SelectedIndex>=1&&periods.SelectedIndex<=12;
             bool hasPay=named&&choice().Plan["salary"]!=null;
             paySummary.Visibility=hasPay?Visibility.Visible:Visibility.Collapsed;
-            pay.Visibility=hasPay&&!choice().Archived?Visibility.Visible:Visibility.Collapsed;
+            pay.Visibility=Core.IsNZ&&hasPay&&!choice().Archived?Visibility.Visible:Visibility.Collapsed;
             if(hasPay)paySummary.Text=PayCaption(Core.Dict(choice().Plan["salary"]));
         };
         var fix=Btn("_Categorise group...",()=>{
@@ -311,7 +311,7 @@ partial class MainWindow {
             var bridge=Core.Dict(data["bridge"]);
             bridgeLine.Text=empty?"":YearMetrics(f,bridge,i==-1,(bool)data["incomplete"],false);
             bridgeLine.Visibility=bridgeLine.Text==""?Visibility.Collapsed:Visibility.Visible;
-            status.Text="Household · NZD    "+n+" complete    ·    "+(selectedPlan!=0?(choice().Archived?"Archived targets / live actuals":
+            status.Text="Household · "+Core.Unit+"    "+n+" complete    ·    "+(selectedPlan!=0?(choice().Archived?"Archived targets / live actuals":
                 choice().Plan["salary"]!=null?"2027 plan / illustrative pay":choice().Plan["source_year"]!=null?"From "+choice().Plan["source_year"]+" sheet / full months":"Saved calendar targets"):Equals(data["plan_source"],"none")?"No saved targets":"Saved baseline · whole periods only")+
                 (verified.Length==0?"":"    ·    "+verified.Length+" OFX checked");
             string warning=spans.Any(x=>Equals(x["source"],"mismatch"))?"Balance mismatch":(bool)data["incomplete"]?"Incomplete statement coverage":(i>=0&&!(bool)spans[i]["whole"])?"Partial dates":"";

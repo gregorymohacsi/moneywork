@@ -83,7 +83,7 @@ fn register(c: &Connection, id: i64, through: &str) -> Result<(String, String, i
     date(through)?;
     let (name,kind,opening,movement):(String,String,i64,i64)=c.query_row(
         "SELECT name,kind,opening_cents,(SELECT coalesce(sum(cents),0) FROM entries WHERE account_id=?1 AND date<=?2)
-        FROM accounts WHERE id=?1 AND opening_date<=?2 AND currency='NZD'",params![id,through],
+        FROM accounts WHERE id=?1 AND opening_date<=?2",params![id,through],
         |r| Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?))).optional()?
         .ok_or("Choose a date on or after the account opened.")?;
     if id <= 0 || !eligible(&kind) {
@@ -174,7 +174,7 @@ pub fn history(c: &Connection, id: i64, through: String) -> Result<History> {
         account_id: id,
         account_name,
         kind,
-        currency: "NZD",
+        currency: crate::currency::code(c)?,
         through,
         register_cents,
         basis,
@@ -188,7 +188,7 @@ pub(crate) fn amounts(kind: &str, input: &Input) -> Result<(i64, i64)> {
     if source.is_empty() || source.chars().count() > 80 || source.chars().any(char::is_control) {
         return Err("Give the source a short label of 1 to 80 characters.".into());
     }
-    let total = cents(&input.total).map_err(|_| "Enter the full closing value in NZD.")?;
+    let total = cents(&input.total).map_err(|_| "Enter the full closing value in the file currency.")?;
     let wallet=match (kind,input.wallet_elsewhere.as_deref()){
         ("Investment",Some(value))=>cents(value).map_err(|_|"Enter the wallet amount counted elsewhere, or zero.")?,
         ("Savings"|"Property",None)=>0,
@@ -234,7 +234,7 @@ pub fn preview(c: &Connection, id: i64, input: Input) -> Result<Review> {
         account_id: id,
         account_name,
         kind,
-        currency: "NZD".into(),
+        currency: crate::currency::code(c)?.into(),
         as_of: input.as_of.clone(),
         source,
         total_cents: total,

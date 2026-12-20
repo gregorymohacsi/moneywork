@@ -167,7 +167,7 @@ namespace Moneywork {
             activityScope.Text=ReportSpan(first,last)+(compare?"  vs  "+ReportSpan(start,end):"")+"  ·  "+(a.Account==0?"All accounts":account.Name)+
                 (a.Flow=="All"?"":"  ·  "+a.Flow)+(a.Path==""?"":"  ·  "+a.Path+(a.Children?" and children":" only"))+
                 (a.Search==""?"":"  ·  “"+a.Search+"”")+(a.Minimum>0?"  ·  From "+ReportDollars(a.Minimum):"")+"  ·  Transfers excluded";
-            DesktopChrome.Help(activityScope,"Posted NZD amounts. "+(a.Path==""?"All categories. ":"")+"Linked transfers excluded.");
+            DesktopChrome.Help(activityScope,"Posted "+Core.Unit+" amounts. "+(a.Path==""?"All categories. ":"")+"Linked transfers excluded.");
             activityMissing.Visibility=missing.Count==0||a.Path!=""?Visibility.Collapsed:Visibility.Visible;
             activityMissing.Content=missing.Count+" uncategorised  ·  "+ReportDollars(missing.Sum(p=>p.Amount));
             activityGrid.Columns[5].Visibility=activityGrid.Columns[6].Visibility=activitySide.Visibility=compare?Visibility.Visible:Visibility.Collapsed;
@@ -190,7 +190,7 @@ namespace Moneywork {
         var children=new CheckBox{Content="Include subcategories",IsChecked=a.Children};f.Field("",children);
         var search=new TextBox{Text=a.Search,Name="ActivitySearch"};f.Field("Payee or category contains",search);
         var min=new TextBox{Name="MinimumShare",Text=a.Minimum==0?"":a.Minimum.ToString("0.00",CultureInfo.InvariantCulture)};
-        f.Field("Minimum share (NZD)",min);
+        f.Field("Minimum share ("+Core.Unit+")",min);
         f.Detail(DesktopType.Text("MWHelper","Leave category blank for all. Amounts use the absolute posted share."));
         f.Finish("Apply filters",()=>{
             a.From=InputDate(from);a.Through=InputDate(end);
@@ -233,7 +233,7 @@ namespace Moneywork {
     }
     string ActivityCsv(){
         var output=new StringBuilder();
-        output.AppendLine("Period,From,Through,"+activity.Rows+",Date,Account,Payee,Category,Share NZD,Entry ID");
+        output.AppendLine("Period,From,Through,"+activity.Rows+",Date,Account,Payee,Category,Share "+Core.Unit+",Entry ID");
         foreach(var line in activityGrid.Items.Cast<ActivityLine>()){
             foreach(bool prior in new[]{false,true}){
                 foreach(var p in prior?line.Prior:line.Now){

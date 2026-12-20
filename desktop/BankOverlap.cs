@@ -31,7 +31,7 @@ namespace Moneywork {
         var head=new StackPanel();DockPanel.SetDock(head,Dock.Top);panel.Children.Add(head);
         head.Children.Add(DesktopType.Text("MWTitle",akahu?"ASB   ·   Settled entries":"ASB   ·   Statement overlap"));
         var caption=Label(Selected.Name+"    |    "+(akahu?"Akahu   …"+((string)data["account"]).Substring(Math.Max(0,((string)data["account"]).Length-6)):(string)data["name"])+
-            "    |    NZD    |    "+rows.Count+" rows    |    Source net "+Core.SignedMoney(review["net"]));
+            "    |    "+Core.Unit+"    |    "+rows.Count+" rows    |    Source net "+Core.SignedMoney(review["net"]));
         caption.TextWrapping=TextWrapping.Wrap;head.Children.Add(caption);
         string summary=akahu?AsbEvidence(data)+"\nCached data only. The requested window may have gaps. This balance is not a statement closing.":
             review["closing"]==null?"No closing balance provided.":"Statement closing "+Core.Money(review["closing"])+"    ·    Reconcile separately after import.";
@@ -86,7 +86,7 @@ namespace Moneywork {
                     "    "+Core.SignedMoney(d["cents"])+"    "+d["payee"]+"    ·    "+d["category"]});
             }
             bool selectable=row!=null&&(row.Status=="new"||row.Status=="possible_duplicate");
-            incoming.Text=row==null?"Select a row to review.":row.Date+"    "+row.Amount.ToString("C2",CultureInfo.GetCultureInfo("en-NZ"))+"\n"+row.Payee;
+            incoming.Text=row==null?"Select a row to review.":row.Date+"    "+row.Amount.ToString("C2",Core.MoneyCulture)+"\n"+row.Payee;
             incoming.ToolTip=incoming.Text;
             matches.ItemsSource=candidates;
             matches.SelectedItem=row==null?null:candidates.FirstOrDefault(c=>c.Id==row.LinkedId);

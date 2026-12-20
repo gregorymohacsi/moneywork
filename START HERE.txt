@@ -1,5 +1,5 @@
-MONEYWORK  |  Windows x64  |  NZD
-=================================
+MONEYWORK  |  Windows x64  |  v0.2.0
+==============================================
 
 Extract the whole ZIP to a new folder. Open Moneywork.exe and keep
 moneywork-core.exe beside it. The second program runs in the background.
@@ -19,8 +19,10 @@ demo starts again. The demo is temporary. Use a separate file for real data.
 
 2. Practise importing the included statement
 --------------------------------------------
-Choose File > New money file and save Practice.sqlite in a folder you
-control. In Set up an account, enter the following details.
+Choose File > New money file. Choose a currency, YYYY-MM-DD,
+a decimal point and your preferred first day of the week. Choose Continue.
+Save Practice.sqlite in a folder you control. In Account details,
+enter the following details.
 
     Account name       Practice
     Account type       Everyday
@@ -30,10 +32,30 @@ control. In Set up an account, enter the following details.
 Choose Next, then Browse. Select Example statement.csv from the extracted
 folder. Choose Next and check that all five fictional entries are ticked.
 Type 1600.00 in Statement closing. Check the difference is zero and choose
-Finish. Reopen Practice.sqlite to see your saved entries.
+Finish. Reopen Practice.sqlite to see your saved entries. Your currency
+code appears in the status bar, including for currencies that share $.
 
 3. Start your own file
 -----------------------
+Choose NZD, AUD, CAD, EUR, GBP or USD. Each file uses one fixed currency.
+Existing NZD files and the demo stay in NZD. Other currencies need
+v0.2.0 or a compatible newer version.
+
+Choose the date format, decimal point or comma, and Monday or Sunday
+as the start of the week. Check the example in the wizard before saving.
+To change these choices later, use View > Regional settings.
+After your first account, you can set up income, bills and a budget
+or choose Skip.
+
+Enter up to two decimal places without grouping. Prefer YYYY-MM-DD
+for CSV dates. Check the currency before importing. Statements without
+a currency code use the file currency. No exchange rates are applied.
+For overseas purchases, enter the final amount charged by your bank in
+your file currency. Keep the original amount in the memo if useful.
+
+For non-NZD files use take-home pay and scheduled dates. NZ tax estimates
+and NZ working-day adjustments are disabled in those files.
+
 Create a separate money file outside the app folder. Set the opening
 balance immediately before the entries you plan to import. You can leave
 the statement blank and enter transactions yourself. Review entries and

@@ -18,11 +18,11 @@ namespace Moneywork {
         var principal=new TextBox{Name="LoanOpening"};var rate=new TextBox{Name="AnnualRate"};
         var term=new TextBox{Name="TermMonths"};var first=new DateInput{Name="FirstDue",Text=(demo?"2027-01-31":AkahuReader.Today.AddMonths(1).ToString("yyyy-MM-dd"))};
         var amount=new TextBox{Name="RegularPayment",ToolTip="Leave blank to calculate the smallest cent payment that pays off the loan within the term."};
-        f.Field("_Principal (NZD)",principal);f.Field("_Annual rate (%)",rate);f.Field("_Term (months)",term);f.Field("_First due (YYYY-MM-DD)",first);f.Field("Monthly _payment (optional)",amount);
+        f.Field("_Principal ("+Core.Unit+")",principal);f.Field("_Annual rate (%)",rate);f.Field("_Term (months)",term);f.Field("_First due ("+Core.Formats.Hint+")",first);f.Field("Monthly _payment (optional)",amount);
         f.Detail(new TextBlock{Text="Leave the payment blank to calculate it. The last payment can be smaller.",TextWrapping=TextWrapping.Wrap});
         f.Finish("Calculate",()=>{
             decimal balance=InputAmount(principal,false),nominal;
-            if(!decimal.TryParse(rate.Text.Trim(),NumberStyles.AllowDecimalPoint,CultureInfo.InvariantCulture,out nominal)||nominal<0||nominal>UInt32.MaxValue/100m||Decimal.Round(nominal,2)!=nominal)
+            if(!Core.TryNumber(rate.Text,false,out nominal)||nominal<0||nominal>UInt32.MaxValue/100m||Decimal.Round(nominal,2)!=nominal)
                 throw new Exception("Enter the annual percentage rate to at most two decimal places.");
             int months;if(!Int32.TryParse(term.Text.Trim(),NumberStyles.None,CultureInfo.InvariantCulture,out months)||months<1||months>1200)throw new Exception("Enter a term between 1 and 1200 whole months.");
             string due=InputDate(first);
@@ -38,14 +38,14 @@ namespace Moneywork {
         var root=new DockPanel{Background=Appearance.Get("Paper")};w.Content=new Border{Padding=new Thickness(8),Background=Appearance.Get("Paper"),Child=root};
         var info=new StackPanel{Margin=new Thickness(5)};DockPanel.SetDock(info,Dock.Top);root.Children.Add(info);
         info.Children.Add(DesktopType.Text("MWTitle","Estimated loan payments"));
-        info.Children.Add(Label("NZD "+balance.ToString("N2",CultureInfo.InvariantCulture)+"    |    Fixed nominal rate "+nominal.ToString("0.##",CultureInfo.InvariantCulture)+"%    |    Term "+months+" months"));
+        info.Children.Add(Label(Core.Unit+" "+balance.ToString("N2",CultureInfo.InvariantCulture)+"    |    Fixed nominal rate "+nominal.ToString("0.##",CultureInfo.InvariantCulture)+"%    |    Term "+months+" months"));
         var stats=Label("Regular payment "+Core.Money(result["regular_payment_cents"])+"    |    Total interest "+Core.Money(result["total_interest_cents"])+"    |    Total payments "+Core.Money(result["total_paid_cents"]));stats.TextWrapping=TextWrapping.Wrap;info.Children.Add(stats);
         var grid=GridBase();grid.AutoGenerateColumns=false;AddColumn(grid,"Due date","Date",108,false);
         foreach(string col in new[]{"Opening","Payment","Principal","Interest","Closing"})AddColumn(grid,col,col,110,true);
         grid.ItemsSource=Core.Arr(result["payments"]).Select(Core.Dict).Select(p=>new ProjectedPayment{Date=(string)p["date"],Opening=Core.Num(p["opening_cents"])/100m,
             Payment=Core.Num(p["payment_cents"])/100m,Principal=Core.Num(p["principal_cents"])/100m,Interest=Core.Num(p["interest_cents"])/100m,Closing=Core.Num(p["closing_cents"])/100m}).ToList();
         var bar=new DockPanel{Margin=new Thickness(4)};var close=Btn("Close",()=>w.Close());close.IsCancel=true;DockPanel.SetDock(close,Dock.Right);bar.Children.Add(close);
-        bar.Children.Add(Label("Projected payments in NZD under the stated monthly assumptions."));DockPanel.SetDock(bar,Dock.Bottom);root.Children.Add(bar);root.Children.Add(grid);
+        bar.Children.Add(Label("Projected payments in "+Core.Unit+" under the stated monthly assumptions."));DockPanel.SetDock(bar,Dock.Bottom);root.Children.Add(bar);root.Children.Add(grid);
         openProjection=w;w.Closed+=(s,e)=>openProjection=null;if(!App.Smoke)w.ShowDialog();
     }
     void ExerciseLoanProjection(string folder){

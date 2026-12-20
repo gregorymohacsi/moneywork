@@ -49,7 +49,7 @@ namespace Moneywork {
         }
     }
     static decimal? ReportMoney(object value){return value==null?(decimal?)null:Core.Num(value)/100m;}
-    static string ReportDollars(decimal amount){return amount.ToString("C2",CultureInfo.GetCultureInfo("en-NZ"));}
+    static string ReportDollars(decimal amount){return amount.ToString("C2",Core.MoneyCulture);}
     UIElement SpendingSection(){
         var root=new DockPanel{Margin=new Thickness(3,4,3,6)};
         var head=DesktopChrome.Bar();
@@ -106,7 +106,7 @@ namespace Moneywork {
         spendBars.SizeChanged+=(s,e)=>Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded,new Action(RevealSpendingSelection));
         spendBars.Resources[typeof(System.Windows.Controls.Primitives.ScrollBar)]=FindResource("MWLedgerScroll");
         ScrollViewer.SetHorizontalScrollBarVisibility(spendBars,ScrollBarVisibility.Disabled);
-        AutomationProperties.SetName(spendBars,"Spending legend in NZ dollars, largest first");
+        AutomationProperties.SetName(spendBars,"Spending legend in "+Core.Unit+", largest first");
         Grid.SetColumn(spendBars,1);graphArea.Children.Add(spendBars);
         spendRing.Picked+=index=>spendBars.SelectedIndex=index;
         spendRing.Inspect+=FocusReportPostings;
@@ -153,7 +153,7 @@ namespace Moneywork {
         spendMonth=(string)report["baseline_month"];
         spendCaption.Text=ReportSpan(BudgetDate(report["from"]),BudgetDate(report["through"]))+"    ·    "+(report["account_name"]??"All accounts")+
             (report["category"]==null?"":"    ·    "+report["category"]);
-        DesktopChrome.Help(spendCaption,(report["category"]==null?"All categories. ":"")+"Posted NZD amounts, excluding linked transfers.");
+        DesktopChrome.Help(spendCaption,(report["category"]==null?"All categories. ":"")+"Posted "+Core.Unit+" amounts, excluding linked transfers.");
         spendTitle.Text=Core.Money(report["spent"])+" spent";BindFlow(report);
         string caption="";
         if(spendMonth!=null){
@@ -163,7 +163,7 @@ namespace Moneywork {
         }
         spendPlan.Text=caption;spendPlan.Foreground=Appearance.Get("Muted");
         spendPlan.Visibility=caption==""?Visibility.Collapsed:Visibility.Visible;
-        spendTitle.ToolTip="Posted amounts in NZD. Linked transfers excluded.";
+        spendTitle.ToolTip="Posted amounts in "+Core.Unit+". Linked transfers excluded.";
         AutomationProperties.SetHelpText(spendTitle,(string)spendTitle.ToolTip);
         DesktopChrome.Active(filtersForSpending,spendAccount!=0||spendCategory!=null||spendMonth==null);
         refreshingSpending=true;
@@ -222,7 +222,7 @@ namespace Moneywork {
     }
     void SpendingFilters(){
         var f=new EntryForm("Spending report filters","Choose the posted date range, account and exact category.");
-        var from=new DateInput{Name="ReportFrom",Text=spendFrom};var through=new DateInput{Name="ReportThrough",Text=spendThrough};f.Field("_From (YYYY-MM-DD)",from);f.Field("_Through (YYYY-MM-DD)",through);
+        var from=new DateInput{Name="ReportFrom",Text=spendFrom};var through=new DateInput{Name="ReportThrough",Text=spendThrough};f.Field("_From ("+Core.Formats.Hint+")",from);f.Field("_Through ("+Core.Formats.Hint+")",through);
         var ids=new List<long>{0};var names=new List<string>{"All accounts"};foreach(var a in accounts){ids.Add(a.Id);names.Add(a.Name);}
         var account=new ComboBox{Name="ReportAccount",ItemsSource=names,SelectedIndex=Math.Max(0,ids.IndexOf(spendAccount))};f.Field("_Account",account);
         var category=new ComboBox{Name="ReportCategory",IsEditable=true,ItemsSource=Categories.Concat(spendGrid.Items.Cast<SpendLine>().Select(r=>r.Category)).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(s=>s).ToList(),Text=spendCategory??""};

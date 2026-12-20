@@ -17,9 +17,9 @@ namespace Moneywork {
         var reserve=new TextBox{Name="ViewReserve",Text=manual?buffer.Text:cashBuffer.Text};
         var compare=new ComboBox{Name="ViewScenario",DisplayMemberPath="Name",ItemsSource=variants.ItemsSource,SelectedItem=CurrentVariant};
         if(calendarOptions)f.Field("_Balance source",mode);
-        f.Field(FixedBudget&&!calendarOptions?"_Start month (YYYY-MM)":"_Budget month (YYYY-MM)",month);f.Field("_Actuals through (YYYY-MM-DD)",cut);
-        if(calendarOptions){f.Field("Manual _start (YYYY-MM-DD)",from);f.Field("_Opening cash (NZD)",cash);}
-        f.Field("Cash _reserve (NZD)",reserve);if(calendarOptions)f.Field("_Compare with",compare);
+        f.Field(FixedBudget&&!calendarOptions?"_Start month (YYYY-MM)":"_Budget month (YYYY-MM)",month);f.Field("_Actuals through ("+Core.Formats.Hint+")",cut);
+        if(calendarOptions){f.Field("Manual _start ("+Core.Formats.Hint+")",from);f.Field("_Opening cash ("+Core.Unit+")",cash);}
+        f.Field("Cash _reserve ("+Core.Unit+")",reserve);if(calendarOptions)f.Field("_Compare with",compare);
         Action sync=()=>{
             bool assumed=Equals(mode.SelectedItem,"Manual opening");
             f.ShowField(month,!assumed);f.ShowField(cut,!assumed);
@@ -35,8 +35,8 @@ namespace Moneywork {
             string first=null,asAt=null;long openingCents=0;
             if(assumed){
                 first=InputDate(from);if(!first.EndsWith("-01"))throw new Exception("Choose the first day of a month.");
-                decimal signed;if(!decimal.TryParse(cash.Text.Trim(),NumberStyles.AllowLeadingSign|NumberStyles.AllowDecimalPoint,CultureInfo.InvariantCulture,out signed)||
-                    decimal.Round(signed,2)!=signed||Math.Abs(signed)>long.MaxValue/100m)throw new Exception("Enter the opening balance in dollars and cents.");
+                decimal signed;if(!Core.TryNumber(cash.Text,true,out signed)||
+                    decimal.Round(signed,2)!=signed||Math.Abs(signed)>long.MaxValue/100m)throw new Exception("Enter the opening balance with up to two decimal places.");
                 openingCents=(long)(signed*100);
                 Core.Call(Core.Req("forecast","id",Selected.Id,"opening",openingCents,"start",first,"end",first,"scenario_id",variant));
             }else{

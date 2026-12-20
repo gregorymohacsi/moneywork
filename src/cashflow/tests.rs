@@ -150,7 +150,7 @@ fn saved_pay_versions_replace_only_selected_salary() {
     c.execute("DELETE FROM budgets", []).unwrap();
     let terms = |n| json!({"base_dollars":n,"first_month":4,"uplift_bps":0,"uplift_start":4,"uplift_end":12});
     let input = json!({"source":{"year":2027,"source_year":2027,"text":"Income / Salary=3000\nFood=350"},"category":"Income / Salary",
-    "options":[{"name":"ACCIONA A","terms":terms(220000)},{"name":"ACCIONA B","terms":terms(260000)}]});
+    "options":[{"name":"Salary A","terms":terms(220000)},{"name":"Salary B","terms":terms(260000)}]});
     let tx = c.transaction().unwrap();
     let preview = crate::year_pay::preview(&tx, serde_json::from_value(input).unwrap()).unwrap();
     crate::year_pay::save(&tx, preview, true).unwrap();

@@ -131,7 +131,7 @@ pub fn run(mut args: impl Iterator<Item = String>, input: impl Read) -> Result<V
     let spend = category_answer(&tx, allowed, &month, &as_of, category, grant.is_some())?;
     let review = inbox::list(&tx, allowed)?;
     Ok(
-        json!({"currency":"NZD","money_unit":"integer_cents","account_id":allowed,"account_name":label(&name),"as_of":as_of,
+        json!({"currency":crate::currency::code(&tx)?,"money_unit":"integer_cents","account_id":allowed,"account_name":label(&name),"as_of":as_of,
         "freshness":{"evidence_date":dates["evidence_date"],"status":fresh,"stale_after_days":dates["stale_after_days"],"age_days":dates["age_days"],"opening_date":opened,
             "last_posting_through_cutoff":dates["latest_posting"],"reconciled_through_cutoff":dates["reconciled_through"],"bank_through_cutoff":dates["bank"],"current_file_latest_import":dates["last_import"]},
         "cash_before_payday":cash,"category_spending":spend,

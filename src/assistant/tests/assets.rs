@@ -260,7 +260,7 @@ fn homes_insights_and_valocity_are_two_models_not_four_votes() {
     }
     run(
         &mut c,
-        json!({"operation":"evidence","asset":a,"as_of":d,"observed":observed,"kind":"Rating valuation","source":"Hamilton council CV","low":"760000"}),
+        json!({"operation":"evidence","asset":a,"as_of":d,"observed":observed,"kind":"Rating valuation","source":"Council valuation","low":"760000"}),
     );
     run(
         &mut c,

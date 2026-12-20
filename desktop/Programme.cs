@@ -141,9 +141,10 @@ namespace Moneywork {
                 refresh.MinWidth=compact?29:0;
             };
             job=Tool(settings,"Employment…","\uE821",Employment,"Try an existing salary version or change its start and uplift");
+            if(!Core.IsNZ)job.Visibility=Visibility.Collapsed;
             reset=Tool(settings,"Clear moves",DesktopChrome.Reset,ClearMoves,"Undo every draft bill timing override");
             period.ItemsSource=periods.Select(x=>x>5?x+" days":x==1?"1 year":x+" years").ToList();
-            reserve.ToolTip="Minimum combined closing cash for every forecast day, in NZD.";
+            reserve.ToolTip="Minimum combined closing cash for every forecast day, in "+Core.Unit+".";
             through.ToolTip="Use posted cash through this day. Later dates include the remaining forecast.";
             opening.ToolTip="Closing balance on this day. The first displayed day is the next day.";
             var metrics=new Grid{Margin=new Thickness(0,1,0,4),Background=Appearance.Get("Paper")};
@@ -321,7 +322,7 @@ namespace Moneywork {
                 var last=list.Select(r=>r["through"] as string??"").OrderBy(s=>s).First();
                 title.Text="Cash Flow Programme     /     "+name+(Dirty?"  *":"")+"      ·      "+ComparisonDay.Full(rows[0][0])+"  –  "+ComparisonDay.Full(rows.Last()[0]);
                 coverage.Text=(last==""?"No closed statement":"Reconciled to "+ComparisonDay.Full(last))+
-                    (String.CompareOrdinal(last,(string)plan["through"])<0?"    ·    Partial coverage":"")+"      ·      NZD";
+                    (String.CompareOrdinal(last,(string)plan["through"])<0?"    ·    Partial coverage":"")+"      ·      "+Core.Unit;
                 coverage.ToolTip=String.Join("\n",list.Select(r=>r["name"]+"    "+(r["through"]??"Unreconciled")));
                 var summary=Core.Dict(result["summary"]);
                 Metric(0,Core.Money(summary["opening"]),names[account]+(list.Count>1?" + "+(list.Count-1):""));

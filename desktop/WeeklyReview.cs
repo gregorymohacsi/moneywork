@@ -120,7 +120,7 @@ namespace Moneywork {
         grid.EnableColumnVirtualization=false;
         AddColumn(grid,"Date","Date",103,false);AddColumn(grid,"Source","Source",108,false);
         AddColumn(grid,"Description","Subject",216,false);
-        AddColumn(grid,"NZD","Amount",122,true);AddColumn(grid,"Status","Status",115,false);
+        AddColumn(grid,Core.Unit,"Amount",122,true);AddColumn(grid,"Status","Status",115,false);
         // Leave room for the scrollbar even when the list is short.
         grid.SizeChanged+=(s,e)=>{
             if(e.WidthChanged)grid.Columns[2].Width=Math.Max(166,e.NewSize.Width-103-108-122-115-SystemParameters.VerticalScrollBarWidth-4);
@@ -147,8 +147,8 @@ namespace Moneywork {
         var period=new StackPanel{Orientation=Orientation.Horizontal};
         DockPanel.SetDock(period,Dock.Right);top.Children.Add(period);
         var end=new DateInput{Name="WeekEnding",Width=120,Text=asOf.Text,VerticalAlignment=VerticalAlignment.Center,
-            ToolTip="Use YYYY-MM-DD. The starting date is six days earlier."};
-        AutomationProperties.SetName(end,"Week ending, YYYY-MM-DD");
+            ToolTip="Use "+Core.Formats.Hint+". The starting date is six days earlier."};
+        AutomationProperties.SetName(end,"Week ending, "+Core.Formats.Hint+"");
         var endLabel=new Label{Content="Week _ending",Target=end,VerticalAlignment=VerticalAlignment.Center};
         period.Children.Add(endLabel);period.Children.Add(end);
         var title=DesktopType.Text("MWDialogTitle","Weekly review");top.Children.Add(title);

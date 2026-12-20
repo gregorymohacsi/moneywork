@@ -116,10 +116,10 @@ namespace Moneywork {
         if(IncompletePlan())form.Children.Add(CaptionText("Pay amount unknown. The date below is a cutoff only. Unconfirmed pay is excluded.","Warning"));
         var line=new WrapPanel();form.Children.Add(line);
         var cut=new DateInput{Name="PaydayCutoff",Text=inBudget?paydayCutoff??asOf.Text:asOf.Text,Width=120};
-        var end=new DateInput{Name="NextPayday",Width=120,ToolTip="Enter a date as YYYY-MM-DD. The calculation stops the day before."};
+        var end=new DateInput{Name="NextPayday",Width=120,ToolTip="Enter a date as "+Core.Formats.Hint+". The calculation stops the day before."};
         var reserve=new TextBox{Text=cashBuffer.Text,Width=82};
         foreach(var box in new[]{cut,end,reserve}){
-            string caption=box==cut?"Ledger through":box==end?"Next payday":"Buffer (NZD)";
+            string caption=box==cut?"Ledger through":box==end?"Next payday":"Buffer ("+Core.Unit+")";
             AutomationProperties.SetName(box,caption);
             line.Children.Add(Label(caption));line.Children.Add(box);
             if(inBudget&&box!=end){box.IsReadOnly=true;box.IsTabStop=false;box.ToolTip="Change in Budget → Period and buffer";}
@@ -129,7 +129,7 @@ namespace Moneywork {
             end.Text=(string)IncomeOutlook(cut.Text)["date"]??NextPay(cut.Text);
         else if(paydays.TryGetValue(Selected.Id,out saved))end.Text=saved;
         else if(!inBudget)end.Text=NextPay(cut.Text);
-        var summary=Label("Enter the next payday as YYYY-MM-DD.",DesktopType.Pane);
+        var summary=Label("Enter the next payday as "+Core.Formats.Hint+".",DesktopType.Pane);
         summary.Name="PaydayResult";summary.TextWrapping=TextWrapping.Wrap;summary.FontWeight=FontWeights.SemiBold;
         summary.Margin=new Thickness(4,3,4,1);form.Children.Add(summary);
         var details=Label("");details.Name="PaydayDetails";details.TextWrapping=TextWrapping.Wrap;
@@ -139,7 +139,7 @@ namespace Moneywork {
         AddColumn(grid,"Date","Date",107,false);
         AddColumn(grid,"Description","Description",new DataGridLength(1,DataGridLengthUnitType.Star),false);
         grid.Columns[1].MinWidth=255;grid.MaxHeight=340;
-        AddColumn(grid,"Amount (NZD)","Amount",125,true);AddColumn(grid,"Source","Source",156,false);
+        AddColumn(grid,"Amount ("+Core.Unit+")","Amount",125,true);AddColumn(grid,"Source","Source",156,false);
         Action calculate=null;Action correct=()=>{
             var r=grid.SelectedItem as PaydayEvent;if(r==null)return;
             if(r.Evidence.ContainsKey("entry_id")&&r.Evidence["entry_id"]!=null){dismiss();RevealPosting(Selected.Id,Core.Num(r.Evidence["entry_id"]));return;}

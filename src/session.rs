@@ -11,6 +11,12 @@ fn run(path: &str, desktop: bool, line: &str) -> Result<Value> {
     if desktop {
         if let Some(text) = line.strip_prefix("D ") {
             let request: Value = serde_json::from_str(text)?;
+            if request["command"] == "create_file" {
+                let code = crate::get_str(&request, "currency")?;
+                let formats = serde_json::from_value(request["formats"].clone())?;
+                let file = crate::open_file_with_formats(path, Some(code), formats)?;
+                return Ok(json!(crate::currency::code(&file)?));
+            }
             return dispatch(&mut db(path)?, request);
         }
         assistant::request(path, line.strip_prefix("A ").ok_or("Unknown request type")?)

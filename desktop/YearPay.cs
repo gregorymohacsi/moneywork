@@ -17,7 +17,7 @@ partial class MainWindow {
     void PayDialog(Window owner,YearChoice selected,Action refresh){
         var p=selected.Plan;
         var m=Core.Dict(p["salary"]);var terms=Core.Dict(m["terms"]);
-        var form=new EntryForm("Pay assumptions",selected.Caption+"   /   2027 monthly planning estimate. No offer, bonus, vehicle or pay schedule.");
+        var form=new EntryForm("Pay assumptions",selected.Caption+"   /   Illustrative NZ salary estimate for 2027. Enter take-home pay directly for other years.");
         if(owner.IsLoaded)form.Owner=owner;
         var gross=new TextBox{Name="AnnualBase",Text=terms["base_dollars"].ToString()};
         var pct=new TextBox{Name="ProjectUplift",Text=(Core.Num(terms["uplift_bps"])/100m).ToString("0.##",CultureInfo.InvariantCulture)};
