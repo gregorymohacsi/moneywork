@@ -1,5 +1,12 @@
 # Release notes
 
+## [v0.5.0](https://github.com/gregorymohacsi/moneywork/releases/tag/v0.5.0) · 20 December 2026
+
+- Open **File → Data and privacy** for [backup and recovery](docs/getting-started.md#protect-your-records-and-update-safely). Schedule hourly, daily or weekly copies with configurable retention. Schedules run while the file is open and catch up at launch.
+- Password protection starts checked for new backups. Restore encrypted and older backups as separate files. Working files and exports remain unencrypted.
+- Check database integrity, export all saved tables to JSON and review the latest eligible statement import before undoing it.
+- Use **Ctrl + Shift + P** to pause and mask the main workspace for screen sharing.
+
 ## [v0.4.0](https://github.com/gregorymohacsi/moneywork/releases/tag/v0.4.0) · 20 December 2026
 
 - Choose [a colour preset](docs/getting-started.md#choose-colours) in View → Appearance or adjust individual colours for text, backgrounds, borders, charts and selections. Preview and reset changes before saving.

@@ -47,7 +47,14 @@ impl Drop for Sample {
     }
 }
 fn run(paths: &[PathBuf], action: Action) -> Result<Value> {
-    execute(paths, Request { version: 1, action })
+    execute(
+        paths,
+        Request {
+            version: 1,
+            action,
+            password: None,
+        },
+    )
 }
 fn preview(paths: &[PathBuf], restore: bool) -> Review {
     let r = run(
@@ -88,7 +95,14 @@ fn currency_survives_reopen_and_restore_without_relabelling() {
     assert_eq!(review.schema, 5);
     commit(&paths, review).unwrap();
     let out = [paths[1].clone(), s.file("Restored.sqlite")];
-    run(&out, Action::RestoreCopy { reviewed: preview(&out, true), approve: true }).unwrap();
+    run(
+        &out,
+        Action::RestoreCopy {
+            reviewed: preview(&out, true),
+            approve: true,
+        },
+    )
+    .unwrap();
     let restored = crate::db(out[1].to_str().unwrap()).unwrap();
     assert_eq!(crate::currency::code(&restored).unwrap(), "EUR");
     assert_eq!(crate::register(&restored, 1).unwrap()["balance"], 12345);
@@ -366,4 +380,107 @@ fn snapshot_command_is_bounded_and_never_accepts_json_paths() {
         hex(b"abc").unwrap(),
         "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
     );
+}
+
+#[test]
+fn password_roundtrip_and_authenticated_failure() {
+    let s = Sample::new();
+    let paths = s.paths();
+    drop(s.ledger());
+    let request = |action, p: &str| Request {
+        version: 1,
+        action,
+        password: Some(p.into()),
+    };
+    let password = "fictional purple lantern";
+    let preview = execute(&paths, request(Action::PreviewBackup {}, password)).unwrap();
+    let review: Review = serde_json::from_value(preview["review"].clone()).unwrap();
+    assert!(commit(&paths, review.clone()).is_err());
+    execute(
+        &paths,
+        request(
+            Action::SaveBackup {
+                reviewed: review,
+                approve: true,
+            },
+            password,
+        ),
+    )
+    .unwrap();
+    let bytes = read_package(&paths[1]).unwrap();
+    assert!(protected::encrypted(&bytes));
+    assert!(!bytes.windows(9).any(|w| w == b"Fictional"));
+    let pair = [paths[1].clone(), s.file("copy.sqlite")];
+    assert!(run(&pair, Action::PreviewRestore {}).is_err());
+    assert!(
+        execute(
+            &pair,
+            request(Action::PreviewRestore {}, "wrong fictional password")
+        )
+        .is_err()
+    );
+    let r = execute(&pair, request(Action::PreviewRestore {}, password)).unwrap();
+    let reviewed = serde_json::from_value(r["review"].clone()).unwrap();
+    execute(
+        &pair,
+        request(
+            Action::RestoreCopy {
+                reviewed,
+                approve: true,
+            },
+            password,
+        ),
+    )
+    .unwrap();
+    assert_eq!(
+        run(&[pair[1].clone()], Action::CheckLedger {}).unwrap()["review"]["accounts"],
+        1
+    );
+    let mut damaged = bytes;
+    damaged[42] ^= 1;
+    assert!(protected::open(damaged, Some(password)).is_err());
+    s.no_stage();
+}
+
+#[test]
+fn full_export_has_every_table_and_rejects_stale_review() {
+    let s = Sample::new();
+    let c = s.ledger();
+    c.execute_batch("CREATE TABLE extra(a BLOB,b TEXT); INSERT INTO extra VALUES(x'ff00','Δ');")
+        .unwrap();
+    let pair = [s.paths()[0].clone(), s.file("out.json")];
+    let review = || {
+        serde_json::from_value(run(&pair, Action::PreviewExport {}).unwrap()["review"].clone())
+            .unwrap()
+    };
+    let save = |reviewed| {
+        run(
+            &pair,
+            Action::SaveExport {
+                reviewed,
+                approve: true,
+            },
+        )
+    };
+    let stale = review();
+    c.execute("UPDATE accounts SET opening_cents=111", [])
+        .unwrap();
+    assert!(save(stale).is_err());
+    assert!(!pair[1].exists());
+    let current = review();
+    save(current.clone()).unwrap();
+    assert!(save(current).is_err());
+    let r: Value = serde_json::from_slice(&fs::read(&pair[1]).unwrap()).unwrap();
+    let tables = &r["tables"];
+    assert_eq!(tables["accounts"][0]["opening_cents"], 111);
+    assert_eq!(tables["extra"][0], json!({"a":{"blob_hex":"ff00"},"b":"Δ"}));
+    let count: i64 = c
+        .query_row(
+            "SELECT count(*) FROM sqlite_schema WHERE type='table' AND name NOT GLOB 'sqlite_*'",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap();
+    assert_eq!(tables.as_object().unwrap().len(), count as usize);
+    s.no_stage();
 }

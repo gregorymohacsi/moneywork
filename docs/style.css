@@ -109,8 +109,8 @@ p + p { margin-top: 1em; }
 ol { padding-left: 1.4rem; margin-bottom: 1.4rem; }
 li { color: var(--text); padding-left: .4rem; margin-bottom: .68rem; }
 li::marker { color: var(--accent); font-weight: 700; }
-#payoff, #csv { border-top: 1px solid var(--rule); }
-#payoff .link, #csv .link { margin-top: 1.25rem; }
+#backups, #payoff, #csv { border-top: 1px solid var(--rule); }
+#backups .link, #payoff .link, #csv .link { margin-top: 1.25rem; }
 #extras:not([hidden]) { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: 1.25rem; }
 #extras span { width: 100%; font-weight: 600; font-size: .9rem; }
 #extras button { flex: 1; border: 1px solid #c7d2df; padding: .5rem .25rem; border-radius: 6px; font-size: .9rem; font-weight: 600; }

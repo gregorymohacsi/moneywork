@@ -7,7 +7,7 @@ Use a 64-bit Windows PC with .NET Framework 4.8. Download the Windows x64 ZIP fr
 The app is unsigned. To check a downloaded file, open PowerShell in its folder and run this command, replacing the filename if you downloaded a different version.
 
 ```powershell
-Get-FileHash -Algorithm SHA256 .\Moneywork-v0.4.0-windows-x64.zip
+Get-FileHash -Algorithm SHA256 .\Moneywork-v0.5.0-windows-x64.zip
 ```
 
 Compare the result with the release's `.sha256` file. If they differ, discard that download. The checksum checks the downloaded bytes. It does not verify the publisher's identity.
@@ -158,9 +158,40 @@ Create a separate file. You can put several accounts in the same file. Start wit
 
 ## Protect your records and update safely
 
-**File → Back up money file** creates a `.mwbackup`. Store it privately and try **Restore backup as copy** to a new filename. Open the copy and check balances. Keep the original until you're satisfied.
+**File → Data and privacy** brings backups, recovery and file tools together. Press **F1** there for offline help.
 
-Moneywork saves entries locally as you work. Money files, backups, exports and any attached evidence can contain sensitive details. They are unencrypted. Desktop preferences are stored under `%LOCALAPPDATA%\Moneywork Community`. Your Windows account and any backup or sync services you choose control access to those files.
+![Backup schedule and retention for a fictional file](images/backups.png)
+
+### Make a backup
+
+1. Choose **Back up now** and select a new local filename. **Password protection** starts checked. Choose a unique passphrase of 12 to 256 characters and store it separately. There is no password reset.
+2. Review the file and destination. Choose **Save backup**. The engine checks the database, includes committed changes and verifies the written copy before publishing it.
+3. Keep a copy on another private drive. A backup on the same drive cannot protect against drive failure.
+
+Backups include the saved ledger, plans, statement history, bank mappings and receipt text. Original receipt images, linked files, Windows credentials and desktop preferences stay separate. Moneywork supports ledgers up to 128 MiB for these operations.
+
+### Schedule local backups
+
+Choose **Hourly**, **Daily** or **Weekly**, a local folder and the number of automatic copies to keep (1–365). Choose **Set password** and **Save schedule**. Moneywork creates a verified copy immediately. The schedule checks on opening the file and every five minutes while it stays open. A missed interval triggers one current copy when you reopen the file. No background service runs after you quit.
+
+Only verified automatic copies in this file’s own subfolder are eligible for rotation. Older copies are removed after the new copy passes verification. Manual backups stay in place. If you change the folder, previous copies stay in the old location.
+
+For scheduled encryption the saved password uses [Windows data protection](https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata) under your Windows account. Keep your own copy for use on another PC. Changing it only affects future backups. Choose **Off** and save to stop scheduling and remove the stored password. Schedules and history are specific to the money file’s path and Windows profile.
+
+### Recover a copy
+
+Open **History** to choose a backup saved on this PC. For an older or moved backup, choose **Restore from file** or **Restore backup as copy** on Welcome. Enter the original password if prompted. Check the date and record counts, then choose a new filename. Open that copy separately and compare balances and recent transactions with your records. Keep the original until you are satisfied.
+
+### File tools
+
+- **Check integrity** verifies database pages, required fields, currency and linked records. Check balances against your bank separately.
+- **Export all data** writes each ledger table to a readable JSON file. This includes private information such as drafts and receipt text. Use a backup for recovery.
+- **Undo import** previews the most recent CSV, OFX, QFX or QIF batch for the selected account. Check the source, number of entries and balance change. Confirm only when you want to remove those postings and the import history for that batch. Your opening balance, payee rules and unrelated transactions remain. Edited, reviewed, matched, split, linked or reconciled entries and older batches without enough evidence are blocked.
+- **View → Privacy mode** or **Ctrl + Shift + P** pauses the main workspace and hides private values. Use the shortcut again to resume. Close other windows before screen sharing.
+
+**What stays unencrypted** · Your working and restored SQLite files, JSON and CSV exports, and backups made with password protection off. Old backups keep their original protection. Use a private Windows account and [device encryption](https://support.microsoft.com/en-us/windows/security/encryption/device-encryption-in-windows) where available. Desktop preferences stay under `%LOCALAPPDATA%\Moneywork Community`.
+
+### Update safely
 
 To upgrade, make a backup, close Moneywork and extract the next release to a fresh folder. Hold Shift at launch and open a copy of your money file first. If you go back to an earlier version, use a backup created by that version. To remove the portable app, close it and remove its program folder after checking where your money files are stored.
 

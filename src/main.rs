@@ -27,6 +27,7 @@ mod cashflow;
 mod inbox;
 mod institutions;
 mod import_review;
+mod import_undo;
 mod loans;
 mod ledger;
 mod ledger_review;
@@ -860,6 +861,7 @@ fn set_posting_category(tx:&Connection,id:i64,entry:i64,category:&str)->Result<(
 fn dispatch(c: &mut Connection, v: Value) -> Result<Value> {
     let command = get_str(&v, "command")?;
     match command {
+        "preview_undo_import" | "undo_import" => import_undo::command(c,&v),
         "file_currency" => Ok(json!(currency::code(c)?)),
         "regional_settings" => Ok(json!(regional::Formats::read(c)?)),
         "save_regional_settings" => {

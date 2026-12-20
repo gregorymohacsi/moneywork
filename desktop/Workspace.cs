@@ -50,7 +50,7 @@ namespace Moneywork {
         if(Core.IsNZ&&!demo)AddMenu(bank,"Refresh _ASB…",RefreshAsb);
         AddMenu(bank,"_Import statement...",()=>{Import();RefreshBudget();});
         AddMenu(bank,"Capture receipt or invoice...",()=>ReceiptWindow().ShowDialog());AddMenu(bank,"Review register",()=>OpenBudgetRegister("",false));
-        AddMenu(bank,"_Reconcile statement...",CheckBalance);AddMenu(bank,"Statement history...",()=>HistoryWindow().ShowDialog());
+        AddMenu(bank,"_Reconcile statement...",CheckBalance);AddMenu(bank,"Statement history...",()=>HistoryWindow().ShowDialog());AddMenu(bank,"Undo latest import...",()=>UndoLatest(this));
         bank.Items.Add(new Separator());
         AddMenu(bank,"Categorise postings...",Categorise,"Ctrl+Shift+K");AddMenu(bank,"Split posting...",()=>SplitWindow().ShowDialog());
         AddMenu(bank,"Match imported transfer...",()=>TransferReviewWindow().ShowDialog());AddMenu(bank,"Allocate loan payment...",OpenLoanAllocation);

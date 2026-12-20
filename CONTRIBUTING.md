@@ -22,7 +22,7 @@ cargo test --locked -j 2
 .\tools\test-desktop.ps1
 ```
 
-The desktop checks use temporary fictional files. The quick-start check opens the demo and imports the included statement into a new file, then verifies the saved entries after reopening. The card check covers the standalone wizard, file balances, recorded interest, scenario choices, regional formats and unchanged ledger. The CSV check covers remapping, saved preferences, cancellation, split amounts and an exact reimport. Other checks exercise Home, the register and Investing. The script prints the folder containing its results and rendered screens.
+The desktop checks use temporary fictional files. The quick-start check opens the demo and imports the included statement into a new file, then verifies the saved entries after reopening. The protection check exercises encrypted backup and recovery, rotation, the integrity check, full JSON export, undo and screen privacy. The card check covers the standalone wizard, file balances, recorded interest, scenario choices, regional formats and unchanged ledger. The CSV check covers remapping, saved preferences, cancellation, split amounts and an exact reimport. Other checks exercise Home, the register and Investing. The script prints the folder containing its results and rendered screens.
 
 ## Where to make changes
 

@@ -216,3 +216,47 @@ fn custom_csv_preview_draft_commit_and_reimport_stay_bound_to_original() {
     assert_eq!(crate::register(&c,1).unwrap()["balance"],18775);
     assert_eq!(call(&mut c,1,req).unwrap()["review"]["rows"][0]["status"],"duplicate");
 }
+
+
+#[test]
+fn undo_only_the_reviewed_statement_and_allow_reimport(){
+    let mut c=ledger();
+    let request=file("draft_import", OFX);
+    let token=call(&mut c,1,request).unwrap()["token"].clone();
+    call(&mut c,1,post(&token,json!([0]),json!([]))).unwrap();
+    let preview=json!({"command":"preview_undo_import","id":1});
+    let mut review=crate::dispatch(&mut c,preview.clone()).unwrap();
+    assert_eq!(review["change"],3525);
+    let undo=|id,review:&Value,approve|json!({"command":"undo_import","id":id,"review":review,"approve":approve});
+    assert!(crate::dispatch(&mut c,undo(1,&review,false)).is_err());
+    assert!(crate::dispatch(&mut c,undo(2,&review,true)).is_err());
+    c.execute("INSERT INTO entries(account_id,date,payee,cents,category,kind) VALUES(1,'2027-04-18','Other',100,'Other','classified')",[]).unwrap();
+    assert!(crate::dispatch(&mut c,undo(1,&review,true)).is_err());
+    assert_eq!(state(&c),(2,-3425,1));
+    review=crate::dispatch(&mut c,preview).unwrap();
+    crate::dispatch(&mut c,undo(1,&review,true)).unwrap();
+    assert_eq!(state(&c),(1,100,0));
+    assert!(call(&mut c,1,post(&token,json!([0]),json!([]))).is_err());
+    assert!(crate::dispatch(&mut c,undo(1,&review,true)).is_err());
+    seed(&mut c,OFX);
+    assert_eq!(state(&c),(2,-3425,1));
+    crate::assistant::audit::validate(&c).unwrap();
+}
+#[test]
+fn undo_blocks_edited_reviewed_linked_and_newer_imports(){
+    let mut c=ledger();
+    let id=seed(&mut c,OFX);
+    let preview=json!({"command":"preview_undo_import","id":1});
+    let review=crate::dispatch(&mut c,preview.clone()).unwrap();
+    for sql in ["UPDATE entries SET memo='Changed' WHERE id=?","UPDATE statement_source_rows SET reviewed=1 WHERE entry_id=?",
+        "INSERT INTO bank_clearance(entry_id) VALUES(?)"]{
+        let mut c=ledger();
+        assert_eq!(seed(&mut c,OFX),id);
+        c.execute(sql,[id]).unwrap();
+        assert!(crate::dispatch(&mut c,preview.clone()).is_err());
+        assert_eq!(state(&c),(1,-3525,1));
+    }
+    seed(&mut c,&OFX.replace("Tui Market","Sample cafe").replace("-35.25","-19.34").replace("stable-1","stable-2"));
+    assert!(crate::dispatch(&mut c,json!({"command":"undo_import","id":1,"review":review,"approve":true})).is_err());
+    assert_eq!(state(&c),(2,-5459,2));
+}

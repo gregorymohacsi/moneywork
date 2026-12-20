@@ -15,6 +15,8 @@ use std::{
     path::{Path, PathBuf},
 };
 
+mod export;
+mod protected;
 mod windows;
 const MAGIC: &[u8; 8] = b"MWBACK01";
 const HEADER: usize = 8 + 8 + 8; // versioned magic, UTC seconds, SQLite byte count
@@ -26,11 +28,15 @@ const LIMIT: usize = 128 * 1024 * 1024;
 struct Request {
     version: u32,
     action: Action,
+    password: Option<String>,
 }
 
 #[derive(Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case", deny_unknown_fields)]
 enum Action {
+    CheckLedger {},
+    PreviewExport {},
+    SaveExport { reviewed: Review, approve: bool },
     InspectBackup {},
     PreviewBackup {},
     PreviewRestore {},
@@ -123,7 +129,10 @@ fn snapshot(path: &Path) -> Result<Vec<u8>> {
 fn read_package(path: &Path) -> Result<Vec<u8>> {
     let mut f = File::open(path)?;
     let n = f.metadata()?.len();
-    if !(HEADER as u64 + 512 + DIGEST as u64..=(HEADER + LIMIT + DIGEST) as u64).contains(&n) {
+    if !(HEADER as u64 + 512 + DIGEST as u64
+        ..=(HEADER + LIMIT + DIGEST + protected::OVERHEAD) as u64)
+        .contains(&n)
+    {
         return Err("Incomplete or oversized backup.".into());
     }
     let mut image = vec![0; n as usize];
@@ -289,7 +298,20 @@ fn execute(paths: &[PathBuf], req: Request) -> Result<Value> {
     if req.version != 1 {
         return Err("Unsupported snapshot contract version.".into());
     }
+    let password = req.password.map(zeroize::Zeroizing::new);
+    let password = password.as_ref().map(|p| p.as_str());
+    let exporting = matches!(
+        req.action,
+        Action::PreviewExport {} | Action::SaveExport { .. }
+    );
+    let check = matches!(req.action, Action::CheckLedger {});
+    if (exporting || check) && password.is_some() {
+        return Err("Password protection is available for backups only.".into());
+    }
     let (restore, inspect_only, commit) = match req.action {
+        Action::CheckLedger {} => (false, true, None),
+        Action::PreviewExport {} => (false, false, None),
+        Action::SaveExport { reviewed, approve } => (false, false, Some((reviewed, approve))),
         Action::InspectBackup {} => (true, true, None),
         Action::PreviewBackup {} => (false, false, None),
         Action::PreviewRestore {} => (true, false, None),
@@ -320,26 +342,45 @@ fn execute(paths: &[PathBuf], req: Request) -> Result<Value> {
     if let Some(path) = dest {
         windows::local(path, false)?;
         vacant(path)?;
-        if !ext(path, if restore { "sqlite" } else { "mwbackup" }) {
+        if exporting && !ext(path, "json") {
+            return Err("Choose a new .json file for export.".into());
+        }
+        if !exporting && !ext(path, if restore { "sqlite" } else { "mwbackup" }) {
             return Err(
                 "Choose a new .mwbackup for backup or a new .sqlite for restoration.".into(),
             );
         }
     }
     let image = if restore {
-        read_package(source)?
+        protected::open(read_package(source)?, password)?
     } else {
         snapshot(source)?
     };
-    let review = inspect(&image, source, dest, restore)?;
+    let mut review = inspect(&image, source, dest, restore)?;
+    if exporting {
+        review.operation = "export".into();
+    }
+    if check {
+        review.operation = "check".into();
+    }
+    if password.is_some() {
+        review.operation.push_str("_encrypted");
+    }
     let saved = commit.is_some();
     if let Some((expected, true)) = commit {
         if expected != review {
             return Err("The reviewed file or destination changed. Preview again.".into());
         }
         let path = dest.ok_or("Missing destination.")?;
-        let bytes = if restore {
+        let output;
+        let bytes = if exporting {
+            output = export::document(&image)?;
+            &output[..]
+        } else if restore {
             &image[HEADER..image.len() - DIGEST]
+        } else if let Some(secret) = password {
+            output = protected::seal(&image, secret)?;
+            &output[..]
         } else {
             &image[..]
         };
@@ -353,7 +394,7 @@ pub fn run(argument_offset: usize) -> Result<Value> {
         .skip(argument_offset)
         .map(PathBuf::from)
         .collect::<Vec<_>>();
-    let mut input = Vec::new();
+    let mut input = zeroize::Zeroizing::new(Vec::new());
     std::io::stdin().take(16385).read_to_end(&mut input)?;
     if input.len() > 16384 {
         return Err("Snapshot request too large.".into());

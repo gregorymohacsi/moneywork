@@ -16,10 +16,10 @@ using System.Windows.Media;
 using System.Windows.Shapes;
 using Microsoft.Win32;
 
-[assembly: System.Reflection.AssemblyInformationalVersion("0.4.0")]
+[assembly: System.Reflection.AssemblyInformationalVersion("0.5.0")]
 [assembly: System.Reflection.AssemblyTitle("Moneywork")]
-[assembly: System.Reflection.AssemblyVersion("0.4.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("0.4.0.0")]
+[assembly: System.Reflection.AssemblyVersion("0.5.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("0.5.0.0")]
 namespace Moneywork {
  static partial class Core {
    internal static object PreviewProgramme(string path,long account,object plan){
@@ -36,14 +36,16 @@ namespace Moneywork {
    }
    internal static Dictionary<string,object> CardPaydown(Dictionary<string,object> terms){return Db==null ? Dict(Execute(terms,"--card-paydown")) : Dict(Call(Req("card_paydown","terms",terms)));}
    public static object LoanProjection(Dictionary<string,object> terms){return Execute(terms,"--loan-projection");}
-   internal static Dictionary<string,object> Snapshot(string source,string target,string verb,object review){
+   internal static Dictionary<string,object> Snapshot(string source,string target,string verb,object review,string password=null){
       var action=new Dictionary<string,object>{{"type",verb}};
       if(review!=null){action["reviewed"]=review;action["approve"]=true;}
       Func<string,string> arg=p=>{
           if(String.IsNullOrWhiteSpace(p)||p.Contains("\"")||p.EndsWith("\\"))throw new Exception("Choose a local file.");
           return " \""+p+"\"";
       };
-      return Dict(Execute(new Dictionary<string,object>{{"version",1},{"action",action}},
+      var request=new Dictionary<string,object>{{"version",1},{"action",action}};
+      if(password!=null)request["password"]=password;
+      return Dict(Execute(request,
           "--snapshot"+arg(source)+(target==null?"":arg(target))));
    }
    static object Execute(Dictionary<string,object> req,string arguments){
@@ -155,10 +157,11 @@ namespace Moneywork {
       DockPanel root=new DockPanel{Background=Background};Content=root;Menu menu=new Menu();DockPanel.SetDock(menu,Dock.Top);root.Children.Add(menu);
       var file=new MenuItem{Header="_File"};menu.Items.Add(file);AddMenu(file,"New money file",()=>OpenFile(true,false));AddMenu(file,"Open money file",()=>OpenFile(false,false));AddMenu(file,"Open sample demo",()=>OpenFile(false,true));
       AddStartupOptions(file);
+      AddMenu(file,"_Data and privacy...",OpenProtection);
       file.Items.Add(new Separator());AddMenu(file,"_Back up money file...",()=>SnapshotWindow.Open(this,false));
       AddMenu(file,"_Restore backup as copy...",()=>SnapshotWindow.Open(this,true));file.Items.Add(new Separator());AddMenu(file,"Exit",()=>Close());
-      InstallShortcuts();InstallWorkspaceMenus(menu);
-      var status=new StatusBar();fileStatus.Content=demo?"Fictional household sample":"Local "+Core.Unit+" money file";status.Items.Add(fileStatus);DockPanel.SetDock(status,Dock.Bottom);root.Children.Add(status);
+      InstallProtection();InstallShortcuts();InstallWorkspaceMenus(menu);
+      var status=new StatusBar();fileStatus.Content=demo?"Fictional household sample":"Local "+Core.Unit+" money file";status.Items.Add(fileStatus);status.Items.Add(backupWarning);DockPanel.SetDock(status,Dock.Bottom);root.Children.Add(status);
 
       tabs.Items.Add(new TabItem{Header="Budget",Content=Budget()});tabs.Items.Add(new TabItem{Header="Banking",Content=Banking()});tabs.Items.Add(new TabItem{Header="Cash-flow calendar",Content=Planning()});
       tabs.Items.Add(new TabItem{Header="Reports",Content=Reports()});tabs.Items.Add(new TabItem{Header="Overview",Content=new ScrollViewer{Content=home,VerticalScrollBarVisibility=ScrollBarVisibility.Auto}});InstallClassic(root);tabs.SelectionChanged+=(s,e)=>{if(e.OriginalSource==tabs){Safe(LeavePostingVisit);Safe(ChangePage);}if(e.OriginalSource==tabs && tabs.SelectedIndex==4)Safe(BuildHome);if(e.OriginalSource==tabs && tabs.SelectedIndex==2)Safe(EnterCalendar);if(e.OriginalSource==tabs && tabs.SelectedIndex==3)Safe(RefreshReport);if(e.OriginalSource==tabs && tabs.SelectedIndex==0)Safe(RefreshBudget);};
@@ -166,6 +169,7 @@ namespace Moneywork {
       AddMenu(view,"Search Moneywork",SearchMoneywork,"Ctrl+K");AddMenu(view,"Full screen",ToggleFullScreen,"F11");
       AddMenu(view,"_Find transactions",FindTransactions,"Ctrl+F");AddMenu(view,"Register filters...",RegisterFilters,"Ctrl+Shift+F");AddMenu(view,"Register layout...",RegisterLayout);InstallAccountGroups(view);
       AddMenu(view,"_Overview",()=>tabs.SelectedIndex=4);AddMenu(view,"Customize Overview...",CustomizeOverview);view.Items.Add(new Separator());AddMenu(view,"_Appearance...",AppearanceForm);
+      AddMenu(view,"_Privacy mode",TogglePrivacy,"Ctrl+Shift+P");
       InstallProgrammeHelp(menu,this,()=>GuideTopic.Start);
       LoadAccounts();RestoreBudget();RestoreBudgetMonth();tabs.SelectedIndex=0;RefreshBudget();RefreshReminderFiles();if(!App.Smoke&&Selected!=null)tabs.SelectedIndex=4;RefreshBar();historyReady=true;Loaded+=(s,e)=>Safe(OfferSetup);
    }
@@ -647,6 +651,10 @@ public void ExerciseNative(string folder){
            if(args.Length==5 && args[4]=="mix"){
                MainWindow.ExerciseMix(args[3]);
                File.WriteAllText(args[1],"PASS Overview rings and money flow, cycle, scope, drill, themes, persistence and hash");return;
+           }
+           if(args.Length==5 && args[4]=="protection"){
+               MainWindow.ProtectionJourney(args[3]);
+               File.WriteAllText(args[1],"PASS encrypted backup, retention, history, recovery, integrity, export, undo and privacy mode");return;
            }
            if(args.Length==5 && args[4]=="colours"){
                NewSample("sample_household");var preview=new MainWindow(true);

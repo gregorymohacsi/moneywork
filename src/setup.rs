@@ -112,13 +112,15 @@ pub fn create(c: &mut Connection, v: &Value) -> Result<Value> {
                 .collect();
             crate::merchant::remember(&tx, id, &rows, &remember, &categories)?;
         }
-        crate::inbox::record(
+        if let Some(batch) = crate::inbox::record(
             &tx,
             id,
             &source,
             &rows,
             &indices.into_iter().zip(saved).collect::<Vec<_>>(),
-        )?;
+        )? {
+            crate::import_undo::remember(&tx,id,batch)?;
+        }
     } else {
         if !remember.is_empty() {
             return Err("Remember a payee only from a reviewed statement.".into());

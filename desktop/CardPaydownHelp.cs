@@ -6,8 +6,9 @@ using System.Windows.Input;
 
 namespace Moneywork {
  partial class MainWindow {
-    static Window CardHelpWindow(Window owner){
-        var w=new Window{Title="Credit card payoff help",Width=580,Height=Math.Min(670,SystemParameters.WorkArea.Height),
+    static Window CardHelpWindow(Window owner){return OfflineHelp(owner,"Credit card payoff help","CardPayoffHelp");}
+    static Window OfflineHelp(Window owner,string title,string resource){
+        var w=new Window{Title=title,Width=580,Height=Math.Min(670,SystemParameters.WorkArea.Height),
             MinWidth=340,MinHeight=290,Background=Appearance.Get("Paper"),Foreground=Appearance.Get("Ink"),
             WindowStartupLocation=WindowStartupLocation.CenterOwner};
         DesktopType.WindowText(w);
@@ -17,7 +18,7 @@ namespace Moneywork {
             Margin=new Thickness(12),Padding=new Thickness(14,4,14,4)};
         close.Click+=(s,e)=>w.Close();DockAt(root,close,Dock.Bottom);
         var content=new StackPanel{Margin=new Thickness(22,5,22,10)};
-        using(var reader=new StreamReader(typeof(MainWindow).Assembly.GetManifestResourceStream("Moneywork.CardPayoffHelp.txt"))){
+        using(var reader=new StreamReader(typeof(MainWindow).Assembly.GetManifestResourceStream("Moneywork."+resource+".txt"))){
             string line;
             while((line=reader.ReadLine())!=null){
                 if(line.Length==0)continue;

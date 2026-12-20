@@ -1,4 +1,4 @@
-MONEYWORK  |  Windows x64  |  v0.4.0
+MONEYWORK  |  Windows x64  |  v0.5.0
 ==============================================
 
 Extract the whole ZIP to a new folder. Open Moneywork.exe and keep
@@ -93,9 +93,19 @@ balance immediately before the entries you plan to import. You can leave
 the statement blank and enter transactions yourself. Review entries and
 balances against your records before relying on them.
 
-Use File > Back up money file to save a .mwbackup in a private location.
-Use Restore backup as copy to check it. Money files and backups are
-unencrypted. Keep them, exports and screenshots out of public issues.
+File > Data and privacy
+-----------------------
+Back up now or schedule hourly, daily or weekly copies. Schedules
+run while the file is open and catch up when you reopen the file.
+New backups start with password protection selected. Keep your
+password separately. Moneywork cannot recover a lost password.
+
+Use History or Restore backup as copy to check a new copy. Working
+files, restored copies and exports are unencrypted. Store privately.
+
+File tools can check integrity, export all saved tables or undo the
+latest eligible statement import. Back up first. Press F1 for help.
+Use Ctrl + Shift + P to pause and hide the main workspace.
 Before updating, back up your file and extract the new ZIP separately.
 
 To go straight to your usual file, open it and choose File > Open this

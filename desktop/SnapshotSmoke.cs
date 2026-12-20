@@ -121,6 +121,7 @@ namespace Moneywork {
         string action=restore?"_Restore copy":"_Save backup";
         InvokeMenu(this,menu);
         var d=SnapshotWindow.TestWindow;
+        if(!restore)Controls<CheckBox>(d).Single(b=>b.Name=="ProtectSnapshot").IsChecked=false;
         Check(!CopyAction(action).IsEnabled&&!CopyAction(action).IsDefault&&
             FocusManager.GetFocusedElement(d)==CopyAction(restore?"_Choose...":"_Location..."),"Unexpected approval or focus.");
         if(restore){
@@ -131,6 +132,7 @@ namespace Moneywork {
             SnapshotWindow.TestTarget=backup;Click(d,"_Location...");Click(d,"Cancel");
             Check(!File.Exists(backup),"Cancel published backup.");
             InvokeMenu(this,menu);d=SnapshotWindow.TestWindow;
+            Controls<CheckBox>(d).Single(b=>b.Name=="ProtectSnapshot").IsChecked=false;
         }
         SnapshotWindow.TestTarget=restore?copy:backup;Click(d,"_Location...");
         var counts=Controls<TextBlock>(d).Single(t=>t.Name=="SnapshotCounts");

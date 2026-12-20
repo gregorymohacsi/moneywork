@@ -12,7 +12,10 @@ namespace Moneywork {
  // File and Welcome share the same review. Selecting a file never changes Core.Db.
  sealed class SnapshotWindow : Window {
     readonly bool restore;
-    string source,destination;
+    string source,destination,secret;
+    readonly CheckBox protect=new CheckBox{Name="ProtectSnapshot",Content="_Password protection",IsChecked=true,Margin=new Thickness(0,4,0,0)};
+    readonly TextBlock privacy=Text("");
+    internal static string TestSecret;
     bool busy,finished;
     Dictionary<string,object> review;
     readonly TextBlock from=Text(""),to=Text(""),summary=Text(""),evidence=Text(""),status=Text(""),latest=Text("");
@@ -20,9 +23,10 @@ namespace Moneywork {
     internal static SnapshotWindow TestWindow;
     internal static string TestSource,TestTarget;
 
-    internal static void Open(Window parent,bool restore){
+    internal static void Open(Window parent,bool restore,string path=null){
         var w=new SnapshotWindow(restore);
         if(parent.IsLoaded)w.Owner=parent;
+        if(path!=null&&restore)w.Loaded+=(s,e)=>w.UseSource(path);
         if(App.Smoke){TestWindow=w;w.Closed+=(s,e)=>TestWindow=null;}
         else w.ShowDialog();
     }
@@ -115,7 +119,13 @@ namespace Moneywork {
         save=Command(restore?"_Restore copy":"_Save backup",()=>Run(true));
         cancel=Command("Cancel",Close);cancel.IsCancel=true;cancel.MinWidth=76;
         commands.Children.Add(save);commands.Children.Add(cancel);
-        var privacy=Text(restore?"Unencrypted. Use a trusted backup.":"Backup is unencrypted.");
+        privacy.Text=restore?"Restored copy is unencrypted.":"Keep your password safe.";
+        if(!restore){
+            body.Children.Add(protect);DesktopChrome.Help(protect,"Enter a password after choosing a location. You will need it to restore this backup.");
+            RoutedEventHandler changed=(s,e)=>{ClearReview();secret=null;destination=null;Locations();Message("");Enable();
+                privacy.Text=protect.IsChecked==true?"Keep your password safe.":"Backup is unencrypted.";};
+            protect.Checked+=changed;protect.Unchecked+=changed;
+        }
         privacy.Name="SnapshotPrivacy";privacy.Foreground=Appearance.Get("Warning");
         privacy.Margin=new Thickness(0,0,6,0);bar.Children.Add(privacy);
         Closing+=(s,e)=>e.Cancel=busy;
@@ -138,7 +148,7 @@ namespace Moneywork {
         show(from,source);show(to,destination);
     }
     void Enable(){
-        pick.IsEnabled=!busy&&!finished;choose.IsEnabled=!busy&&!finished&&source!=null;
+        protect.IsEnabled=!busy&&!finished;pick.IsEnabled=!busy&&!finished;choose.IsEnabled=!busy&&!finished&&source!=null;
         save.IsEnabled=!busy&&!finished&&review!=null;cancel.IsEnabled=!busy;
     }
     void Select(bool input){
@@ -157,9 +167,19 @@ namespace Moneywork {
                 if(f.ShowDialog(this)!=true)return;selected=f.FileName;
             }
             if(String.IsNullOrWhiteSpace(selected))return;
-            if(input){source=selected;destination=null;}else destination=selected;
+            if(input){UseSource(selected);return;}
+            if(!restore&&protect.IsChecked==true){
+                string password=App.Smoke?TestSecret:BackupPrompt.Ask(this,true);
+                if(String.IsNullOrEmpty(password))return;
+                secret=password;
+            }
+            destination=selected;
             Locations();Run(false);
         }catch(Exception ex){Fail(ex.Message);Enable();}
+    }
+    void UseSource(string selected){
+        source=selected;destination=null;secret=null;
+        Locations();Run(false);
     }
     void Fail(string reason){
         ClearReview();
@@ -171,8 +191,15 @@ namespace Moneywork {
         string verb=commit?(restore?"restore_copy":"save_backup"):destination==null?"inspect_backup":restore?"preview_restore":"preview_backup";
         busy=true;ClearReview();Enable();Message(commit?"Saving...":"Checking...");
         try{
-            Func<Dictionary<string,object>> request=()=>Core.Snapshot(source,destination,verb,approved);
-            var data=App.Smoke?request():await Task.Run(request);
+            Func<Dictionary<string,object>> request=()=>Core.Snapshot(source,destination,verb,approved,secret);
+            Dictionary<string,object> data=null;
+            try{data=App.Smoke?request():await Task.Run(request);}
+            catch(Exception ex){
+                if(commit||!restore||destination!=null||secret!=null||!ex.Message.Contains("Enter the password"))throw;
+                secret=App.Smoke?TestSecret:BackupPrompt.Ask(this,false);
+                if(String.IsNullOrEmpty(secret)){source=null;Locations();Message("Choose a backup to continue.");return;}
+            }
+            if(data==null)data=App.Smoke?request():await Task.Run(request);
             var r=Core.Dict(data["review"]);
             string posting="Latest posting   "+(r["latest_posting"]??"None");
             if(restore){
@@ -188,13 +215,18 @@ namespace Moneywork {
                 if(!Equals(data["published"],true))throw new Exception("Copy could not be verified.");
                 finished=true;cancel.Content="_Close";save.Visibility=Visibility.Collapsed;
                 Message(restore?"Copy restored.":"Backup saved.");
+                if(!restore&&!App.Smoke){
+                    try{new BackupPlan(source).Remember(destination,secret!=null);}
+                    catch{Message("Backup saved. Could not update history.",true);}
+                }
+                secret=null;
             }else{
                 if(destination!=null)review=r;
                 Message("");
             }
         }catch(Exception ex){
             Fail(commit?"Copy not confirmed. "+ex.Message:ex.Message);
-            if(restore&&destination==null)source=null;
+            if(restore&&destination==null){source=null;secret=null;Locations();}
         }
         finally{
             busy=false;Enable();

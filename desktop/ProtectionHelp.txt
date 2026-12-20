@@ -1,0 +1,19 @@
+# Automatic backups
+Choose Hourly, Daily or Weekly. Set a local folder and how many automatic copies to keep. Save schedule creates the first copy. Moneywork checks when the file opens and every five minutes while it stays open. If you missed several backups, it makes one current copy.
+
+Each file has its own subfolder. After verifying a new copy, Moneywork rotates its older automatic copies in that folder. Manual copies stay separate. Changing the folder leaves earlier copies in place. A backup on the same drive cannot protect against drive failure.
+
+# Passwords
+Keep your password in a safe place outside Moneywork. There is no password reset. Manual copies ask each time. Scheduled copies use a password protected by your current Windows account on this PC. Changing it only affects future backups. Turning the schedule off forgets the saved password. Old copies still require their original passwords.
+
+# Recovery
+Choose History and select a backup or use Restore from file. From Welcome choose Restore backup as copy. Enter the password if prompted, review the date and contents, then choose a new filename. Open that file and check recent transactions and balances. Your current money file stays in place.
+
+# File tools
+Check integrity inspects database pages, required fields and links. Check bank balances separately. Export all data writes the saved tables to JSON, including private draft and receipt text. Keep the export private. To recover in Moneywork, use a backup.
+
+# Undo latest import
+Select the account before opening File tools. Back up first. Preview the latest file import before confirming. This removes the imported postings and source history together. It keeps the account, payee rules and other transactions. Matched, edited, reviewed, reconciled or linked entries can prevent undo.
+
+# Privacy mode
+Press Ctrl + Shift + P in the main window to pause the view and hide values for screen sharing. Press it again to resume. Close other windows first. The working money file, restored copies, plain backups and exports remain unencrypted. Use a private Windows account and an encrypted drive.

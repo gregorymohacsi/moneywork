@@ -4,7 +4,9 @@
 
 Choose [currency and regional settings](docs/getting-started.md#choose-a-currency) when you create a file. Moneywork supports NZD, AUD, CAD, EUR, GBP and USD. Each file uses one currency. The app works offline and leaves exchange rates out of the calculation.
 
-**New in v0.4.0** · [Compare credit card payments](docs/getting-started.md#compare-credit-card-payments). Try the calculator from Welcome without opening a file, or choose a card in Moneywork. See how much interest you could save and when the balance could reach zero. [Choose a preset or customise colours](docs/getting-started.md#choose-colours) in **View → Appearance**.
+**New in v0.5.0** · [Protect and recover your records](docs/getting-started.md#protect-your-records-and-update-safely). Schedule password-protected backups, restore a separate copy, check integrity, export the full ledger and undo an eligible import. Press **Ctrl + Shift + P** for screen privacy.
+
+[Compare credit card payments](docs/getting-started.md#compare-credit-card-payments). Try the calculator from Welcome without opening a file, or choose a card in Moneywork. See how much interest you could save and when the balance could reach zero. [Choose a preset or customise colours](docs/getting-started.md#choose-colours) in **View → Appearance**.
 
 [Map a bank CSV](docs/getting-started.md#map-a-bank-csv) by date, description and amount, or use separate money-out and money-in columns. Try the [split-column example](examples/Example%20split%20columns.csv). You can also [open your usual file automatically](docs/getting-started.md#open-your-usual-file-automatically).
 
@@ -45,10 +47,10 @@ Choose **Create a new money file**. Check the preview, save the file and add you
 
 Your money file is a local SQLite database. Moneywork works offline without sign-in, telemetry or hosted sync. The optional [ASB preview](docs/getting-started.md#optional-asb-preview) connects to Akahu only when you request a preview in an NZD file. You choose where to save files. A synced folder can still upload them through your own sync software.
 
-**Money files and backups are unencrypted.** Use a private folder. Back up before importing or updating, and check balances against your records. Please use fictional examples in [issues](https://github.com/gregorymohacsi/moneywork/issues).
+**Working files, restored copies, exports and plain backups are unencrypted.** Store backup passwords separately. Use a private folder. Back up before importing or updating, and check balances against your records. Please use fictional examples in [issues](https://github.com/gregorymohacsi/moneywork/issues).
 
 See [Using Moneywork locally](docs/local-api.md) for local API examples covering budget setup and CSV review.
 
 ## Project
 
-The latest stable checkpoint is [v0.4.0](https://github.com/gregorymohacsi/moneywork/releases/tag/v0.4.0). This is an early release for Windows x64. The desktop app uses WPF and the Rust engine runs alongside it. See [building and contributing](CONTRIBUTING.md), [release notes](CHANGELOG.md) and the [MIT licence](LICENSE). Third-party notices are included with the Windows download.
+The latest stable checkpoint is [v0.5.0](https://github.com/gregorymohacsi/moneywork/releases/tag/v0.5.0). This is an early release for Windows x64. The desktop app uses WPF and the Rust engine runs alongside it. See [building and contributing](CONTRIBUTING.md), [release notes](CHANGELOG.md) and the [MIT licence](LICENSE). Third-party notices are included with the Windows download.

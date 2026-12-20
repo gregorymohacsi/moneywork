@@ -889,6 +889,9 @@ fn commit(
         if let Some(batch) = crate::inbox::record(c, id, &metadata, &rows, &posted)? {
             import_review::audit(c,batch,&decisions)?;
             crate::matching::finish(c,id,batch,token,&rows,&decisions)?;
+            if !decisions.iter().any(|d| matches!(d,Decision::Accept{..})) {
+                crate::import_undo::remember(c,id,batch)?;
+            }
         }
         c.execute(
             "DELETE FROM statement_draft_sources WHERE token=?1",

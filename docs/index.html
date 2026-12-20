@@ -13,8 +13,8 @@
   <meta property="og:image" content="https://gregorymohacsi.github.io/moneywork/images/home.png">
   <meta property="og:url" content="https://gregorymohacsi.github.io/moneywork/">
   <meta property="og:type" content="website">
-  <link rel="stylesheet" href="style.css?v=0.4.0">
-  <script src="site.js?v=0.4.0" defer></script>
+  <link rel="stylesheet" href="style.css?v=0.5.0">
+  <script src="site.js?v=0.5.0" defer></script>
 </head>
 <body id="top">
 <a class="skip" href="#content">Skip to content</a>
@@ -23,6 +23,7 @@
     <a href="#top" class="brand"><img src="images/moneywork.svg" width="40" height="40" alt="">Moneywork</a>
     <nav id="menu" aria-label="Main">
       <a href="#features">Features</a>
+      <a href="#backups">Backups</a>
       <a href="#payoff">Card payoff</a>
       <a href="#start">Get started</a>
       <a href="#faq">FAQ</a>
@@ -39,10 +40,10 @@
         <h1>Know what’s left<br><span>before payday.</span></h1>
         <p>Track spending, plan for bills and see how far your pay will stretch. Choose from six currencies and keep your household finances on your PC.</p>
         <div class="actions">
-          <a class="primary" href="https://github.com/gregorymohacsi/moneywork/releases/download/v0.4.0/Moneywork-v0.4.0-windows-x64.zip"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Download for Windows</a>
+          <a class="primary" href="https://github.com/gregorymohacsi/moneywork/releases/download/v0.5.0/Moneywork-v0.5.0-windows-x64.zip"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Download for Windows</a>
           <a class="link" href="#demo">Try a scenario <svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
         </div>
-        <div class="release"><a href="https://github.com/gregorymohacsi/moneywork/releases/tag/v0.4.0">v0.4.0</a> &nbsp;·&nbsp; Windows x64 &nbsp;·&nbsp; 5.6 MB ZIP &nbsp;·&nbsp; Portable</div>
+        <div class="release"><a href="https://github.com/gregorymohacsi/moneywork/releases/tag/v0.5.0">v0.5.0</a> &nbsp;·&nbsp; Windows x64 &nbsp;·&nbsp; 5.6 MB ZIP &nbsp;·&nbsp; Portable</div>
       </div>
       <div class="gallery" id="tour">
         <div class="window">
@@ -84,9 +85,20 @@
       </article>
     </div>
   </section>
+  <section class="wrap block duo" id="backups">
+    <div>
+      <div class="eyebrow">New in v0.5 &nbsp;·&nbsp; Data and privacy</div>
+      <h2>Keep a copy you can recover</h2>
+      <p>Choose hourly, daily or weekly backups and how many copies to keep. Moneywork checks each new copy before it clears older automatic backups.</p>
+      <p>Restore to a new file, check the database, undo an eligible statement import or export your ledger as JSON.</p>
+      <p class="small">New backups use password protection by default. Working files and exports stay unencrypted. Schedules run while the file is open and catch up at launch.</p>
+      <a class="link" href="https://github.com/gregorymohacsi/moneywork/blob/main/docs/getting-started.md#protect-your-records-and-update-safely">Set up backups and practise recovery &rarr;</a>
+    </div>
+    <a class="mapper" href="images/backups.png" aria-label="Open backup settings at full size"><img src="images/backups.png" width="662" height="468" loading="lazy" alt="Example file set to keep two daily backups with password protection"></a>
+  </section>
   <section class="wrap block duo" id="payoff">
     <div>
-      <div class="eyebrow">New in v0.4 &nbsp;·&nbsp; Credit card payoff</div>
+      <div class="eyebrow">Credit card payoff</div>
       <h2>What would an extra payment save?</h2>
       <p>Try this fictional card with $3,200 owing at 15.9% and a usual payment of $150 a month.</p>
       <div id="extras" role="group" aria-label="Extra payment per month" hidden>
@@ -142,7 +154,7 @@
       <div class="eyebrow">Get started</div>
       <h2>Start with a demo or your own accounts</h2>
       <ol>
-        <li><strong><a href="https://github.com/gregorymohacsi/moneywork/releases/download/v0.4.0/Moneywork-v0.4.0-windows-x64.zip">Download the Windows ZIP</a></strong> and choose <b>Extract All</b>. Keep both programs together.</li>
+        <li><strong><a href="https://github.com/gregorymohacsi/moneywork/releases/download/v0.5.0/Moneywork-v0.5.0-windows-x64.zip">Download the Windows ZIP</a></strong> and choose <b>Extract All</b>. Keep both programs together.</li>
         <li>Open <b>Moneywork.exe</b> and choose <b>Explore a fictional household</b>. Each visit starts fresh.</li>
         <li>Choose <b>Create a new money file</b> for your own accounts. Pick NZD, AUD, CAD, EUR, GBP or USD and preview your dates, numbers and first day of the week.</li>
         <li>Add your first account and import a statement. To go straight to this file next time, choose <b>File → Open this file at startup</b>.</li>
@@ -161,7 +173,7 @@
       <details open>
         <summary>Where does my data go?</summary>
         <p>Moneywork works offline by default, with no sign-in, telemetry or hosted sync. Only the optional ASB preview connects to Akahu. You choose where to save the SQLite file. A synced folder can still upload files through your own sync software.</p>
-        <p>Money files and backups are unencrypted. Keep them in a private location and out of public issues. Use <b>File → Back up money file</b> before updates.</p>
+        <p>Use <b>File → Data and privacy</b> to set up <a href="#backups">encrypted backups</a>. Keep the password somewhere safe. Moneywork cannot reset it. Store your working files, restored copies and exports privately.</p>
       </details>
       <details>
         <summary>Which computers can run it?</summary>
@@ -170,6 +182,10 @@
       <details>
         <summary>Can I connect my bank?</summary>
         <p>Import OFX, QFX, QIF or <a href="#csv">CSV statements</a> without a bank connection. In New Zealand, you can also <a href="https://github.com/gregorymohacsi/moneywork/blob/main/docs/getting-started.md#optional-asb-preview">set up Akahu</a> to preview settled entries from one ASB account per NZD file. You request each preview and choose what to import.</p>
+      </details>
+      <details>
+        <summary>Can I hide my numbers during a screen share?</summary>
+        <p>Close any other windows, then press <b>Ctrl + Shift + P</b> to pause the main workspace and mask your data. Press it again to resume.</p>
       </details>
       <details>
         <summary>Can I change the colours?</summary>

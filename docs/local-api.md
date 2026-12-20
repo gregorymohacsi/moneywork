@@ -48,7 +48,7 @@ A mapping for a file with Date, Merchant, Out, In and Reference in that order mi
 
 Use `amount` for a signed column, optionally with `direction`. Use `debit` and `credit` for a split layout. Other optional columns are `id`, `currency` and `bank_type`. Date orders are `ymd`, `mdy` and `dmy`. Decimal choices are `dot` and `comma`.
 
-The local assistant accepts requests up to 4 MiB including JSON encoding. Money files and backups are unencrypted. Keep requests, statement contents, financial reports and real screenshots out of public issues and source control.
+The local assistant accepts requests up to 4 MiB including JSON encoding. Working files and plain backups are unencrypted. Password protection for backups is available in the desktop app. Keep requests, statement contents, financial reports and real screenshots out of public issues and source control.
 
 ## Credit card payoff
 
