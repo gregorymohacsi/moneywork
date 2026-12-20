@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en-NZ">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Moneywork • Free household budgeting for Windows</title>
+  <meta name="description" content="See what's left before payday. Track NZD spending, bills, budgets and investments in a local money file. Free, open source and built for Windows.">
+  <meta name="theme-color" content="#f6fafc">
+  <link rel="canonical" href="https://gregorymohacsi.github.io/moneywork/">
+  <link rel="icon" href="images/moneywork.svg" type="image/svg+xml">
+  <meta property="og:title" content="Moneywork • Know what’s left before payday">
+  <meta property="og:description" content="Free, open-source household finance for Windows. Try the fictional household and plan in NZD.">
+  <meta property="og:image" content="https://gregorymohacsi.github.io/moneywork/images/home.png">
+  <meta property="og:url" content="https://gregorymohacsi.github.io/moneywork/">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body id="top">
+<a class="skip" href="#content">Skip to content</a>
+<header>
+  <div class="wrap nav">
+    <a href="#top" class="brand"><img src="images/moneywork.svg" width="40" height="40" alt="">Moneywork</a>
+    <nav id="menu" aria-label="Main">
+      <a href="#features">Features</a>
+      <a href="#demo">Try a scenario</a>
+      <a href="#start">Get started</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a href="https://github.com/gregorymohacsi/moneywork" class="github">GitHub <svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></a>
+    <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="menu" aria-label="Menu"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+  </div>
+</header>
+<main id="content">
+  <section class="hero">
+    <div class="wrap split">
+      <div class="intro">
+        <div class="eyebrow"><svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M0 0h9v9H0zM11 0h9v9h-9zM0 11h9v9H0zM11 11h9v9h-9z"/></svg>Free &amp; open source for Windows</div>
+        <h1>Know what’s left<br><span>before payday.</span></h1>
+        <p>Track spending, plan for bills and see how far your pay will stretch. Moneywork keeps your household finances on your PC, in New Zealand dollars.</p>
+        <div class="actions">
+          <a class="primary" href="https://github.com/gregorymohacsi/moneywork/releases/download/v0.1.0/Moneywork-v0.1.0-windows-x64.zip"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Download for Windows</a>
+          <a class="link" href="#demo">Try a scenario <svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+        </div>
+        <div class="release"><a href="https://github.com/gregorymohacsi/moneywork/releases/tag/v0.1.0">v0.1.0</a> &nbsp;·&nbsp; Windows x64 &nbsp;·&nbsp; 5.2 MB ZIP &nbsp;·&nbsp; Portable</div>
+      </div>
+      <div class="gallery" id="tour">
+        <div class="window">
+          <div class="bar"><img src="images/moneywork.svg" alt="" width="16" height="16"><span>Moneywork</span><span class="sample">Fictional data</span>
+            <button type="button" id="enlarge" aria-label="Enlarge app screenshot" title="Enlarge screenshot"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
+          </div>
+          <a href="images/home.png" class="screen" aria-label="Open full-size screenshot"><img width="1366" height="768" id="preview" src="images/home.png" alt="Moneywork Home showing sample balances, bills and a 90-day forecast"></a>
+        </div>
+        <div class="screens" role="group" aria-label="App screenshots">
+          <a href="images/home.png" data-shot="home" aria-current="true" data-alt="Moneywork Home showing sample balances, bills and a 90-day forecast">Home</a>
+          <a href="images/register.png" data-shot="register" data-alt="Sample everyday account with payees, categories, payments and running balance">Register</a>
+          <a href="images/budget.png" data-shot="budget" data-alt="The annual plan for income, groceries, transport and bills with two months filled in">Budget</a>
+          <a href="images/investing.png" data-shot="investing" data-alt="Koru Investments example with a recorded value and four matching payments">Investing</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="wrap block" id="features">
+    <div class="eyebrow">Inside Moneywork</div>
+    <h2>From everyday spending to the bigger picture</h2>
+    <div class="features">
+      <article>
+        <div class="feature-icon"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4zM4 10h16m-6 4h3"/></svg></div>
+        <h3>Review every transaction</h3>
+        <p>Import a bank statement, spot possible duplicates and split one payment across categories. Check the closing balance against your statement.</p>
+        <a class="link" href="images/register.png" data-view="register">View the register <svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+      </article>
+      <article>
+        <div class="feature-icon"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18v15H3zM7 3v6M17 3v6M3 11h18m-14 5h3m4 0h3"/></svg></div>
+        <h3>Plan around your pay</h3>
+        <p>Set targets by calendar month or pay cycle. Compare your plan with what you actually spent, from this week’s groceries to a year of power bills.</p>
+        <a class="link" href="images/budget.png" data-view="budget">See a budget <svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+      </article>
+      <article>
+        <div class="feature-icon"><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v16h18M6 15l5-6 4 3 6-8M16 4h5v5"/></svg></div>
+        <h3>Follow your net worth</h3>
+        <p>Record dated investment values, look up contributions and track what you owe. A new valuation leaves your transaction history intact.</p>
+        <a class="link" href="images/investing.png" data-view="investing">Explore investing <svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+      </article>
+    </div>
+  </section>
+  <section class="scenario" id="demo">
+    <div class="wrap duo block">
+      <div>
+        <div class="eyebrow">Try a scenario</div>
+        <h2>Can the car go in for repairs this week?</h2>
+        <p>It’s 8 February in the fictional household. Payday is on the 19th. Groceries and power will cost $187 before then.</p>
+        <p>Switch on the $480 repair to see whether the account will stay above its $2,300 buffer. You can try the same scenario in the app.</p>
+      </div>
+      <div class="forecast">
+        <div class="line"><span>Posted balance</span><b>$2,884.48</b></div>
+        <div class="line"><span>Groceries and power</span><b>−$187.00</b></div>
+        <label class="line switch"><input type="checkbox" role="switch" id="repair"><span>Car repair</span><b>−$480.00</b></label>
+        <div aria-live="polite" aria-atomic="true">
+          <span class="small">Lowest projected balance before payday</span>
+          <strong id="balance">$2,697.48</strong>
+          <div class="track" aria-hidden="true"><div class="fill"></div></div>
+          <div id="status">$397.48 above the buffer</div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="start" class="wrap block duo">
+    <div>
+      <div class="eyebrow">Get started</div>
+      <h2>Try it with fictional money</h2>
+      <ol>
+        <li><strong><a href="https://github.com/gregorymohacsi/moneywork/releases/download/v0.1.0/Moneywork-v0.1.0-windows-x64.zip">Download the Windows ZIP</a></strong> and choose <b>Extract All</b>. Keep both programs together.</li>
+        <li>Open <b>Moneywork.exe</b> and choose <b>Explore a fictional household</b>. Each visit starts fresh.</li>
+        <li>Practise importing the included CSV. When you’re ready, create a separate file for your own accounts.</li>
+      </ol>
+      <a class="link" href="https://github.com/gregorymohacsi/moneywork/blob/main/docs/getting-started.md">Read the full setup guide <svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a>
+    </div>
+    <div class="welcome"><img src="images/welcome.png" alt="Welcome screen with Explore a fictional household highlighted" width="430" height="268" loading="lazy"></div>
+  </section>
+  <section id="faq" class="wrap block duo">
+    <div>
+      <div class="eyebrow">FAQ</div>
+      <h2>Before you download</h2>
+      <a class="link" href="https://github.com/gregorymohacsi/moneywork/issues">Ask on GitHub <svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></a>
+    </div>
+    <div class="answers">
+      <details open>
+        <summary>Where does my data go?</summary>
+        <p>Moneywork works offline, with no sign-in, telemetry or hosted sync. You choose where to save the SQLite file. A synced folder can still upload files through your own sync software.</p>
+        <p>Money files and backups are unencrypted. Keep them in a private location and out of public issues. Use <b>File → Back up money file</b> before updates.</p>
+      </details>
+      <details>
+        <summary>Which computers can run it?</summary>
+        <p>This early release is a portable Windows x64 app that needs .NET Framework 4.8. There’s no installer. The app is unsigned, so Windows may show a warning. See the <a href="https://github.com/gregorymohacsi/moneywork/blob/main/docs/getting-started.md">setup guide</a> for checksum instructions.</p>
+      </details>
+      <details>
+        <summary>Can I connect my bank?</summary>
+        <p>Enter transactions manually or import OFX, QFX, QIF or CSV statements. There’s no live bank feed. Check the selected entries and closing balance against your records.</p>
+      </details>
+      <details>
+        <summary>Does it support other currencies?</summary>
+        <p>Moneywork currently uses New Zealand dollars and New Zealand dates. The app does not convert between currencies.</p>
+      </details>
+      <details>
+        <summary>Is it really free?</summary>
+        <p>Yes. Download the app, explore the <a href="https://github.com/gregorymohacsi/moneywork">source</a> or make your own changes under the <a href="https://github.com/gregorymohacsi/moneywork/blob/main/LICENSE">MIT licence</a>. There’s no subscription.</p>
+      </details>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <a href="#top" class="brand"><img src="images/moneywork.svg" width="32" height="32" alt="">Moneywork</a>
+    <a href="https://github.com/gregorymohacsi/moneywork">Source code</a>
+    <a href="https://github.com/gregorymohacsi/moneywork/releases">Releases</a>
+    <a href="https://github.com/gregorymohacsi/moneywork/blob/main/LICENSE">MIT licence</a>
+    <a href="https://github.com/gregorymohacsi/moneywork/security/policy">Security</a>
+  </div>
+</footer>
+<dialog id="viewer" aria-label="App screenshot">
+  <div class="bar"><b id="view-title">Home</b><a id="full" href="images/home.png" target="_blank" rel="noopener">Full size <svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12"/></svg></a><button type="button" aria-label="Close screenshot" autofocus><svg class="icon " viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
+  <img id="large" alt="">
+</dialog>
+</body>
+</html>

@@ -2,7 +2,7 @@
 
 **A local household budget and account register for Windows, built around New Zealand dollars and paydays.**
 
-[**Download for Windows x64**](https://github.com/gregorymohacsi/moneywork/releases/latest) · [Getting started](docs/getting-started.md) · [All releases](https://github.com/gregorymohacsi/moneywork/releases) · [Build from source](CONTRIBUTING.md)
+[**Download for Windows x64**](https://github.com/gregorymohacsi/moneywork/releases/latest) · [Website and interactive tour](https://gregorymohacsi.github.io/moneywork/) · [Getting started](docs/getting-started.md) · [All releases](https://github.com/gregorymohacsi/moneywork/releases) · [Build from source](CONTRIBUTING.md)
 
 Moneywork helps you answer a practical question. After groceries, power and the other bills come out, how much cash will be left on payday?
 

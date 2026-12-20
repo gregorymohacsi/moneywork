@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="leather" x2=".35" y2="1">
+      <stop stop-color="#139EA6"/>
+      <stop offset=".58" stop-color="#087989"/>
+      <stop offset="1" stop-color="#095478"/>
+    </linearGradient>
+    <linearGradient id="note" x2=".3" y2="1">
+      <stop stop-color="#9CFFDB"/>
+      <stop offset="1" stop-color="#25CF9B"/>
+    </linearGradient>
+    <linearGradient id="card" x2="0" y2="1">
+      <stop stop-color="#FFE083"/>
+      <stop offset="1" stop-color="#FFA823"/>
+    </linearGradient>
+    <linearGradient id="tab" x2="0" y2="1">
+      <stop stop-color="#174369"/>
+      <stop offset="1" stop-color="#0B294C"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="12" width="57" height="48" rx="8" fill="#10395A"/>
+  <rect x="9" y="9" width="39" height="27" rx="4" transform="rotate(-15 28 22)" fill="url(#card)"/>
+  <rect x="18" y="13" width="38" height="26" rx="4" transform="rotate(-8 37 26)" fill="url(#note)"/>
+  <path d="M2 19 Q4 22 10 22 H54 Q61 22 61 29 V52 Q61 60 53 60 H10 Q2 60 2 52 Z" fill="url(#leather)"/>
+  <path d="M2 19 Q4 22 10 22 H54 Q61 22 61 29 Q60 24 54 24 H10 Q4 24 2 21Z" fill="#65E3DB"/>
+  <path fill="#FFF" d="M11 51 V31 H17 L24 40 L31 31 H37 V51 H31 V40 L24 49 L17 40 V51Z"/>
+  <rect x="42" y="34" width="21" height="16" rx="5" fill="#062F50" opacity=".35"/>
+  <path d="M50 33 H60 Q63 33 63 36 V46 Q63 49 60 49 H50 A8 8 0 1 1 50 33Z" fill="url(#tab)"/>
+  <circle cx="51" cy="41" r="3.5" fill="url(#card)"/>
+</svg>

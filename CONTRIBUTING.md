@@ -34,6 +34,7 @@ The desktop checks use temporary fictional files. The quick-start check opens th
 | `examples/` | Practice data shipped with the portable app |
 | `fixtures/programme/` | Synthetic cash-flow calculation cases |
 | `tools/` | Desktop verification and packaging |
+| `docs/` | GitHub Pages site, getting-started guide and fictional screenshots |
 
 Keep financial calculations in the engine and test them independently of the interface. Keep the desktop offline. The simulated provider reader is only exercised by synthetic tests. For a pull request, use a focused branch, describe what changes for a user and list the checks you ran.
 
@@ -43,6 +44,8 @@ Keep financial calculations in the engine and test them independently of the int
 2. From a reviewed clean commit, run `.\tools\package.ps1`. This builds the release executables, gathers dependency notices, creates the ZIP and SHA-256 file in `dist` and tests the extracted ZIP. Inspect the archive and the rendered welcome and home screens. Only fictional data belongs here.
 3. Push the reviewed commit. Tag that commit as `vX.Y.Z` and publish a GitHub release with the matching ZIP and `.sha256`. Attach those two files individually. Keep local development folders and test output out of the release.
 4. Download the release without signing in, verify its checksum, extract it and run `.\tools\test-desktop.ps1 -Folder 'path to extracted folder' -Suite quickstart`. If a correction is required, publish a new version so existing tags remain stable.
+
+The website is published from `main/docs`. After publishing the binaries, update download links, size and version in `docs/index.html`. Check the [live site](https://gregorymohacsi.github.io/moneywork/) on both desktop and mobile. Keep screenshots fictional. The static page also runs locally by opening `docs/index.html` directly.
 
 ## Licence
 
